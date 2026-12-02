@@ -1,6 +1,23 @@
 // Cliente HTTP do Asaas — porte 1:1 de api/_lib/asaas.js do backend legado.
-const BASE_URL = process.env.ASAAS_BASE_URL || "https://api-sandbox.asaas.com/v3";
 const API_KEY = process.env.ASAAS_API_KEY || "";
+
+// O ambiente (real ou teste) é decidido pela própria chave: chaves de
+// produção começam com "$aact_prod_" e as de teste com "$aact_hmlg_". Assim
+// basta trocar a chave na Vercel — não dá mais pra ficar com chave real e URL
+// de teste (ou o contrário) por esquecer de mexer no ASAAS_BASE_URL, que foi
+// o que fez o checkout rodar no sandbox em produção de ago a dez/2026.
+const SANDBOX_URL = "https://api-sandbox.asaas.com/v3";
+const PROD_URL = "https://api.asaas.com/v3";
+export const IS_SANDBOX = API_KEY.startsWith("$aact_hmlg_")
+  ? true
+  : API_KEY.startsWith("$aact_prod_")
+    ? false
+    : !(process.env.ASAAS_BASE_URL || "").includes("api.asaas.com");
+const BASE_URL = IS_SANDBOX ? SANDBOX_URL : PROD_URL;
+
+if (IS_SANDBOX && API_KEY && process.env.VERCEL_ENV === "production") {
+  console.error("[asaas] ATENÇÃO: produção está usando chave de TESTE (sandbox) — nenhuma cobrança é real.");
+}
 
 export function isConfigured(): boolean {
   return !!API_KEY;
