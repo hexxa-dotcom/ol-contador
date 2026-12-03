@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
+import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
 import styles from "../legal.module.css";
 
 export const metadata = {
@@ -27,11 +29,9 @@ export default function DataDeletionPage() {
           <h2>Como solicitar</h2>
           <div className={styles.box}>
             <p>
-              Envie um e-mail para{" "}
-              <a href="mailto:ola@olacontador.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20exclus%C3%A3o%20de%20dados">
-                ola@olacontador.com.br
-              </a>{" "}
-              a partir do endereço cadastrado na sua conta, com o assunto{" "}
+              Envie uma mensagem para o{" "}
+              <WhatsAppHexx variante="texto" mensagem="Solicitação de exclusão de dados">WhatsApp {HEXX_WHATSAPP_VISIVEL}</WhatsAppHexx>{" "}
+              a partir do número cadastrado na sua conta, com o texto{" "}
               <strong>&quot;Solicitação de exclusão de dados&quot;</strong>, informando seu nome
               completo e CPF/CNPJ. Respondemos e processamos o pedido em até 15 dias úteis.
             </p>

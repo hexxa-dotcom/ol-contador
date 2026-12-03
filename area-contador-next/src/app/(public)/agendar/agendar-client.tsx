@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
 import { SiteHeader, SiteFooter, useFunilSessao, registrarEventoFunil } from "@/components/site-shell";
+import { WhatsAppHexx } from "@/components/whatsapp-hexx";
 
 type ServicoOpcao = { id: string; name: string; description: string | null; price_cents: number; price_agendado_cents: number | null; itens: { id: string; titulo: string; resumo: string }[] };
 type Opcoes = { servicos: ServicoOpcao[]; horarios: string[]; ocupados: Record<string, string[]>; diasBloqueados: string[] };
@@ -202,7 +203,7 @@ export function AgendarClient() {
         ) : semPlano ? (
           <section className="public-bloco">
             <h2>{semPlano === "indisponivel" ? "Esse plano ainda não pode ser contratado por aqui" : "Escolha um plano para continuar"}</h2>
-            <p className="public-ajuda">{semPlano === "indisponivel" ? "Veja os outros planos disponíveis ou fale com a gente em ola@olacontador.com.br." : "Veja os planos e valores e escolha o que combina com o seu caso."}</p>
+            <p className="public-ajuda">{semPlano === "indisponivel" ? <>Veja os outros planos disponíveis ou <WhatsAppHexx variante="texto" mensagem="Olá! Vim pelo site da Olá, Contador e quero contratar um plano.">fale com a gente no WhatsApp</WhatsAppHexx>.</> : "Veja os planos e valores e escolha o que combina com o seu caso."}</p>
             <Button onClick={() => router.push("/precos#planos")}>Ver planos e preços</Button>
           </section>
         ) : !servico ? (

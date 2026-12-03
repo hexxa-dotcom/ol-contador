@@ -9326,6 +9326,7 @@ tr:hover td { background: #f8fafc; }
 .public-bloco { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); padding: 22px; margin-bottom: 18px; text-align: left; }
 .public-bloco h2 { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
 .public-ajuda { font-size: 13px; color: var(--muted-foreground); margin: 0 0 16px; line-height: 1.5; }
+.public-ajuda a, .public-link-inline { color: inherit; font-weight: 700; text-decoration: underline; }
 .public-eyebrow { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--orange-accent); margin-bottom: 6px; }
 .public-voltar-etapa { background: none; border: none; color: var(--muted-foreground); font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 10px; padding: 0; }
 

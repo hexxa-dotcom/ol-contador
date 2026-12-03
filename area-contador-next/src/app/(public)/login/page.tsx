@@ -4,6 +4,7 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { InstalarApp } from "@/components/instalar-app";
 import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { HEXX_SITE } from "@/lib/contato";
 import { LoginForm } from "./login-form";
 import { LoginPanel } from "./login-panel";
 import styles from "./login.module.css";
@@ -64,6 +65,8 @@ export default async function LoginPage({
 
           <div className={styles.foot}>
             Ainda não é cliente? <Link href="/precos">Ver preços e agendar atendimento</Link>
+            <br />
+            Um serviço da <a href={HEXX_SITE} target="_blank" rel="noopener noreferrer">Hexx Contabilidade Digital</a>
           </div>
         </div>
       </div>

@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Input } from "@/components/ui/primitives";
-import { CalendarClock, Camera, CheckCircle2, ClipboardList, Mail, MessageCircle, ShieldCheck, Undo2 } from "lucide-react";
+import { Building2, CalendarClock, Camera, CheckCircle2, ClipboardList, Mail, MessageCircle, ShieldCheck, Undo2 } from "lucide-react";
 import { InstalarApp } from "@/components/instalar-app";
+import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
 import { SiteHeader, SiteFooter, useFunilSessao, registrarEventoFunil } from "@/components/site-shell";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { validarCpfCnpj } from "@/lib/documento";
@@ -498,6 +500,13 @@ export function CheckoutClient() {
               </ol>
             </div>
 
+            <p className="public-ajuda">
+              Precisou falar com a gente? Nosso WhatsApp é o da Hexx:{" "}
+              <WhatsAppHexx variante="texto" className="public-link-inline" mensagem="Olá! Acabei de contratar um atendimento na Olá, Contador.">
+                {HEXX_WHATSAPP_VISIVEL}
+              </WhatsAppHexx>
+            </p>
+
             {!prefereDepois ? (
               <>
                 <p className="public-ajuda public-pronto-cta-ajuda">Vamos começar agora? Você entra direto, sem precisar de senha — lá dentro tem um passo rápido pra criar uma senha e facilitar sua próxima entrada.</p>
@@ -533,6 +542,9 @@ export function CheckoutClient() {
             <h2>{pagamento.metodoPagamento === "cartao" ? "Pague com cartão para confirmar" : "Pague com Pix para confirmar"}</h2>
             <p className="public-ajuda">
               {money(Math.round(pagamento.valor * 100))} — {pedido.servicoNome}, {pedido.modalidade === "sem_agendamento" ? "Atendimento Express" : `${labelDia(pedido.dia!)} às ${pedido.hora}`}.
+            </p>
+            <p className="public-ajuda">
+              Quem recebe é a <b>HEXX Serviços Digitais</b>, empresa responsável pela Olá, Contador.
             </p>
             {pagamento.metodoPagamento === "cartao" ? (
               <>
@@ -731,6 +743,10 @@ export function CheckoutClient() {
                 </div>
 
                 <div className="public-checkout-confianca">
+                  <div>
+                    <Building2 size={16} />
+                    <span>Quem recebe o pagamento é a <b>HEXX Serviços Digitais</b>, empresa responsável pela Olá, Contador.</span>
+                  </div>
                   <div>
                     <ShieldCheck size={16} />
                     <span>

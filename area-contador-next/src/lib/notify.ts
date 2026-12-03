@@ -9,6 +9,7 @@ import {
   sendWhatsAppAdminTemplate,
   sendWhatsAppDigestTemplate,
 } from "./whatsapp";
+import { HEXX_WHATSAPP_VISIVEL, linkWhatsApp } from "./contato";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const RESEND_FROM = process.env.RESEND_FROM || "Olá, Contador <contato@olacontador.com.br>";
@@ -60,7 +61,10 @@ function buildEmailHtml(params: { greeting: string; bodyHtml: string; ctaLabel?:
         <div style="margin-top:10px;">
           <a href="https://instagram.com/olacontador" style="color:#093726;text-decoration:none;font-weight:600;">@olacontador no Instagram</a>
           &nbsp;·&nbsp;
-          <a href="mailto:ola@olacontador.com.br" style="color:#093726;text-decoration:none;font-weight:600;">ola@olacontador.com.br</a>
+          <a href="${linkWhatsApp("Olá! Recebi um e-mail da Olá, Contador e quero falar com vocês.")}" style="color:#093726;text-decoration:none;font-weight:600;">WhatsApp ${HEXX_WHATSAPP_VISIVEL}</a>
+        </div>
+        <div style="margin-top:10px;">
+          Um serviço da <a href="https://hexxdigital.com.br" style="color:#093726;text-decoration:none;font-weight:600;">Hexx Contabilidade Digital</a>
         </div>
       </div>
     </div>

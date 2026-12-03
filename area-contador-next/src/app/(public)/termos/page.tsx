@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
+import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
 import styles from "../legal.module.css";
 
 export const metadata = {
@@ -58,8 +60,8 @@ export default function TermosPage() {
               Por se tratar de contratação fora do estabelecimento comercial, você pode desistir em até{" "}
               <strong>7 dias corridos</strong> contados da contratação, conforme o art. 49 do Código de Defesa do
               Consumidor, com devolução integral do valor pago. Se o atendimento já tiver sido realizado dentro
-              desse período, o serviço será considerado prestado. Para exercer o direito, escreva para{" "}
-              <a href="mailto:ola@olacontador.com.br">ola@olacontador.com.br</a>.
+              desse período, o serviço será considerado prestado. Para exercer o direito, fale com a gente pelo{" "}
+              <WhatsAppHexx variante="texto" mensagem="Olá! Quero exercer o direito de arrependimento de um atendimento da Olá, Contador.">WhatsApp {HEXX_WHATSAPP_VISIVEL}</WhatsAppHexx>.
             </p>
           </div>
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
+import { WhatsAppHexx } from "@/components/whatsapp-hexx";
 import { Reveal, Carrossel } from "./carrossel";
 import { CasesShowcase } from "./cases-showcase";
 import { TimelineSteps } from "./timeline-steps";
@@ -69,6 +70,7 @@ const CASOS = [
 ];
 
 const FAQ = [
+  { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), a equipe é a mesma e o nosso WhatsApp é o dela." },
   { p: "Preciso agendar, ou consigo atendimento no mesmo dia?", r: "O plano Express foi feito exatamente pra isso — você é atendido no mesmo dia, sem precisar marcar horário. Se preferir, também dá pra agendar um horário específico." },
   { p: "Minha situação é urgente, tem prazo vencendo. E agora?", r: "Avise isso logo no início do atendimento. Casos com prazo apertado são priorizados imediatamente pelo contador responsável." },
   { p: "Tenho mais de um CNPJ. Preciso pagar um atendimento pra cada?", r: "Sim, cada CNPJ é tratado separadamente, porque a situação cadastral e fiscal de cada empresa é única." },
@@ -479,7 +481,7 @@ export function HomePage({
           <Reveal>
             <div className={styles.faqHead}>
               <h2 className={styles.sectionTitle}>Dúvidas comuns</h2>
-              <p className={styles.faqSub}>Não achou sua pergunta aqui? <a href="mailto:ola@olacontador.com.br">Fale com a gente</a>.</p>
+              <p className={styles.faqSub}>Não achou sua pergunta aqui? <WhatsAppHexx variante="texto" mensagem="Olá! Vim pelo site da Olá, Contador e tenho uma dúvida.">Fale com a gente no WhatsApp</WhatsAppHexx>.</p>
             </div>
           </Reveal>
           <Reveal>

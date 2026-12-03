@@ -7,8 +7,9 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { User, ChevronDown, UserCheck, Building2, Menu, X, Mail, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { InstalarApp } from "@/components/instalar-app";
-import { FaixaHexx, HEXX_SITE } from "@/components/faixa-hexx";
+import { FaixaHexx } from "@/components/faixa-hexx";
 import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { HEXX_SITE, HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
 
 const CHAVE_SESSAO = "oc_funil_sessao";
 
@@ -389,9 +390,9 @@ export function SiteFooter() {
             <li><Link href="/termos">Termos de Uso</Link></li>
             <li><Link href="/login">Área do Cliente</Link></li>
             <li style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-              <a href="mailto:ola@olacontador.com.br" className="public-rodape-email-link">
-                ola@olacontador.com.br
-              </a>
+              <WhatsAppHexx variante="texto" className="public-rodape-email-link">
+                WhatsApp {HEXX_WHATSAPP_VISIVEL}
+              </WhatsAppHexx>
             </li>
           </ul>
         </div>

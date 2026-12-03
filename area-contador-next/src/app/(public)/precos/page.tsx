@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { adminClient } from "@/lib/supabase/admin";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
+import { WhatsAppHexx } from "@/components/whatsapp-hexx";
 import { FaqAccordion } from "../faq-accordion";
 import { PricingGrid } from "./pricing-grid";
 import { PassosComoFunciona } from "./passos-como-funciona";
@@ -35,6 +36,7 @@ function faqList(consultaCents: number) {
     { p: "Não sei qual serviço do plano 'Empresas 2' é o meu — preciso pagar pra descobrir?", r: "Não. Se você tiver dúvida sobre qual serviço é o seu, fale com a gente pelo formulário de contato — a triagem do seu caso é gratuita e sem compromisso, e a gente te indica o caminho certo antes de qualquer cobrança." },
     { p: "Em quanto tempo meu caso é resolvido?", r: "Para pessoa física, em até 24 horas — muitos casos se resolvem no mesmo dia. Para empresas, em até 48 horas. E você não fica no escuro: pela área do cliente acompanha cada etapa, do pré-atendimento ao relatório entregue." },
     { p: "E se eu ficar com dúvida depois?", r: "Você tem retorno grátis em até 7 dias após o atendimento. E como os próximos passos ficam por escrito no relatório, você não depende da memória — nem da nossa, nem da sua." },
+    { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), a equipe é a mesma e o nosso WhatsApp é o dela." },
   ];
 }
 
@@ -102,9 +104,9 @@ export default async function PrecosPage() {
                   Ver catálogo de serviços específicos &rarr;
                 </Link>
                 <span className={styles.duvidaDivisor}>·</span>
-                <a href="mailto:ola@olacontador.com.br?subject=D%C3%BAvida%20sobre%20meu%20caso%20fiscal" className={styles.duvidaEmailLink}>
-                  Tirar dúvida por e-mail &rarr;
-                </a>
+                <WhatsAppHexx variante="texto" mensagem="Olá! Vim pelo site da Olá, Contador e tenho uma dúvida sobre o meu caso." className={styles.duvidaEmailLink}>
+                  Tirar dúvida no WhatsApp &rarr;
+                </WhatsAppHexx>
               </div>
             </div>
           </div>
@@ -130,7 +132,7 @@ export default async function PrecosPage() {
                 <ArrowRight size={20} />
               </a>
               <div className={styles.ctaSubLink}>
-                ou <a href="mailto:ola@olacontador.com.br?subject=Pedido%20de%20or%C3%A7amento">peça um orçamento sob demanda</a>
+                ou <WhatsAppHexx variante="texto" mensagem="Olá! Vim pelo site da Olá, Contador e quero pedir um orçamento sob demanda.">peça um orçamento sob demanda</WhatsAppHexx>
               </div>
             </div>
           </section>
