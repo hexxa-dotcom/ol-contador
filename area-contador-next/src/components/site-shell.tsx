@@ -3,11 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { User, ChevronDown, UserCheck, Building2, Menu, X, Mail, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { InstalarApp } from "@/components/instalar-app";
+import { FaixaHexx, HEXX_SITE } from "@/components/faixa-hexx";
 
 const CHAVE_SESSAO = "oc_funil_sessao";
+
+// Onde a pessoa está pagando, preenchendo dados ou lendo texto legal não entra
+// propaganda: a faixa da Hexx só aparece nas páginas de conteúdo e vitrine.
+const PAGINAS_COM_FAIXA_HEXX = ["/precos", "/servicos", "/blog", "/radar"];
 
 export function useFunilSessao(): string {
   const [sessao, setSessao] = useState("");
@@ -299,7 +305,11 @@ function EntrarMenu() {
 }
 
 export function SiteFooter() {
+  const caminho = usePathname() || "";
+  const mostrarFaixaHexx = caminho === "/" || PAGINAS_COM_FAIXA_HEXX.some((p) => caminho === p || caminho.startsWith(p + "/"));
   return (
+    <>
+    {mostrarFaixaHexx && <FaixaHexx />}
     <footer className="public-footer-dark">
       <div className="public-rodape-grid">
         {/* COLUNA 1: MARCA */}
@@ -316,6 +326,10 @@ export function SiteFooter() {
           <span className="public-rodape-crc-text">
             Atendimento 100% online em todo o Brasil
           </span>
+          <a className="public-rodape-hexx" href={HEXX_SITE} target="_blank" rel="noopener noreferrer">
+            Um serviço da <b>Hexx Contabilidade Digital</b>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
           <a
             href="https://instagram.com/olacontador"
             target="_blank"
@@ -358,6 +372,7 @@ export function SiteFooter() {
             <li><Link href="/servicos/declaracao-anual-dasn-simei-atrasada">Declaração Anual MEI (DASN)</Link></li>
             <li><Link href="/servicos/desenquadramento-mei-para-microempresa">Desenquadramento de MEI</Link></li>
             <li><Link href="/servicos/certidoes-negativas-cnd-mei">Certidões Negativas do MEI</Link></li>
+            <li><a href={HEXX_SITE} target="_blank" rel="noopener noreferrer">Contabilidade mensal (Hexx) ↗</a></li>
             <li><Link href="/servicos" style={{ color: "#EE5F3A", fontWeight: 600 }}>Ver todos para Empresas →</Link></li>
           </ul>
         </div>
@@ -389,5 +404,6 @@ export function SiteFooter() {
         <span>Atendimento com garantia e preço fixo</span>
       </div>
     </footer>
+    </>
   );
 }

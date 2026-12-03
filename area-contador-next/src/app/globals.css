@@ -9651,6 +9651,10 @@ tr:hover td { background: #f8fafc; }
 .public-footer-dark .public-rodape-social-link { color: #FFFFFF; font-weight: 600; text-decoration: none; }
 .public-footer-dark .public-rodape-social-link:hover { color: #FF6A45; }
 
+.public-footer-dark .public-rodape-hexx { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; min-height: 32px; font-size: 12.5px; color: rgba(255,255,255,.7); text-decoration: none; }
+.public-footer-dark .public-rodape-hexx b { color: #fff; }
+.public-footer-dark .public-rodape-hexx:hover b { color: #c6ff3d; }
+
 /* ---------- Instalar app ---------- */
 .public-instalar-menu { width: 100%; margin-top: 10px; color: #fff !important; border-color: rgba(255,255,255,.22) !important; }
 .public-instalar-rodape { margin-top: 14px; color: #fff !important; border-color: rgba(255,255,255,.28) !important; }
@@ -9661,5 +9665,6 @@ tr:hover td { background: #f8fafc; }
   /* Campo com letra menor que 16px faz o iPhone dar zoom sozinho ao tocar. */
   input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
   .public-footer-dark .public-rodape-social-link { min-height: 44px; }
+  .public-footer-dark .public-rodape-hexx { min-height: 44px; }
   .public-link-credito { min-height: 40px; padding-inline: 8px; }
 }
