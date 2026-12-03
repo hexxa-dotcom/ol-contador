@@ -1,5 +1,12 @@
 // Cliente HTTP do Asaas — porte 1:1 de api/_lib/asaas.js do backend legado.
-const API_KEY = process.env.ASAAS_API_KEY || "";
+// Tolera os erros comuns de colar a chave no painel da Vercel: espaços/quebras
+// de linha, aspas em volta e o "$" inicial que fica de fora na cópia.
+function normalizarChave(bruta: string): string {
+  let k = bruta.trim().replace(/^["']|["']$/g, "").trim();
+  if (k.startsWith("aact_")) k = "$" + k;
+  return k;
+}
+const API_KEY = normalizarChave(process.env.ASAAS_API_KEY || "");
 
 // O ambiente (real ou teste) é decidido pela própria chave: chaves de
 // produção começam com "$aact_prod_" e as de teste com "$aact_hmlg_". Assim
@@ -17,6 +24,10 @@ const BASE_URL = IS_SANDBOX ? SANDBOX_URL : PROD_URL;
 
 if (IS_SANDBOX && API_KEY && process.env.VERCEL_ENV === "production") {
   console.error("[asaas] ATENÇÃO: produção está usando chave de TESTE (sandbox) — nenhuma cobrança é real.");
+}
+if (API_KEY && !API_KEY.startsWith("$aact_")) {
+  // Só o formato, nunca a chave: ajuda a achar cópia errada sem vazar nada.
+  console.error(`[asaas] chave com formato inesperado (tamanho ${API_KEY.length}, começa com "${API_KEY.slice(0, 5)}")`);
 }
 
 export function isConfigured(): boolean {
