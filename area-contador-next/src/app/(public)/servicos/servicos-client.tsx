@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { 
   Search, 
@@ -24,7 +24,17 @@ interface ServicosClientProps {
 
 export function ServicosClient({ servicos }: ServicosClientProps) {
   const [busca, setBusca] = useState("");
-  const [categoriaAtiva, setCategoriaAtiva] = useState<string>("todos");
+  const [categoriaAtiva, setCategoriaAtivaBruto] = useState<string>("todos");
+  const gradeRef = useRef<HTMLDivElement>(null);
+  // No celular os filtros ficam presos no topo: ao trocar de categoria lá
+  // embaixo, volta para o começo da lista em vez de cair perto do rodapé.
+  const setCategoriaAtiva = (cat: string) => {
+    setCategoriaAtivaBruto(cat);
+    const grade = gradeRef.current;
+    if (grade && grade.getBoundingClientRect().top < 0) {
+      requestAnimationFrame(() => window.scrollTo({ top: window.scrollY + grade.getBoundingClientRect().top - 150 }));
+    }
+  };
 
   // Contadores por categoria
   const contagens = useMemo(() => {
@@ -136,7 +146,7 @@ export function ServicosClient({ servicos }: ServicosClientProps) {
       </div>
 
       {/* GRID DE SERVIÇOS */}
-      <div className={styles.servicesGrid}>
+      <div ref={gradeRef} className={styles.servicesGrid}>
         {servicosFiltrados.length > 0 ? (
           servicosFiltrados.map((item) => {
             const isSobDemanda = item.categorySlug === "pequenas-empresas";

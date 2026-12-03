@@ -9342,7 +9342,7 @@ tr:hover td { background: #f8fafc; }
 .public-metodo-opcao.selecionado { border-color: var(--orange-accent); background: rgba(249,115,22,.06); }
 .public-metodo-opcao strong { display: block; font-size: 14px; }
 .public-metodo-opcao small { display: block; font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
-.public-metodo-opcao input { accent-color: var(--orange-accent); }
+.public-metodo-opcao input { accent-color: var(--orange-accent); width: 20px; height: 20px; flex: 0 0 auto; margin: 0; }
 
 .public-vantagens { margin-top: 14px; padding: 16px; border-radius: var(--radius-control); background: rgba(249,115,22,.06); }
 .public-vantagens-eyebrow { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--orange-accent); margin-bottom: 4px; }
@@ -9370,7 +9370,7 @@ tr:hover td { background: #f8fafc; }
 .public-pix-copia input { flex: 1; }
 
 .public-aceite-legal { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; line-height: 1.55; color: var(--muted-foreground); margin: 4px 0 18px; cursor: pointer; }
-.public-aceite-legal input { margin-top: 3px; accent-color: var(--orange-accent); }
+.public-aceite-legal input { margin-top: 1px; accent-color: var(--orange-accent); width: 20px; height: 20px; flex: 0 0 auto; }
 .public-aceite-legal a { color: var(--foreground); font-weight: 700; text-decoration: underline; }
 
 .public-btn-full { display: block; width: 100%; text-align: center; padding: 14px; border-radius: var(--radius-control); background: var(--foreground); color: #fff; font-weight: 700; font-size: 15px; border: none; cursor: pointer; text-decoration: none; }
