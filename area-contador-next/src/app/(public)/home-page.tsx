@@ -17,7 +17,6 @@ import { GlowCard } from "@/components/ui/glow-card";
 import {
   ShieldCheck,
   ArrowRight,
-  Star,
   Zap,
   TrendingUp,
   Clock,
@@ -189,13 +188,8 @@ export function HomePage({
           <div className={styles.heroContent}>
             <Reveal>
               <div className={styles.eyebrowSocial}>
-                <div className={styles.starsGroup}>
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={14} fill="#F59E0B" color="#F59E0B" />
-                  ))}
-                </div>
-                <strong>4.9/5</strong>
-                <span>em mais de 1.400 casos resolvidos</span>
+                <CheckCircle2 size={15} style={{ color: "#34D399" }} />
+                <span>Atendimento online com contador de verdade</span>
               </div>
             </Reveal>
 
@@ -224,19 +218,6 @@ export function HomePage({
               <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Contadores Especialistas</span>
             </div>
 
-            {/* Prova Social com Avatares */}
-            <div className={styles.socialProofStrip}>
-              <div className={styles.avatarStack}>
-                <div className={styles.stackAvatar} style={{ background: "#E25B38" }}>MC</div>
-                <div className={styles.stackAvatar} style={{ background: "#059669" }}>FA</div>
-                <div className={styles.stackAvatar} style={{ background: "#2563EB" }}>PL</div>
-                <div className={styles.stackAvatar} style={{ background: "#7C3AED" }}>RM</div>
-              </div>
-              <div className={styles.socialProofText}>
-                <strong>+1.420 contribuintes e empresas</strong>
-                <span>regularizados com sucesso neste ano</span>
-              </div>
-            </div>
           </div>
         </div>
       </section>

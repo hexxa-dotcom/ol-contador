@@ -5,6 +5,7 @@ import { validarCpfCnpj } from "@/lib/documento";
 import { checarRateLimit, ipDe } from "@/lib/rateLimit";
 import { registrarEventoFunil } from "@/lib/metricas";
 import { registrarErro } from "@/lib/observability";
+import { alertarEquipe } from "@/lib/alertas";
 import { confirmCobranca, autoLoginSeContaNova } from "@/lib/pagamento";
 
 export const runtime = "nodejs";
@@ -276,6 +277,16 @@ export async function POST(request: Request) {
       severidade: "critico",
       contexto: { servicoId: body?.servicoId, modalidade: modo, metodoPagamento: body?.metodoPagamento },
     });
-    return NextResponse.json({ error: "asaas_error", detail: err.message }, { status: 502 });
+    // Quem tentou comprar e esbarrou num erro nosso não pode se perder: vira
+    // contato para retorno e a equipe é avisada na hora.
+    const { error: erroContato } = await admin.from("leads_empresariais" as never).insert({
+      nome: String(body.name).slice(0, 120),
+      email: String(body.email).slice(0, 180),
+      telefone: String(body.phone).slice(0, 40),
+      servico_slug: String(body.servicoId).slice(0, 160),
+      mensagem: `Tentou comprar e o pagamento deu erro: ${err.message}`.slice(0, 2000),
+    } as never);
+    await alertarEquipe(admin, `PAGAMENTO FALHOU: ${body.name}`, [`WhatsApp: ${body.phone}`, `E-mail: ${body.email}`, err.message.slice(0, 200)]);
+    return NextResponse.json({ error: "asaas_error", detail: err.message, contatoAnotado: !erroContato }, { status: 502 });
   }
 }

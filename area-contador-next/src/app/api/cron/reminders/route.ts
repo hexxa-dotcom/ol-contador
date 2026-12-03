@@ -6,6 +6,7 @@ import * as serpro from "@/lib/serpro";
 import { proximosVencimentos } from "@/lib/portal";
 import { nowTime } from "@/lib/pagamento";
 import { registrarErro } from "@/lib/observability";
+import { verificarSaude } from "@/lib/saude";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -396,7 +397,9 @@ export async function GET(request: Request) {
       radar = { caixaPostalChecados: 0, caixaPostalErro: (e as Error).message };
     }
 
-    return NextResponse.json({ ...r, ...r2, enviados1h, enviadosLink, ...express, ...cofre, ...retencao, ...arquivamento, ...radar });
+    const saude = await verificarSaude(admin).catch((e) => ({ saudeErro: (e as Error).message }));
+
+    return NextResponse.json({ ...saude, ...r, ...r2, enviados1h, enviadosLink, ...express, ...cofre, ...retencao, ...arquivamento, ...radar });
   } catch (e) {
     const err = e as Error;
     await registrarErro(admin, { origem: "cron", codigo: "reminders_failed", mensagem: err.message, rota: "/api/cron/reminders", severidade: "critico" });

@@ -155,7 +155,7 @@
   margin-bottom: 18px; 
 }
 
-.field svg { 
+.field > svg {
   position: absolute; 
   left: 14px; 
   top: 50%; 

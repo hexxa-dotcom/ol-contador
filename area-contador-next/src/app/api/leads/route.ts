@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase/admin";
-import { sendEmail, emailConfigured } from "@/lib/notify";
+import { alertarEquipe } from "@/lib/alertas";
+import { checarRateLimit } from "@/lib/rateLimit";
 import { registrarErro } from "@/lib/observability";
 
 export const runtime = "nodejs";
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
     servicoSlug?: string;
     mensagem?: string;
   } | null;
+
+  if (!(await checarRateLimit(admin, request, "leads"))) return NextResponse.json({ error: "muitas_tentativas" }, { status: 429 });
 
   const nome = String(body?.nome || "").trim().slice(0, 120);
   const email = String(body?.email || "").trim().slice(0, 180);
@@ -57,15 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "nao_foi_possivel_enviar" }, { status: 502 });
   }
 
-  if (emailConfigured()) {
-    const html = `<p><strong>Nome:</strong> ${nome}</p>
-      <p><strong>E-mail:</strong> ${email || "—"}</p>
-      <p><strong>Telefone:</strong> ${telefone || "—"}</p>
-      <p><strong>Empresa:</strong> ${String(body?.empresa || "—")}</p>
-      <p><strong>Serviço de interesse:</strong> ${String(body?.servicoSlug || "—")}</p>
-      <p><strong>Mensagem:</strong><br>${mensagem.replace(/\n/g, "<br>")}</p>`;
-    await sendEmail("ola@olacontador.com.br", `Novo pedido de avaliação — ${nome}`, html).catch(() => {});
-  }
+  await alertarEquipe(admin, `Contato novo no site: ${nome}`, [`WhatsApp: ${telefone || "—"}`, `E-mail: ${email || "—"}`, mensagem.slice(0, 300)]);
 
   return NextResponse.json({ ok: true, id: data.id });
 }

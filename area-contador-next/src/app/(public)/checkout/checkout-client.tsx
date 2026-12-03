@@ -411,7 +411,7 @@ export function CheckoutClient() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setAlerta(data.error === "cartao_recusado" && data.detail ? `${ERROS.cartao_recusado} (${data.detail})` : ERROS[data.error] || "Não consegui concluir agora. Tente novamente.");
+        setAlerta(data.contatoAnotado ? "Não conseguimos gerar o pagamento agora. Já anotamos o seu contato e vamos chamar você no WhatsApp para resolver." : data.error === "cartao_recusado" && data.detail ? `${ERROS.cartao_recusado} (${data.detail})` : ERROS[data.error] || "Não consegui concluir agora. Tente novamente.");
         setEnviando(false);
         return;
       }

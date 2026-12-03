@@ -9647,3 +9647,6 @@ tr:hover td { background: #f8fafc; }
 
 
 
+
+.public-footer-dark .public-rodape-social-link { color: #FFFFFF; font-weight: 600; text-decoration: none; }
+.public-footer-dark .public-rodape-social-link:hover { color: #FF6A45; }

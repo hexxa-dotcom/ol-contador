@@ -7752,7 +7752,7 @@ export function ConfiguracoesIntegralView({
 
                   <div className="hero-admin-preview-content">
                     <div className="hero-admin-preview-eyebrow">
-                      <span>★ 4.9/5 em +1.400 casos resolvidos</span>
+                      <span>Atendimento online com contador de verdade</span>
                     </div>
 
                     <h3 className="hero-admin-preview-title">

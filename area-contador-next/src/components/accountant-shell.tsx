@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ElementType } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
+import { Inbox,
   BarChart3, Bell, CalendarDays, CheckCircle2, ChevronDown, CircleDollarSign,
   ClipboardList, FileText, House, Landmark, LogOut, Menu, MessageCircle, Moon,
   PanelLeftClose, PanelLeftOpen, Settings, Sun, UserRound, Users, Users2, X, Zap,
@@ -38,6 +38,7 @@ import type { OperationsData } from "@/lib/operations";
 import { signOut, saveSystemSetting } from "@/app/auth/actions";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { playNotificationChime } from "@/lib/notificationSound";
+import { ContatosView } from "@/components/contatos-view";
 
 type NavItem = { id: string; label: string; icon: ElementType; badge?: number };
 
@@ -52,6 +53,7 @@ const navGroups: NavGroup[] = [
     items: [
       { id: "dashboard", label: "Dashboard", icon: House },
       { id: "atendimento", label: "Chats", icon: MessageCircle, badge: 0 },
+      { id: "contatos", label: "Contatos do site", icon: Inbox },
       { id: "clientes", label: "Clientes", icon: Users },
       { id: "acompanhamento", label: "Atendimento", icon: ClipboardList },
       { id: "agendamentos", label: "Agendamentos", icon: CalendarDays },
@@ -85,7 +87,7 @@ const allowedSections = new Set([
 
 // RBAC: seções restritas para o papel "parceiro" (paridade com app.js:175-182 legado).
 // "equipe" fica restrita também: só admin gerencia senha/papel de outras pessoas.
-const partnerRestrictedSections = new Set(["relatorios", "financeiro", "configuracoes", "equipe"]);
+const partnerRestrictedSections = new Set(["contatos", "relatorios", "financeiro", "configuracoes", "equipe"]);
 
 export function AccountantShell({ dashboardData, clientsData, operationsData, user, notifications }: { dashboardData: DashboardData; clientsData: ClientsData; operationsData: OperationsData; user: { id: string; name: string; email: string; role: string; filaRestrita: boolean; acessoInsightsRadar: boolean }; notifications: NotificationItem[] }) {
   const storedProfessionalProfile = operationsData.settings.find(
@@ -576,6 +578,8 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
               <DashboardView data={dashboardData} onNavigate={navigate} />
             ) : active === "clientes" ? (
               <ClientesView data={clientsData} operationsData={operationsData} currentStaffId={currentUser.id} filaRestrita={currentUser.filaRestrita} />
+            ) : active === "contatos" ? (
+              isSectionRestricted("contatos") ? <DashboardView data={dashboardData} onNavigate={navigate} /> : <ContatosView />
             ) : active === "atendimento" ? (
               <AtendimentoView clientsData={clientsData} operationsData={operationsData} currentStaffId={currentUser.id} filaRestrita={currentUser.filaRestrita} onNavigate={navigate} />
             ) : active === "acompanhamento" ? (

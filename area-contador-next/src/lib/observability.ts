@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./supabase/database.types";
+import { alertarEquipe } from "./alertas";
 
 const CHAVES_SENSIVEIS =
   /token|senha|password|secret|authorization|cpf|cnpj|documento|email|telefone|phone|cookie|credencial/i;
@@ -72,5 +73,10 @@ export async function registrarErro(
     severidade: ["aviso", "erro", "critico"].includes(dados.severidade || "") ? dados.severidade! : "erro",
     contexto: limpar(dados.contexto || {}) as never,
   });
+  // Erro crítico inédito avisa a equipe na hora (repetições só contam).
+  // O checkout público já manda o próprio aviso, com o contato da pessoa.
+  if (!error && dados.severidade === "critico" && origem !== "signup_checkout") {
+    await alertarEquipe(admin, `Erro crítico em ${rota || origem}`, [mensagem.slice(0, 250)]);
+  }
   return !error || error.code === "23505";
 }
