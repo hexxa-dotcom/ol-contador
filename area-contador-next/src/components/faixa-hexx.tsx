@@ -1,11 +1,10 @@
 import Image from "next/image";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { linkWhatsApp } from "@/components/whatsapp-hexx";
 import styles from "./faixa-hexx.module.css";
 
 export const HEXX_SITE = "https://hexxdigital.com.br/?utm_source=olacontador&utm_medium=site";
-const HEXX_WHATSAPP =
-  "https://wa.me/5547984935695?text=" +
-  encodeURIComponent("Olá! Vim pelo site da Olá, Contador e quero conhecer a Hexx.");
+const HEXX_WHATSAPP = linkWhatsApp("Olá! Vim pelo site da Olá, Contador e quero conhecer a Hexx.");
 
 // Faixa que apresenta a contabilidade mensal da Hexx (a empresa por trás da
 // Olá, Contador) pra quem tem ou vai abrir CNPJ. Cores e logo são da Hexx.
