@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase/admin";
 import * as asaas from "@/lib/asaas";
-import { confirmCobranca, gerarAutoLogin } from "@/lib/pagamento";
+import { confirmCobranca, autoLoginSeContaNova } from "@/lib/pagamento";
 import { registrarErro } from "@/lib/observability";
 
 export const runtime = "nodejs";
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   try {
     const resultado = await confirmCobranca(admin, cob);
     if (resultado.status === "paid" && cob.cliente_ref) {
-      const autoLogin = await gerarAutoLogin(admin, cob.cliente_ref);
+      const autoLogin = await autoLoginSeContaNova(admin, cob.id, cob.cliente_ref);
       return NextResponse.json({ ...resultado, autoLogin });
     }
     return NextResponse.json(resultado);

@@ -410,6 +410,22 @@ export async function sincronizarCobrancaAsaas(admin: Admin, cob: Cobranca) {
 // sb.auth.verifyOtp({ token_hash, type: 'magiclink' }). Chamar isto exige que
 // quem pediu já provou ser o dono do pagamento (o poll_token da cobrança),
 // nunca a partir de um id adivinhável.
+// O checkout é público: qualquer pessoa pode comprar digitando o CPF/CNPJ de
+// outra. Por isso o login automático só vale para conta que NASCEU com este
+// pagamento. Quem já era cliente entra pelo link enviado ao e-mail cadastrado
+// (enviarLinkDeAcesso) — senão pagar um serviço com o CPF alheio daria acesso
+// à conta e aos documentos daquela pessoa.
+export async function autoLoginSeContaNova(admin: Admin, cobrancaId: number, clienteRef: string) {
+  const [{ data: cob }, { data: cliente }] = await Promise.all([
+    admin.from("cobrancas").select("paid_at").eq("id", cobrancaId).maybeSingle(),
+    admin.from("clientes").select("created_at").eq("id", clienteRef).maybeSingle(),
+  ]);
+  if (!cob?.paid_at || !cliente?.created_at) return null;
+  // Folga de 2 min para diferença de relógio entre a aplicação e o banco.
+  if (Date.parse(cliente.created_at) < Date.parse(cob.paid_at) - 120_000) return null;
+  return gerarAutoLogin(admin, clienteRef);
+}
+
 export async function gerarAutoLogin(admin: Admin, clienteRef: string): Promise<{ email: string; tokenHash: string } | null> {
   try {
     const { data: cliente } = await admin.from("clientes").select("email, user_id").eq("id", clienteRef).maybeSingle();

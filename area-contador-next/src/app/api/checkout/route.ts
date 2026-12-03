@@ -5,7 +5,7 @@ import { validarCpfCnpj } from "@/lib/documento";
 import { checarRateLimit, ipDe } from "@/lib/rateLimit";
 import { registrarEventoFunil } from "@/lib/metricas";
 import { registrarErro } from "@/lib/observability";
-import { confirmCobranca, gerarAutoLogin } from "@/lib/pagamento";
+import { confirmCobranca, autoLoginSeContaNova } from "@/lib/pagamento";
 
 export const runtime = "nodejs";
 
@@ -162,7 +162,7 @@ export async function POST(request: Request) {
       if (resultado.status !== "paid") {
         return NextResponse.json({ error: "cartao_recusado", detail: "O pagamento não foi autorizado pela operadora do cartão." }, { status: 402 });
       }
-      const autoLogin = await gerarAutoLogin(admin, clientId);
+      const autoLogin = await autoLoginSeContaNova(admin, cob.id, clientId);
       return NextResponse.json({
         clientId,
         cobrancaId: cob.id,

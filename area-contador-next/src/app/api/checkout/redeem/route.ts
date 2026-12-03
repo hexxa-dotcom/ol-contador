@@ -215,7 +215,9 @@ export async function POST(request: Request) {
     // Confirmação é síncrona aqui (sem Asaas no meio), então o login
     // automático já pode voltar nesta mesma resposta — sem precisar de
     // polling como no checkout com Pix/cartão.
-    const autoLogin = emailParaAcesso ? await gerarAutoLogin(admin, clientId) : null;
+    // Só conta recém-criada entra direto: um código de crédito não prova que
+    // quem resgata é o dono de um CPF que já tinha conta.
+    const autoLogin = !existente && emailParaAcesso ? await gerarAutoLogin(admin, clientId) : null;
 
     const { data: clienteParaAviso } = await admin.from("clientes").select("*").eq("id", clientId).single();
     if (clienteParaAviso) {
