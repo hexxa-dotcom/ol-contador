@@ -9655,13 +9655,6 @@ tr:hover td { background: #f8fafc; }
 .public-footer-dark .public-rodape-hexx b { color: #fff; }
 .public-footer-dark .public-rodape-hexx:hover b { color: #c6ff3d; }
 
-/* ---------- Assinatura "um serviço Hexx" na marca do topo ---------- */
-.public-nav-wrap .public-brand span.public-brand-nomes { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.05; }
-.public-nav-wrap .public-brand span.public-brand-nomes > span { font-size: inherit; line-height: 1.05; }
-.public-brand-hexx { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; letter-spacing: .01em; line-height: 1; color: rgba(255,255,255,.78); }
-.public-nav-wrap .public-brand .public-brand-hexx img { width: 44px; height: auto; transform: none; }
-.public-nav-wrap.is-transparent.is-hero-cream .public-brand-hexx { color: rgba(35,31,32,.72); }
-
 /* ---------- Instalar app ---------- */
 .public-instalar-menu { width: 100%; margin-top: 10px; color: #fff !important; border-color: rgba(255,255,255,.22) !important; }
 .public-instalar-rodape { margin-top: 14px; color: #fff !important; border-color: rgba(255,255,255,.28) !important; }

@@ -125,15 +125,8 @@ export function SiteHeader({
       <div className="public-nav-container">
         <Link className="public-brand" href="/" aria-label="Voltar para a página inicial" onClick={() => setMenuMobileAberto(false)}>
           <Image src={logoSrc} alt="Olá, Contador" width={34} height={35} priority />
-          <span className="public-brand-nomes">
-            <span>
-              Olá<i>,</i> Contador<i>.</i>
-            </span>
-            {/* Assinatura da empresa: é a marca que a pessoa encontra no WhatsApp. */}
-            <small className="public-brand-hexx">
-              um serviço
-              <Image src={isLightHeader ? "/marcas/hexx-escuro.svg" : "/marcas/hexx.svg"} alt="Hexx" width={44} height={10} />
-            </small>
+          <span>
+            Olá<i>,</i> Contador<i>.</i>
           </span>
         </Link>
 
