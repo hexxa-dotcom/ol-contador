@@ -1517,6 +1517,8 @@
   }
   .carrossel-pontos { display: flex; gap: 7px; justify-content: center; margin-top: 18px; }
   .carrossel-pontos button { width: 7px; height: 7px; padding: 0; border: none; border-radius: 50%; background: rgba(52,76,75,.24); cursor: pointer; transition: background .3s ease, width .3s ease; }
+  .carrossel-pontos button { position: relative; }
+  .carrossel-pontos button::after { content: ""; position: absolute; inset: -14px -3.5px; }
   .carrossel-pontos button.ativo { background: #E25B38; width: 20px; border-radius: 4px; }
 }
 

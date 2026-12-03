@@ -1,7 +1,8 @@
 // Service Worker para PWA / TWA - Olá, Contador
-const CACHE_NAME = "ola-contador-v1";
+const CACHE_NAME = "ola-contador-v2";
+const OFFLINE_URL = "/offline.html";
 const STATIC_ASSETS = [
-  "/",
+  OFFLINE_URL,
   "/manifest.webmanifest",
   "/icons/icon-192x192.png",
   "/icons/icon-512x512.png",
@@ -41,6 +42,10 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(event.request.url);
 
+  // Só o próprio site: arquivos de fora (ex.: documentos de cliente no
+  // armazenamento) nunca podem ficar guardados no aparelho.
+  if (url.origin !== self.location.origin) return;
+
   // Não fazer cache de APIs ou rotas de autenticação/admin
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) {
     return;
@@ -54,11 +59,10 @@ self.addEventListener("fetch", (event) => {
           networkResponse &&
           networkResponse.status === 200 &&
           (url.pathname.startsWith("/icons/") ||
+            url.pathname.startsWith("/_next/static/") ||
             url.pathname.endsWith(".svg") ||
             url.pathname.endsWith(".png") ||
-            url.pathname.endsWith(".jpg") ||
-            url.pathname.endsWith(".css") ||
-            url.pathname.endsWith(".js"))
+            url.pathname.endsWith(".jpg"))
         ) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -68,12 +72,13 @@ self.addEventListener("fetch", (event) => {
         return networkResponse;
       })
       .catch(async () => {
-        // Fallback offline a partir do cache
+        // Sem rede: páginas caem no aviso de "sem internet"
+        if (event.request.mode === "navigate") {
+          const offline = await caches.match(OFFLINE_URL);
+          if (offline) return offline;
+        }
         const cachedResponse = await caches.match(event.request);
         if (cachedResponse) return cachedResponse;
-        if (event.request.mode === "navigate") {
-          return caches.match("/");
-        }
         return new Response("Offline", { status: 503, statusText: "Offline" });
       })
   );

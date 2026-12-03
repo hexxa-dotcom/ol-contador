@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Input } from "@/components/ui/primitives";
 import { CalendarClock, Camera, CheckCircle2, ClipboardList, Mail, MessageCircle, ShieldCheck, Undo2 } from "lucide-react";
+import { InstalarApp } from "@/components/instalar-app";
 import { SiteHeader, SiteFooter, useFunilSessao, registrarEventoFunil } from "@/components/site-shell";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { validarCpfCnpj } from "@/lib/documento";
@@ -506,6 +507,7 @@ export function CheckoutClient() {
                 <button type="button" className="public-link-credito" onClick={() => setPrefereDepois(true)}>
                   Prefiro fazer depois
                 </button>
+                <InstalarApp className="public-btn-instalar" rotulo="Instalar o app para acompanhar" />
               </>
             ) : (
               <div className="public-pronto-depois">

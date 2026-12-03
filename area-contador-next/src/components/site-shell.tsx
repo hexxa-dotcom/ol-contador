@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { User, ChevronDown, UserCheck, Building2, Menu, X, Mail, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { InstalarApp } from "@/components/instalar-app";
 
 const CHAVE_SESSAO = "oc_funil_sessao";
 
@@ -233,6 +234,7 @@ export function SiteHeader({
                   <span>Sou contador</span>
                 </Link>
               </div>
+              <InstalarApp className="public-instalar-menu" />
             </div>
           </div>
         </div>
@@ -329,6 +331,9 @@ export function SiteFooter() {
             </svg>
             <span>@olacontador</span>
           </a>
+          <div>
+            <InstalarApp className="public-instalar-rodape" />
+          </div>
         </div>
 
         {/* COLUNA 2: PESSOA FÍSICA (SEO & Links Diretos) */}

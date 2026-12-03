@@ -6,8 +6,7 @@ import "./dark-mode.css";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  themeColor: "#093726",
   interactiveWidget: "resizes-content",
 };
 
@@ -50,7 +49,9 @@ export const metadata: Metadata = {
     "decore contador"
   ],
   authors: [{ name: "Olá, Contador" }],
-  icons: { icon: "/logo.svg", shortcut: "/logo.svg", apple: "/logo.svg" },
+  // O iPhone ignora ícone em SVG na tela de início — precisa ser PNG.
+  icons: { icon: "/logo.svg", shortcut: "/logo.svg", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Olá Contador", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     locale: "pt_BR",
@@ -81,6 +82,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              window.addEventListener('beforeinstallprompt', function(e) {
+                e.preventDefault();
+                window.__ocInstalar = e;
+              });
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
                   navigator.serviceWorker.register('/sw.js').catch(function() {});

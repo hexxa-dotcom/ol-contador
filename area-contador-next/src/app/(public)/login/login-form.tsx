@@ -23,6 +23,8 @@ export function LoginForm({ papel }: { papel?: "cliente" | "contador" | null } =
     if (params.get("recovery") === "1") setMode("recovery");
     if (params.get("erro") === "link")
       setError("O link expirou ou já foi utilizado. Solicite um novo e-mail.");
+    if (params.get("erro") === "acesso")
+      setError("Essa conta ainda não tem uma área liberada. Entre com outro e-mail ou fale com a gente.");
 
     // Compatibilidade com o template de e-mail do Supabase (Magic Link), que
     // manda token_hash+type direto na URL em vez de passar pelo /auth/callback.

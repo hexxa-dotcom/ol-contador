@@ -9282,7 +9282,7 @@ tr:hover td { background: #f8fafc; }
 .public-footer a, .lk { color: var(--foreground); font-weight: 700; transition: color 0.2s; text-decoration: none; }
 .public-footer a:hover, .lk:hover { color: var(--pub-coral); }
 
-.public-shell { max-width: 640px; margin: 0 auto; padding: 40px 20px 80px; }
+.public-shell { width: 100%; min-width: 0; max-width: 640px; margin: 0 auto; padding: 40px 20px 80px; }
 .public-precos { max-width: 1080px; text-align: center; }
 
 .public-trilha { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0 0 28px; padding: 0; font-size: 12.5px; font-weight: 700; color: var(--muted-foreground); }
@@ -9650,3 +9650,16 @@ tr:hover td { background: #f8fafc; }
 
 .public-footer-dark .public-rodape-social-link { color: #FFFFFF; font-weight: 600; text-decoration: none; }
 .public-footer-dark .public-rodape-social-link:hover { color: #FF6A45; }
+
+/* ---------- Instalar app ---------- */
+.public-instalar-menu { width: 100%; margin-top: 10px; color: #fff !important; border-color: rgba(255,255,255,.22) !important; }
+.public-instalar-rodape { margin-top: 14px; color: #fff !important; border-color: rgba(255,255,255,.28) !important; }
+.public-btn-instalar { display: flex; width: 100%; margin-top: 12px; }
+
+/* ---------- Ajustes de toque no celular ---------- */
+@media (max-width: 760px) {
+  /* Campo com letra menor que 16px faz o iPhone dar zoom sozinho ao tocar. */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  .public-footer-dark .public-rodape-social-link { min-height: 44px; }
+  .public-link-credito { min-height: 40px; padding-inline: 8px; }
+}

@@ -779,6 +779,11 @@
 }
 
 @media (max-width: 760px) {
+  .duvidaEmailLink,
+  .ctaSubLink a {
+    display: inline-block;
+    padding-block: 10px;
+  }
   .duvidaCasoCard {
     flex-direction: column;
     padding: 22px 20px;

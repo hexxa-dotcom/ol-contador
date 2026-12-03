@@ -806,7 +806,11 @@
 
 @media (max-width: 640px) {
   .servicesGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .serviceCard {
+    min-width: 0;
   }
 
   .singleMainContent {

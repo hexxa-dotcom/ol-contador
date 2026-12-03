@@ -1,4 +1,6 @@
 .wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
   line-height: 1.65;
 }
 .wrap h1 {
@@ -62,6 +64,7 @@
   vertical-align: top;
 }
 .wrap th {
+  overflow-wrap: normal;
   font-weight: 700;
 }
 .rodape {

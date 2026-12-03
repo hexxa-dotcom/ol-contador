@@ -500,3 +500,19 @@
   width: 18px; 
   border-radius: 3px; 
 }
+
+.instalar {
+  width: 100%;
+  margin-top: 18px;
+}
+
+@media (max-width: 860px) {
+  .eyeToggle {
+    width: 44px;
+    height: 44px;
+    right: 4px;
+  }
+  .link {
+    min-height: 40px;
+  }
+}

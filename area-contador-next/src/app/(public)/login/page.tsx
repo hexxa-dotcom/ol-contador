@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
+import { InstalarApp } from "@/components/instalar-app";
 import { LoginForm } from "./login-form";
 import { LoginPanel } from "./login-panel";
 import styles from "./login.module.css";
@@ -18,11 +19,13 @@ const TEXTOS = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ recovery?: string; role?: string }>;
+  searchParams: Promise<{ recovery?: string; role?: string; erro?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
-  if (supabase && params.recovery !== "1") {
+  // Com erro=acesso a conta está logada mas não tem área nenhuma: redirecionar
+  // de novo para /painel criaria um vaivém sem fim.
+  if (supabase && params.recovery !== "1" && params.erro !== "acesso") {
     const { data } = await supabase.auth.getClaims();
     if (data?.claims?.sub) redirect("/painel");
   }
@@ -54,6 +57,8 @@ export default async function LoginPage({
           <p className={styles.sub}>{textos.sub}</p>
 
           <LoginForm papel={papel} />
+
+          <InstalarApp className={styles.instalar} />
 
           <div className={styles.foot}>
             Ainda não é cliente? <Link href="/precos">Ver preços e agendar atendimento</Link>
