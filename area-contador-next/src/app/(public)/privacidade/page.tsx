@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { WhatsAppHexx } from "@/components/whatsapp-hexx";
-import { HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
+import { HEXX_WHATSAPP_VISIVEL, OLA_EMAIL } from "@/lib/contato";
 import styles from "../legal.module.css";
 
 export const metadata = {
@@ -33,7 +33,8 @@ export default function PrivacidadePage() {
             <p>
               <strong>Contato para assuntos de privacidade:</strong>
               <br />
-              <WhatsAppHexx variante="texto" mensagem="Olá! Quero tratar de um assunto de privacidade da Olá, Contador.">WhatsApp {HEXX_WHATSAPP_VISIVEL}</WhatsAppHexx>, atendido pela Hexx
+              <WhatsAppHexx variante="texto" mensagem="Olá! Quero tratar de um assunto de privacidade da Olá, Contador.">WhatsApp {HEXX_WHATSAPP_VISIVEL}</WhatsAppHexx>, atendido pela Hexx, ou e-mail{" "}
+              <a href={`mailto:${OLA_EMAIL}`}>{OLA_EMAIL}</a>
             </p>
           </div>
 
@@ -156,7 +157,8 @@ export default function PrivacidadePage() {
           </ul>
           <p>
             Para exercer qualquer um desses direitos, fale com a gente pelo{" "}
-            <WhatsAppHexx variante="texto" mensagem="Olá! Quero exercer um direito sobre os meus dados na Olá, Contador.">WhatsApp {HEXX_WHATSAPP_VISIVEL}</WhatsAppHexx>. Responderemos no menor prazo
+            <WhatsAppHexx variante="texto" mensagem="Olá! Quero exercer um direito sobre os meus dados na Olá, Contador.">WhatsApp {HEXX_WHATSAPP_VISIVEL}</WhatsAppHexx> ou pelo e-mail{" "}
+            <a href={`mailto:${OLA_EMAIL}`}>{OLA_EMAIL}</a>. Responderemos no menor prazo
             possível.
           </p>
           <p>

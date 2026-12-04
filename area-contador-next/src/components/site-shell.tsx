@@ -9,7 +9,7 @@ import { User, ChevronDown, UserCheck, Building2, Menu, X, Mail, ShieldCheck, Ar
 import { InstalarApp } from "@/components/instalar-app";
 import { FaixaHexx } from "@/components/faixa-hexx";
 import { WhatsAppHexx } from "@/components/whatsapp-hexx";
-import { HEXX_SITE, HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
+import { HEXX_SITE, HEXX_WHATSAPP_VISIVEL, OLA_EMAIL } from "@/lib/contato";
 
 const CHAVE_SESSAO = "oc_funil_sessao";
 
@@ -393,6 +393,9 @@ export function SiteFooter() {
               <WhatsAppHexx variante="texto" className="public-rodape-email-link">
                 WhatsApp {HEXX_WHATSAPP_VISIVEL}
               </WhatsAppHexx>
+            </li>
+            <li>
+              <a href={`mailto:${OLA_EMAIL}`} className="public-rodape-email-link">{OLA_EMAIL}</a>
             </li>
           </ul>
         </div>

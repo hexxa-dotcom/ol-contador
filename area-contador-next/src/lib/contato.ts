@@ -8,4 +8,7 @@ export function linkWhatsApp(mensagem: string) {
   return `https://wa.me/${HEXX_WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
 }
 
+// Caixa da Olá: chega encaminhada para o Gmail da equipe (ImprovMX, só recebimento).
+export const OLA_EMAIL = "ola@olacontador.com.br";
+
 export const HEXX_SITE = "https://hexxdigital.com.br/?utm_source=olacontador&utm_medium=site";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { WhatsAppHexx } from "@/components/whatsapp-hexx";
-import { HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
+import { HEXX_WHATSAPP_VISIVEL, OLA_EMAIL } from "@/lib/contato";
 import styles from "../legal.module.css";
 
 export const metadata = {
@@ -31,7 +31,9 @@ export default function DataDeletionPage() {
             <p>
               Envie uma mensagem para o{" "}
               <WhatsAppHexx variante="texto" mensagem="Solicitação de exclusão de dados">WhatsApp {HEXX_WHATSAPP_VISIVEL}</WhatsAppHexx>{" "}
-              a partir do número cadastrado na sua conta, com o texto{" "}
+              a partir do número cadastrado na sua conta, ou um e-mail para{" "}
+              <a href={`mailto:${OLA_EMAIL}?subject=Solicita%C3%A7%C3%A3o%20de%20exclus%C3%A3o%20de%20dados`}>{OLA_EMAIL}</a>{" "}
+              a partir do endereço cadastrado, com o texto{" "}
               <strong>&quot;Solicitação de exclusão de dados&quot;</strong>, informando seu nome
               completo e CPF/CNPJ. Respondemos e processamos o pedido em até 15 dias úteis.
             </p>
