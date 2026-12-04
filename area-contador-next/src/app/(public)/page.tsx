@@ -67,7 +67,8 @@ async function heroConfigDe(): Promise<HeroBannerConfig | null> {
   return (data?.valor as HeroBannerConfig) ?? null;
 }
 
-export const dynamic = "force-dynamic";
+// Página pronta em cache, renovada a cada 5 min (e na hora ao salvar o banner no painel).
+export const revalidate = 300;
 
 export default async function Page() {
   const [pf, pj, consulta, heroConfig] = await Promise.all([

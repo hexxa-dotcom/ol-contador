@@ -222,7 +222,7 @@
 /* 1. Papel Amassado com Vincos Fortes (Impacto Máximo) */
 .textureCrumpledBold,
 .textureAmassado {
-  background-image: url('/textures/paper-crumpled-bold.jpg');
+  background-image: url('/textures/paper-crumpled-bold.webp');
   background-size: 720px 720px;
   mix-blend-mode: overlay;
   opacity: 0.52;

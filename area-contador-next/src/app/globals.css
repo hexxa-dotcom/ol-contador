@@ -7437,7 +7437,7 @@ tr:hover td { background: #f8fafc; }
   filter: contrast(1.2) brightness(1.02);
 }
 .hero-admin-preview-texture.amassado {
-  background-image: url('/textures/paper-crumpled-bold.jpg');
+  background-image: url('/textures/paper-crumpled-bold.webp');
   background-size: 420px 420px;
   opacity: 0.52;
 }
