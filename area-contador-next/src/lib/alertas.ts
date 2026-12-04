@@ -81,3 +81,97 @@ export async function avisarMensagemDoCliente(
     console.error("[alerta] mensagem do cliente:", (e as Error).message);
   }
 }
+
+const QUINZE_MIN = 15 * 60 * 1000;
+
+function contatosDoCliente(cli: { phone?: string | null; email?: string | null } | null) {
+  return [`WhatsApp: ${cli?.phone || "—"}`, `E-mail: ${cli?.email || "—"}`];
+}
+
+function trecho(texto: string, max = 300) {
+  return `"${texto.replace(/\s+/g, " ").trim().slice(0, max)}"`;
+}
+
+// Cliente anexou um documento pela área do cliente (página de Documentos ou
+// checklist do atendimento). O upload vai do navegador direto pro banco, então
+// o portal chama isto logo depois. Avisa só o primeiro de uma leva: se ele já
+// tinha mandado outro arquivo nos 15 minutos antes, a equipe já foi avisada.
+// O sino do painel já é tocado por um gatilho do banco, então aqui é só
+// e-mail e WhatsApp.
+export async function avisarDocumentoDoCliente(admin: SupabaseClient<Database>, clienteId: string, documentoId: number) {
+  try {
+    const { data: doc } = await admin
+      .from("documentos")
+      .select("id, cliente_ref, file_name, checklist_item, uploaded_by, created_at")
+      .eq("id", documentoId)
+      .maybeSingle();
+    if (!doc || doc.cliente_ref !== clienteId || doc.uploaded_by !== "client" || !doc.created_at) return;
+    const enviadoEm = new Date(doc.created_at).getTime();
+    if (Date.now() - enviadoEm > 10 * 60 * 1000) return; // só arquivo recém-enviado
+    const { count } = await admin
+      .from("documentos")
+      .select("id", { count: "exact", head: true })
+      .eq("cliente_ref", clienteId)
+      .eq("uploaded_by", "client")
+      .neq("id", doc.id)
+      .not("mime", "like", "audio/%")
+      .gte("created_at", new Date(enviadoEm - QUINZE_MIN).toISOString())
+      .lte("created_at", doc.created_at);
+    if ((count || 0) > 0) return;
+    const { data: cli } = await admin.from("clientes").select("name, phone, email").eq("id", clienteId).maybeSingle();
+    await alertarEquipe(
+      admin,
+      `Documento enviado por ${cli?.name || "cliente"} (área do cliente)`,
+      [`Arquivo: ${doc.file_name}`, ...(doc.checklist_item ? [`Item: ${doc.checklist_item}`] : []), ...contatosDoCliente(cli)],
+      { painel: false, clienteRef: clienteId },
+    );
+  } catch (e) {
+    console.error("[alerta] documento do cliente:", (e as Error).message);
+  }
+}
+
+// Cliente escreveu na Caixa Postal (usada quando o chat está bloqueado ou o
+// atendimento já terminou). Mesmo silêncio de 15 minutos do chat. Aqui não
+// existe gatilho no banco, então o sino do painel também toca.
+export async function avisarCaixaPostalDoCliente(admin: SupabaseClient<Database>, clienteId: string, assunto: string, mensagem: string) {
+  try {
+    const { count } = await admin
+      .from("caixa_postal")
+      .select("id", { count: "exact", head: true })
+      .eq("cliente_ref", clienteId)
+      .eq("remetente", "cliente")
+      .gte("created_at", new Date(Date.now() - QUINZE_MIN).toISOString());
+    if ((count || 0) > 1) return; // a mensagem atual já está no banco
+    const { data: cli } = await admin.from("clientes").select("name, phone, email").eq("id", clienteId).maybeSingle();
+    await alertarEquipe(
+      admin,
+      `Mensagem na Caixa Postal de ${cli?.name || "cliente"}`,
+      [`Assunto: ${assunto}`, trecho(mensagem), ...contatosDoCliente(cli)],
+      { clienteRef: clienteId },
+    );
+  } catch (e) {
+    console.error("[alerta] caixa postal:", (e as Error).message);
+  }
+}
+
+// Cliente enviou (ou complementou) o relato do atendimento. O sino já é
+// tocado por gatilho do banco; aqui vão e-mail e WhatsApp.
+export async function avisarRelatoDoCliente(
+  admin: SupabaseClient<Database>,
+  clienteId: string,
+  assunto: string | null,
+  descricao: string,
+  complemento: boolean,
+) {
+  try {
+    const { data: cli } = await admin.from("clientes").select("name, phone, email").eq("id", clienteId).maybeSingle();
+    await alertarEquipe(
+      admin,
+      `Relato do atendimento ${complemento ? "complementado" : "enviado"} por ${cli?.name || "cliente"}`,
+      [...(assunto ? [`Assunto: ${assunto}`] : []), ...(descricao.trim() ? [trecho(descricao)] : []), ...contatosDoCliente(cli)],
+      { painel: false, clienteRef: clienteId },
+    );
+  } catch (e) {
+    console.error("[alerta] relato do cliente:", (e as Error).message);
+  }
+}

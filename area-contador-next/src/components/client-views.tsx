@@ -11,7 +11,7 @@ import {
 import { Badge, Button, Card, EmptyState, Input } from "@/components/ui/primitives";
 import { PageTitle } from "@/components/views";
 import type { PortalAppointment, PortalAtendimentoExpress, PortalAvaliacao, PortalContador, PortalData, PortalDocument, PortalMailItem, PortalMessage, PortalObrigacao, PortalOcupado, PortalReport, PortalServico, PortalTriagem } from "@/lib/portal";
-import { attachTriagemAudio, getDocumentDownloadUrl, markMailRead, markPortalMessagesRead, marcarSenhaDefinida, saveTriagem, sendPortalAudioMessage, sendPortalMailMessage, sendPortalMessage, submitAvaliacao } from "@/app/portal/actions";
+import { attachTriagemAudio, avisarDocumentoEnviado, getDocumentDownloadUrl, markMailRead, markPortalMessagesRead, marcarSenhaDefinida, saveTriagem, sendPortalAudioMessage, sendPortalMailMessage, sendPortalMessage, submitAvaliacao } from "@/app/portal/actions";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { acharAssunto, completude, type TriagemAssunto, type TriagemPergunta, type TriagemRegras } from "@/lib/triagemCatalogo";
@@ -2358,6 +2358,7 @@ export function PortalTriagemView({
         { id: doc.id, fileName: doc.file_name, mime: doc.mime, sizeBytes: doc.size_bytes, uploadedBy: doc.uploaded_by, createdAt: doc.created_at, checklistItem: doc.checklist_item, storagePath: doc.storage_path },
         ...items,
       ]);
+      void avisarDocumentoEnviado(doc.id).catch(() => undefined);
       feedback("Documento anexado com sucesso!");
     } catch {
       feedback("Não foi possível anexar esse arquivo agora.");
@@ -3050,6 +3051,7 @@ export function PortalDocumentosView({
         { id: document.id, fileName: document.file_name, mime: document.mime, sizeBytes: document.size_bytes, uploadedBy: document.uploaded_by, createdAt: document.created_at, checklistItem: document.checklist_item, storagePath: document.storage_path },
         ...items,
       ]);
+      void avisarDocumentoEnviado(document.id).catch(() => undefined);
       feedback("Documento enviado com sucesso.");
     } catch {
       feedback("Não foi possível enviar o documento agora.");

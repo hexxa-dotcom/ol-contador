@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { transcreverAudio } from "@/lib/ia";
-import { avisarMensagemDoCliente } from "@/lib/alertas";
+import { avisarCaixaPostalDoCliente, avisarDocumentoDoCliente, avisarMensagemDoCliente, avisarRelatoDoCliente } from "@/lib/alertas";
 
 async function requirePortalClient() {
   const supabase = await createClient();
@@ -36,6 +36,16 @@ export async function getDocumentDownloadUrl(documentId: number) {
   const { data: signed, error } = await ctx.supabase.storage.from("documentos").createSignedUrl(document.storage_path, 3600);
   if (error || !signed) return { ok: false as const, message: "Não foi possível gerar o link de download." };
   return { ok: true as const, url: signed.signedUrl };
+}
+
+// O documento sobe do navegador direto pro banco; o portal chama isto logo
+// depois pra equipe ser avisada. A checagem de dono fica em alertas.ts.
+export async function avisarDocumentoEnviado(documentId: number) {
+  const ctx = await requirePortalClient();
+  if (!ctx || !Number.isInteger(documentId)) return { ok: false as const };
+  const admin = adminClient();
+  if (admin) await avisarDocumentoDoCliente(admin, ctx.clientId, documentId);
+  return { ok: true as const };
 }
 
 export async function sendPortalMessage(text: string) {
@@ -189,6 +199,8 @@ export async function sendPortalMailMessage(input: { assunto: string; mensagem: 
     .select("id,assunto,mensagem,remetente,lida,status,created_at")
     .single();
   if (error || !data) return { ok: false as const, message: "Não foi possível enviar sua mensagem agora." };
+  const admin = adminClient();
+  if (admin) await avisarCaixaPostalDoCliente(admin, ctx.clientId, assunto, mensagem);
   revalidatePath("/portal");
   return { ok: true as const, data: { id: data.id, assunto: data.assunto, mensagem: data.mensagem, remetente: data.remetente, lida: data.lida, status: data.status, createdAt: data.created_at } };
 }
@@ -250,6 +262,8 @@ export async function saveTriagem(input: { assunto: string | null; descricao: st
   if (input.enviar) {
     await ctx.supabase.rpc("concluir_onboarding_cliente");
     await ctx.supabase.rpc("confirmar_triagem_atendimento_express");
+    const admin = adminClient();
+    if (admin) await avisarRelatoDoCliente(admin, ctx.clientId, input.assunto, input.descricao, Boolean(aberta?.enviada_at));
   }
 
   revalidatePath("/portal");
