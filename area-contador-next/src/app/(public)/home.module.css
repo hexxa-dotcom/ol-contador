@@ -8,7 +8,7 @@
 .section { padding: 64px 0; }
 @media (max-width: 760px) { .section { padding: 48px 0; } }
 .sectionHead { max-width: 600px; margin-bottom: 48px; }
-.sectionLabel { font-size: .82rem; font-weight: 700; color: var(--pub-coral); text-transform: uppercase; letter-spacing: .2em; margin-bottom: 12px; display: block; }
+.sectionLabel { font-size: .82rem; font-weight: 700; color: var(--pub-coral); text-transform: none; letter-spacing: 0; margin-bottom: 12px; display: block; }
 .sectionTitle { font-family: var(--font-sans), 'Plus Jakarta Sans', var(--font-hanken), sans-serif; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.03em; text-wrap: balance; }
 .sectionDesc { color: var(--pub-ink-soft); margin-top: 12px; font-size: 1.02rem; }
 
@@ -113,10 +113,10 @@
 }
 .testerHint {
   color: #34d399;
-  font-size: 0.8rem;
+  font-size: 13px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: none;
+  letter-spacing: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -605,7 +605,7 @@
   .heroTrustBadges {
     gap: 10px 14px;
     margin-bottom: 20px;
-    font-size: 0.78rem;
+    font-size: 13px;
   }
 }
 
@@ -1066,7 +1066,7 @@
   place-items: center;
   flex-shrink: 0;
 }
-.issueCardTag { font-size: 0.72rem; font-weight: 750; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 2px; }
+.issueCardTag { font-size: 13px; font-weight: 750; color: #94a3b8; text-transform: none; letter-spacing: 0; display: block; margin-bottom: 2px; }
 .issueCardTitle { margin: 0; font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif; font-size: 1.12rem; font-weight: 800; color: #ffffff; }
 .issueCardDesc { margin: 0 0 16px; font-size: 0.88rem; color: rgba(255, 255, 255, 0.82); line-height: 1.5; }
 .issueStepsList { display: flex; flex-direction: column; gap: 10px; }
@@ -1152,7 +1152,7 @@
   background: rgba(17,35,34,.02);
 }
 .protocolId { font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1rem; color: var(--pub-ink-soft); letter-spacing: 0.03em; }
-.protocolStatus { font-family: 'Hanken Grotesk', sans-serif; font-size: .85rem; background: rgba(242, 122, 98, 0.1); color: var(--pub-coral); padding: 6px 14px; border-radius: 99px; font-weight: 700; transition: all .3s ease; text-transform: uppercase; letter-spacing: 0.05em; }
+.protocolStatus { font-family: 'Hanken Grotesk', sans-serif; font-size: .85rem; background: rgba(242, 122, 98, 0.1); color: var(--pub-coral); padding: 6px 14px; border-radius: 99px; font-weight: 700; transition: all .3s ease; text-transform: none; letter-spacing: 0; }
 .protocolStatus.concluido { background: var(--pub-green); color: #fff; box-shadow: 0 4px 12px rgba(47, 122, 84, 0.3); }
 .protocolBody { padding: 32px; }
 .protocolBody h4 { font-family: 'Hanken Grotesk', sans-serif; font-size: 1.35rem; font-weight: 800; margin-bottom: 8px; color: var(--pub-ink); }
@@ -1196,13 +1196,13 @@
   transform: translateX(-50%);
   background: linear-gradient(135deg, #E25B38 0%, #CE4B2B 100%);
   color: #ffffff;
-  font-size: 0.74rem;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1;
   padding: 8px 18px;
   border-radius: 999px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   box-shadow: 0 4px 14px rgba(226, 91, 56, 0.45);
   white-space: nowrap;
   z-index: 10;
@@ -1270,7 +1270,7 @@
 @media (max-width: 760px) { .bannerBold { padding: 44px 24px; } }
 .bannerAstTl { top: 20px; left: 24px; color: rgba(255,255,255,.5); font-size: 2rem; }
 .bannerAstBr { bottom: 20px; right: 24px; color: rgba(255,255,255,.5); font-size: 2rem; }
-.bannerTitle { position: relative; z-index: 1; color: #fff; font-family: var(--font-sans), 'Plus Jakarta Sans', var(--font-hanken), sans-serif; font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.8rem); text-transform: uppercase; line-height: 1.05; margin-bottom: 14px; letter-spacing: -0.025em; text-wrap: balance; }
+.bannerTitle { position: relative; z-index: 1; color: #fff; font-family: var(--font-sans), 'Plus Jakarta Sans', var(--font-hanken), sans-serif; font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.8rem); text-transform: none; line-height: 1.05; margin-bottom: 14px; letter-spacing: -0.025em; text-wrap: balance; }
 .bannerSub { position: relative; z-index: 1; color: rgba(255,255,255,.9); max-width: 480px; margin: 0 auto 28px; font-size: 1.02rem; }
 
 /* ---------- Pra que serve ---------- */
@@ -1315,8 +1315,8 @@
   font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 800;
   font-size: 0.86rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--pub-coral, #E25B38);
   white-space: nowrap;
   flex-shrink: 0;
@@ -1407,7 +1407,7 @@
 .caseCard h3 { flex: 1 1 auto; min-width: 0; font-size: 1.02rem; font-weight: 700; font-family: 'Hanken Grotesk', sans-serif; }
 .caseStamp {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
-  font-family: ui-monospace, monospace; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0;
   color: var(--pub-green-deep); border: 1.5px solid var(--pub-green); border-radius: 999px; padding: 4px 9px 4px 10px;
   transform: rotate(-6deg); transition: transform .3s cubic-bezier(.2,.8,.2,1);
 }
@@ -1418,7 +1418,7 @@
 .caseRow { display: flex; gap: 14px; }
 .caseDot { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; margin-top: 4px; background: var(--pub-ink-soft); box-shadow: 0 0 0 3px var(--pub-paper-card); }
 .caseDotResult { background: var(--pub-green); box-shadow: 0 0 0 3px var(--pub-paper-card), 0 0 0 5px var(--pub-green-mist); }
-.caseTag { display: block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--pub-ink-soft); margin-bottom: 2px; }
+.caseTag { display: block; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--pub-ink-soft); margin-bottom: 2px; }
 .caseRow p { font-size: .9rem; color: var(--pub-ink-soft); margin: 0; }
 .caseRow.result .caseTag { color: var(--pub-green-deep); font-weight: 700; }
 .caseRow.result p { color: var(--pub-green-deep); font-weight: 500; }

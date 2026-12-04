@@ -217,7 +217,7 @@ export function HomePage({
             <div className={styles.heroTrustBadges}>
               <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Sem baixar nada</span>
               <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Atendimento no mesmo dia</span>
-              <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Contadores Especialistas</span>
+              <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Contadores especialistas</span>
             </div>
 
           </div>
@@ -284,7 +284,7 @@ export function HomePage({
         <div className={styles.container}>
           <Reveal>
             <div className={styles.bannerBold}>
-              <h2 className={styles.bannerTitle}>GARANTIA TOTAL DE<br />DEVOLUÇÃO</h2>
+              <h2 className={styles.bannerTitle}>Garantia total de<br />devolução</h2>
               <p className={styles.bannerSub}>Se o contador analisar seus dados e identificar que não há como ajudar na sua situação, você recebe 100% do valor de volta na hora. Sem burocracia, sem letras miúdas.</p>
               <div className={styles.pricingFooter}>
                 <div className={styles.pfItem}>

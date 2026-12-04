@@ -37,10 +37,10 @@
   border: 1px solid rgba(238, 95, 58, 0.3);
   border-radius: 999px;
   color: #EE5F3A;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   margin-bottom: 18px;
 }
 
@@ -187,7 +187,7 @@
   justify-content: center;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   background: rgba(0, 0, 0, 0.06);
   color: inherit;
@@ -236,10 +236,10 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .catPF {
@@ -265,7 +265,7 @@
   color: #C2410C;
   border: 1px solid rgba(234, 88, 12, 0.2);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -294,10 +294,10 @@
 }
 
 .cardDeliverablesTitle {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  text-transform: none;
+  letter-spacing: 0;
   color: #475569;
   margin-bottom: 8px;
 }
@@ -341,9 +341,9 @@
 }
 
 .priceLabel {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   color: #64748B;
 }
 
@@ -355,7 +355,7 @@
 }
 
 .priceValue small {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: #64748B;
   margin-left: 3px;
@@ -650,7 +650,7 @@
   background: #EBF3EF;
   color: #093726;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   margin-bottom: 16px;
 }
@@ -748,7 +748,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #475569;
 }

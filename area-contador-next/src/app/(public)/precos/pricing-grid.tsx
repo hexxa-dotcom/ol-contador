@@ -130,7 +130,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           )}
 
           <div className={styles.planoHeader}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "#0C5446", marginBottom: 4, display: "block" }}>Para Você</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#0C5446", marginBottom: 4, display: "block" }}>Para Você</span>
             <div className={styles.planoNomeFlex}>
               <span className={styles.planoTitulo}>Pessoa Física</span>
               <div className={styles.planoIconBadge}>
@@ -256,7 +256,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           )}
 
           <div className={styles.planoHeader}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "#FF9C7E", marginBottom: 4, display: "block" }}>Para Sua Empresa · Micro e Pequenas</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#FF9C7E", marginBottom: 4, display: "block" }}>Para Sua Empresa · Micro e Pequenas</span>
             <div className={styles.planoNomeFlex}>
               <span className={`${styles.planoTitulo} ${styles.textLight}`}>Empresas 1</span>
               <div className={`${styles.planoIconBadge} ${styles.iconDark}`}>
@@ -366,7 +366,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           )}
 
           <div className={styles.planoHeader}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "#C23F1F", marginBottom: 4, display: "block" }}>Para Sua Empresa · Todo Tipo de Empresa</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#C23F1F", marginBottom: 4, display: "block" }}>Para Sua Empresa · Todo Tipo de Empresa</span>
             <div className={styles.planoNomeFlex}>
               <span className={styles.planoTitulo}>Empresas 2</span>
               <div className={styles.planoIconBadge}>

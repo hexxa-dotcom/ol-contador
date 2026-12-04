@@ -79,10 +79,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--pub-green, #0C5446);
   background: rgba(12, 84, 70, 0.06);
   padding: 6px 16px;
@@ -355,10 +355,10 @@
   background: #FF6A45;
   color: #FFFFFF;
   font-family: 'Hanken Grotesk', sans-serif;
-  font-size: 0.78rem;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   padding: 6px 18px;
   border-radius: 99px;
   box-shadow: 0 4px 14px rgba(255, 106, 69, 0.4);
@@ -381,10 +381,10 @@
   background: rgba(255, 156, 126, 0.2);
   border: 1px solid rgba(255, 156, 126, 0.4);
   color: #FF9C7E;
-  font-size: 0.75rem;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   padding: 4px 14px;
   border-radius: 99px;
   white-space: nowrap;
@@ -494,10 +494,10 @@
 }
 
 .resolveRotulo {
-  font-size: 0.75rem;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--pub-green, #0C5446);
   margin-bottom: 10px;
 }
@@ -509,7 +509,7 @@
 }
 
 .chipLight {
-  font-size: 0.76rem;
+  font-size: 13px;
   font-weight: 700;
   background: var(--pub-green-mist, #E6EFED);
   color: var(--pub-green, #0C5446);
@@ -518,7 +518,7 @@
 }
 
 .chipDark {
-  font-size: 0.76rem;
+  font-size: 13px;
   font-weight: 700;
   background: rgba(255, 156, 126, 0.16);
   color: #FF9C7E;
@@ -575,7 +575,7 @@
 
 .entregavelText small {
   display: block;
-  font-size: 0.79rem;
+  font-size: 13px;
   color: var(--pub-ink-soft, #5A6B69);
   line-height: 1.4;
   margin-top: 2px;

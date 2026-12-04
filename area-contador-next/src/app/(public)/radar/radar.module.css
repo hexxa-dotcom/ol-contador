@@ -130,14 +130,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
+  font-size: 13px;
   font-weight: 800;
   color: var(--pub-green, #0C5446);
   background: rgba(12, 84, 70, 0.06);
   padding: 6px 16px;
   border-radius: 99px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  text-transform: none;
+  letter-spacing: 0;
   margin-bottom: 12px;
   border: 1px solid rgba(12, 84, 70, 0.1);
 }
@@ -254,7 +254,7 @@
 }
 
 .badge {
-  font-size: 0.76rem;
+  font-size: 13px;
   font-weight: 800;
   padding: 5px 14px;
   border-radius: 99px;
