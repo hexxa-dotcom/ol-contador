@@ -128,14 +128,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .sidebar-toggle-btn { width: 100%; min-height: 42px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 12px; background: #ffffff; color: #475569; font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.04); transition: background .18s, border-color .18s, color .18s, transform .18s, box-shadow .18s; }
 .sidebar.collapsed .sidebar-toggle-btn { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; margin: 0 auto; border-radius: 12px; }
 .sidebar-toggle-btn:hover { background: #ffffff; border-color: rgba(15,23,42,.16); color: #0f172a; box-shadow: 0 2px 8px rgba(15,23,42,.06); transform: translateY(-1px); }
-.sidebar-header-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #64748b; margin-left: 2px; flex: 1; }
+.sidebar-header-label { font-size: 11px; font-weight: 700; color: #64748b; margin-left: 2px; flex: 1; }
 .sidebar nav { flex: 1; padding: 0 4px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .nav-group-block { display: flex; flex-direction: column; gap: 3px; }
 .nav-group-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: #94a3b8;
   padding: 6px 14px 4px;
   user-select: none;
@@ -246,7 +244,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   50% { transform: translateY(-2px) scale(1.03); }
   100% { transform: translateY(0) scale(1); }
 }
-.topbar-portal-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; background: rgba(15,23,42,.06); border: 1px solid rgba(15,23,42,.12); color: #0f172a; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
+.topbar-portal-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; background: rgba(15,23,42,.06); border: 1px solid rgba(15,23,42,.12); color: #0f172a; font-size: 11px; font-weight: 750; }
 .topbar-actions { display: flex; align-items: center; gap: 10px; }
 .global-search, .search-field { position: relative; display: flex; align-items: center; }
 .global-search { width: min(310px, 26vw); }
@@ -345,7 +343,7 @@ select { width: auto; min-width: 160px; }
    usava essa classe (botão + badge no cabeçalho da Fila de Atendimento,
    por exemplo) o conteúdo não virava flexbox e ficava desalinhado. */
 .inline-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.section-label { margin-bottom: 12px; color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.section-label { margin-bottom: 12px; color: #64748b; font-size: 11px; font-weight: 700; }
 .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; align-items: stretch; }
 .stats-grid.three { grid-template-columns: repeat(3,minmax(0,1fr)); }
 
@@ -372,8 +370,6 @@ select { width: auto; min-width: 160px; }
   gap: 6px;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: #64748b;
   transition: color 0.15s ease;
 }
@@ -441,7 +437,7 @@ select { width: auto; min-width: 160px; }
 }
 
 .stat { position: relative; min-height: 140px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--card); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.025); }
-.stat > span { margin-top: 0; color: #64748b; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat > span { margin-top: 0; color: #64748b; font-size: 11.5px; font-weight: 600; }
 .stat strong { margin-top: 8px; font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, sans-serif; font-size: 26px; font-weight: 700; color: #0f172a; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .stat small { margin-top: auto; color: #94a3b8; font-size: 11px; }
 .stat-icon { position: absolute; top: 18px; right: 18px; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: var(--radius-soft); background: #f8fafc; color: #475569; }
@@ -616,10 +612,8 @@ select { width: auto; min-width: 160px; }
 }
 
 .portal-spotlight-tag span {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: #64748b;
 }
 
@@ -1934,10 +1928,8 @@ select { width: auto; min-width: 160px; }
 }
 
 .chat-assunto-tag {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: #94a3b8;
   flex-shrink: 0;
 }
@@ -2582,10 +2574,8 @@ select { width: auto; min-width: 160px; }
 }
 
 .portal-historico-tag {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   padding: 2px 8px;
   border-radius: 6px;
 }
@@ -2834,10 +2824,8 @@ select { width: auto; min-width: 160px; }
 }
 
 .portal-perfil-tile-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: #64748b;
 }
 
@@ -3614,8 +3602,6 @@ select { width: auto; min-width: 160px; }
 .triagem-resumo-label {
   font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: #64748b;
 }
 
@@ -3746,10 +3732,8 @@ select { width: auto; min-width: 160px; }
 }
 
 .triagem-obrigatorio-tag {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   padding: 2px 6px;
   border-radius: 4px;
   background: rgba(238, 95, 58, 0.1);
@@ -4289,8 +4273,6 @@ select { width: auto; min-width: 160px; }
   font-size: 11px;
   font-weight: 700;
   color: #475569;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .portal-report-anexos-pills {
@@ -4544,10 +4526,8 @@ select { width: auto; min-width: 160px; }
 }
 
 .portal-agenda-day-name {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: #64748b;
 }
 
@@ -4610,8 +4590,6 @@ select { width: auto; min-width: 160px; }
   font-size: 12px;
   font-weight: 750;
   color: #475569;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .portal-agenda-hours-grid {
@@ -4892,8 +4870,6 @@ select { width: auto; min-width: 160px; }
 .portal-checkout-service-pill {
   font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   padding: 2px 10px;
   border-radius: 99px;
   background: rgba(12, 84, 70, 0.08);
@@ -5452,9 +5428,8 @@ select { width: auto; min-width: 160px; }
 .client-drawer-badges .status-pill {
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
 }
 .client-drawer-badges .status-ativo,
 .client-drawer-badges .status-active {
@@ -5523,8 +5498,6 @@ select { width: auto; min-width: 160px; }
   font-size: 11px;
   font-weight: 800;
   color: #0f172a;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 .drawer-metric-grid {
   display: grid;
@@ -5545,11 +5518,9 @@ select { width: auto; min-width: 160px; }
   border-color: rgba(226, 91, 56, 0.25);
 }
 .drawer-metric-tile small {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 750;
-  text-transform: uppercase;
   color: #64748b;
-  letter-spacing: 0.02em;
 }
 .drawer-metric-tile.featured small {
   color: #e25b38;
@@ -5827,10 +5798,9 @@ select { width: auto; min-width: 160px; }
   font-size: 11.5px;
 }
 .drawer-treatment-box small {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 750;
   color: #e25b38;
-  text-transform: uppercase;
 }
 .drawer-treatment-box span {
   color: #0f172a;
@@ -5850,7 +5820,7 @@ select { width: auto; min-width: 160px; }
 .table-wrap { overflow-x: auto; background: #ffffff; border-radius: 0 0 var(--radius-card) var(--radius-card); }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 14px 18px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-th { color: #64748b; background: #f8fafc; font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+th { color: #64748b; background: #f8fafc; font-size: 11px; font-weight: 750; }
 td { font-size: 12.5px; color: #334155; }
 tr:hover td { background: #f8fafc; }
 .person { display: flex; align-items: center; gap: 12px; }
@@ -5868,7 +5838,7 @@ tr:hover td { background: #f8fafc; }
 .client-detail-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; }
 .client-detail-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
 .client-detail-grid section { min-height: 76px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px; border: 1px solid var(--border); border-radius: 14px; background: #f8fafc; }
-.client-detail-grid span { color: #64748b; font-size: 10px; font-weight: 750; text-transform: uppercase; }
+.client-detail-grid span { color: #64748b; font-size: 11px; font-weight: 750; }
 .client-detail-grid strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, sans-serif; font-size: 13.5px; font-weight: 700; color: #0f172a; }
 .client-prontuario-grid { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .client-prontuario-grid > .card { min-height: 320px; overflow: hidden; background: #ffffff; border: 1px solid var(--card-border); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.025); }
@@ -5928,7 +5898,7 @@ tr:hover td { background: #f8fafc; }
 .tarefa-campo-label:last-child { margin-bottom: 0; }
 .tarefa-campo-label select { width: 100%; }
 .tarefa-docs-necessarios { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
-.tarefa-docs-necessarios-label { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
+.tarefa-docs-necessarios-label { font-size: 11px; font-weight: 700; color: #64748b; }
 .tarefa-docs-necessarios ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .tarefa-docs-necessarios li { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 .tarefa-docs-necessarios li.enviado { color: #18714a; }
@@ -5941,7 +5911,7 @@ tr:hover td { background: #f8fafc; }
 .tarefa-observacoes { margin: 8px 0 0; font-size: 12px; color: #475569; white-space: pre-wrap; }
 .tarefa-triagem-respostas { margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .tarefa-triagem-respostas > div { display: flex; flex-direction: column; gap: 2px; }
-.tarefa-triagem-respostas dt { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
+.tarefa-triagem-respostas dt { font-size: 11px; font-weight: 700; color: #64748b; }
 .tarefa-triagem-respostas dd { margin: 0; font-size: 12.5px; color: #0f172a; }
 .tarefa-progress-bar { height: 6px; margin-bottom: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
 .tarefa-progress-bar > div { height: 100%; background: var(--primary); transition: width .2s ease; }
@@ -5963,7 +5933,7 @@ tr:hover td { background: #f8fafc; }
 .tarefa-entregue-item small { font-size: 10.5px; color: var(--muted-foreground); }
 .tarefa-entregue-item a { flex: 0 0 auto; color: #475569; }
 .pendentes-entrega-list { margin-bottom: 16px; border: 1px solid #fde68a; border-radius: var(--radius-card); background: #fffbeb; overflow: hidden; }
-.pendentes-entrega-head { padding: 10px 18px; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #92400e; border-bottom: 1px solid #fde68a; }
+.pendentes-entrega-head { padding: 10px 18px; font-size: 11px; font-weight: 800; color: #92400e; border-bottom: 1px solid #fde68a; }
 .pendentes-entrega-list article { background: transparent; }
 
 .kanban { display: grid; grid-template-columns: repeat(5,minmax(210px,1fr)); gap: 11px; overflow-x: auto; padding-bottom: 8px; }
@@ -5994,7 +5964,7 @@ tr:hover td { background: #f8fafc; }
 .records-list article > div:nth-child(2) > small { color: #64748b; font-size: 10px; }
 .record-icon { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: var(--radius-soft); background: #f8fafc; color: #0f172a; }
 .record-date { width: 56px; min-height: 50px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; flex-direction: column; border-radius: 12px; background: #0f172a; color: white; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); }
-.record-date strong { font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.record-date strong { font-size: 11px; font-weight: 800; }
 .record-date small { color: #cbd5e1; font-size: 9px; }
 .agenda-summary { padding: 20px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
 .mini-record-list { padding: 0; display: flex; flex-direction: column; }
@@ -6008,7 +5978,7 @@ tr:hover td { background: #f8fafc; }
 .calendar-head { padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); }
 .calendar-head > div { display: flex; align-items: center; gap: 7px; }
 .calendar-grid { display: grid; grid-template-columns: repeat(7,1fr); }
-.calendar-grid > div { padding: 10px; color: var(--muted-foreground); background: #fbfcfb; font-size: 9px; font-weight: 800; text-align: center; text-transform: uppercase; }
+.calendar-grid > div { padding: 10px; color: var(--muted-foreground); background: #fbfcfb; font-size: 11px; font-weight: 800; text-align: center; }
 .calendar-grid > button { min-height: 70px; padding: 8px; border: 0; border-top: 1px solid var(--border); border-right: 1px solid var(--border); background: white; color: var(--muted-foreground); text-align: left; vertical-align: top; }
 .calendar-grid > button:hover { background: var(--muted); }
 .calendar-grid > button.today { color: white; background: var(--pine); font-weight: 800; }
@@ -6760,7 +6730,7 @@ tr:hover td { background: #f8fafc; }
 .appointment-card-row:hover { background: #f8fafc; }
 .appointment-card-row:last-child { border-bottom: none; }
 .appointment-card-row .record-date { width: 58px; min-height: 50px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: #0f172a; color: #ffffff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); }
-.appointment-card-row .record-date strong { font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.appointment-card-row .record-date strong { font-size: 11px; font-weight: 800; }
 .appointment-card-row .record-date small { color: #cbd5e1; font-size: 9px; }
 .appointment-details { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .appointment-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -6781,7 +6751,7 @@ tr:hover td { background: #f8fafc; }
 .calendar-month-nav { display: flex; align-items: center; gap: 8px; }
 .calendar-month-nav strong { font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, sans-serif; font-size: 14px; font-weight: 700; color: #0f172a; text-transform: capitalize; min-width: 130px; text-align: center; }
 .calendar-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #f8fafc; border-radius: 12px 12px 0 0; border: 1px solid var(--border); border-bottom: none; margin-top: 14px; }
-.calendar-weekdays span { padding: 10px; text-align: center; color: #64748b; font-size: 11px; font-weight: 750; text-transform: uppercase; }
+.calendar-weekdays span { padding: 10px; text-align: center; color: #64748b; font-size: 11px; font-weight: 750; }
 .calendar-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 0 0 16px 16px; overflow: hidden; background: rgba(226, 232, 240, 0.5); gap: 1px; }
 .calendar-month-grid > button { min-height: 100px; padding: 8px; display: flex; flex-direction: column; gap: 4px; text-align: left; border: none; background: #ffffff; color: #0f172a; cursor: pointer; transition: all .16s ease; position: relative; }
 .calendar-month-grid > button:hover { background: #f8fafc; }
@@ -6976,8 +6946,6 @@ tr:hover td { background: #f8fafc; }
   font-size: 11.5px;
   font-weight: 800;
   color: #0f172a;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   padding-bottom: 8px;
   border-bottom: 1px solid #f1f5f9;
 }
@@ -7173,8 +7141,6 @@ tr:hover td { background: #f8fafc; }
   font-size: 11.5px;
   font-weight: 800;
   color: #0f172a;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   padding-bottom: 8px;
   border-bottom: 1px solid #f1f5f9;
 }
