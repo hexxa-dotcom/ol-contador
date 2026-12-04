@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { transcreverAudio } from "@/lib/ia";
+import { avisarMensagemDoCliente } from "@/lib/alertas";
 
 async function requirePortalClient() {
   const supabase = await createClient();
@@ -57,6 +58,8 @@ export async function sendPortalMessage(text: string) {
     .select("id,cliente_id,sender,text,type,doc_name,duration,time,created_at,read_at,seq")
     .single();
   if (error || !data) return { ok: false as const, message: "Não foi possível enviar a mensagem." };
+  const admin = adminClient();
+  if (admin) await avisarMensagemDoCliente(admin, ctx.clientId, trimmed, "portal");
   revalidatePath("/portal");
   return {
     ok: true as const,
@@ -111,6 +114,8 @@ export async function sendPortalAudioMessage(input: { fileName: string; duration
     .select("id,cliente_id,sender,text,type,doc_name,duration,transcricao,time,created_at,read_at,seq")
     .single();
   if (error || !data) return { ok: false as const, message: "O áudio foi salvo, mas não foi possível anunciá-lo no chat." };
+  const admin = adminClient();
+  if (admin) await avisarMensagemDoCliente(admin, ctx.clientId, transcricao ? `Áudio: ${transcricao}` : `Áudio (${input.duration})`, "portal");
   revalidatePath("/portal");
   return {
     ok: true as const,

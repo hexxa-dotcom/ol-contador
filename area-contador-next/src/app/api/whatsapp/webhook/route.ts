@@ -3,6 +3,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { registrarErro } from "@/lib/observability";
 import { verifyWebhookSignature, downloadWhatsAppMedia, sendWhatsAppText } from "@/lib/whatsapp";
 import { responderPerguntaAdmin } from "@/lib/assistenteAdmin";
+import { avisarMensagemDoCliente } from "@/lib/alertas";
 
 export const runtime = "nodejs";
 
@@ -109,6 +110,10 @@ async function processarMensagem(admin: NonNullable<ReturnType<typeof adminClien
     // conversa (mensagens.cliente_id é obrigatório). Limitação conhecida da V1.
     return;
   }
+
+  // Avisa antes de gravar (cada ramo abaixo termina num insert diferente).
+  const previa = msg.type === "text" ? msg.text?.body || "" : msg.document ? `Documento: ${msg.document.filename || "arquivo"}` : msg.image ? "Imagem" : msg.audio ? "Áudio" : "Mensagem";
+  await avisarMensagemDoCliente(admin, cliente.id, previa, "whatsapp", false);
 
   const now = new Date();
   const time = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(now);

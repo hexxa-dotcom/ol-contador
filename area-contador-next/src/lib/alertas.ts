@@ -49,3 +49,35 @@ export async function alertarEquipe(
     console.error("[alerta] falhou:", (e as Error).message);
   }
 }
+
+// Cliente escreveu no chat (portal ou WhatsApp). Avisa só a primeira mensagem
+// de cada conversa: se ele já tinha escrito nos últimos 15 minutos, a equipe
+// já foi avisada e não recebe um e-mail por linha.
+export async function avisarMensagemDoCliente(
+  admin: SupabaseClient<Database>,
+  clienteId: string,
+  previa: string,
+  canal: "portal" | "whatsapp",
+  jaGravada = true,
+) {
+  try {
+    const desde = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const { count } = await admin
+      .from("mensagens")
+      .select("id", { count: "exact", head: true })
+      .eq("cliente_id", clienteId)
+      .eq("sender", "client")
+      .gte("created_at", desde);
+    // `jaGravada`: a mensagem atual já está no banco e entra na contagem.
+    if ((count || 0) > (jaGravada ? 1 : 0)) return;
+    const { data: cli } = await admin.from("clientes").select("name, phone, email").eq("id", clienteId).maybeSingle();
+    await alertarEquipe(
+      admin,
+      `Mensagem nova de ${cli?.name || "cliente"} (${canal === "portal" ? "chat da área do cliente" : "WhatsApp"})`,
+      [`"${previa.replace(/\s+/g, " ").slice(0, 300)}"`, `WhatsApp: ${cli?.phone || "—"}`, `E-mail: ${cli?.email || "—"}`],
+      { painel: false, clienteRef: clienteId },
+    );
+  } catch (e) {
+    console.error("[alerta] mensagem do cliente:", (e as Error).message);
+  }
+}
