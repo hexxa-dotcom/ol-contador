@@ -1,3 +1,5 @@
+import "../globals.css";
+import "../dark-mode.css";
 import { redirect } from "next/navigation";
 import { ClientShell } from "@/components/client-shell";
 import { loadPortalData } from "@/lib/portal";

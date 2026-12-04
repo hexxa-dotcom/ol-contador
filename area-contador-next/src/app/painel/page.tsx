@@ -1,3 +1,5 @@
+import "../globals.css";
+import "../dark-mode.css";
 import { redirect } from "next/navigation";
 import { AccountantShell } from "@/components/accountant-shell";
 import { loadDashboardData } from "@/lib/dashboard";

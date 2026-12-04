@@ -1,3 +1,4 @@
+import "../site.css";
 import type { Viewport } from "next";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { adminClient } from "@/lib/supabase/admin";

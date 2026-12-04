@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk, Plus_Jakarta_Sans } from "next/font/google";
-import "./globals.css";
-import "./dark-mode.css";
+// O visual fica com cada área: o site público carrega site.css (enxuto, gerado),
+// o painel e o portal carregam globals.css + dark-mode.css completos.
 
 export const viewport: Viewport = {
   width: "device-width",
