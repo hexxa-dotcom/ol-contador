@@ -20,21 +20,29 @@ function resumoEnvio(r: unknown): string {
   return `falhou: ${JSON.stringify(x.error).slice(0, 200)}`;
 }
 
-export async function alertarEquipe(admin: SupabaseClient<Database>, titulo: string, linhas: string[] = []) {
+// `painel: false` / `whatsapp: false` quando quem chama já avisa por esse
+// canal (evita aviso em dobro); o e-mail sai sempre.
+export async function alertarEquipe(
+  admin: SupabaseClient<Database>,
+  titulo: string,
+  linhas: string[] = [],
+  opcoes: { painel?: boolean; whatsapp?: boolean; clienteRef?: string | null } = {},
+) {
   try {
     const texto = [titulo, ...linhas].join(" · ").replace(/\s+/g, " ").slice(0, 600);
-    const { error } = await admin.from("notificacoes").insert({
+    const { error } = opcoes.painel === false ? { error: null } : await admin.from("notificacoes").insert({
       text: texto,
       time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }),
       unread: true,
+      ...(opcoes.clienteRef ? { cliente_ref: opcoes.clienteRef } : {}),
     });
     const destinos = (process.env.ALERT_EMAIL || "").split(",").map((e) => e.trim()).filter(Boolean);
     const html = `<p><strong>${escaparHtml(titulo)}</strong></p>${linhas.map((l) => `<p>${escaparHtml(l)}</p>`).join("")}<p><a href="${SITE_URL}/painel">Abrir o painel</a></p>`;
     const [email, whatsapp] = await Promise.all([
       destinos.length
-        ? Promise.all(destinos.map((d) => notify.sendEmail(d, `[Olá, Contador] ${titulo}`, html))).then((r) => r[0])
+        ? Promise.all(destinos.map((d) => notify.sendEmail(d, `[Olá, Contador] ${titulo}`, html))).then((r) => r.find((x) => !(x as { ok?: boolean }).ok) ?? r[0])
         : Promise.resolve({ skipped: true }),
-      notify.notifyAdminResumoDiario(texto),
+      opcoes.whatsapp === false ? Promise.resolve({ skipped: true }) : notify.notifyAdminResumoDiario(texto),
     ]);
     console.log(`[alerta] painel=${error ? error.message : "ok"} email=${resumoEnvio(email)} whatsapp=${resumoEnvio(whatsapp)}`);
   } catch (e) {

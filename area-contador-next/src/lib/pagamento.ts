@@ -7,6 +7,7 @@ import type { Database } from "./supabase/database.types";
 import * as asaas from "./asaas";
 import * as notify from "./notify";
 import { registrarEventoFunil } from "./metricas";
+import { alertarEquipe } from "./alertas";
 
 type Admin = SupabaseClient<Database>;
 type Cobranca = Database["public"]["Tables"]["cobrancas"]["Row"];
@@ -344,6 +345,19 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
       }
     }
 
+    await alertarEquipe(
+      admin,
+      modoCobranca === "sem_agendamento"
+        ? `Pagamento confirmado (Express): ${cliente ? cliente.name : cob.cliente_ref}`
+        : `Pagamento confirmado (agendado): ${cliente ? cliente.name : cob.cliente_ref}`,
+      [
+        `${servico?.name || "Atendimento"} · ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cob.valor_cents || 0) / 100)}`,
+        ...(modoCobranca === "sem_agendamento" ? [] : [`Horário: ${[cob.appt_date, cob.appt_time].filter(Boolean).join(" às ") || "—"}`]),
+        `WhatsApp: ${cliente?.phone || "—"}`,
+        `E-mail: ${cliente?.email || "—"}`,
+      ],
+      { painel: false, whatsapp: false },
+    );
     void notify.notifyAdminNovaSolicitacao({
       cliente: cliente ? cliente.name : cob.cliente_ref || "Cliente",
       servico: servico?.name || "Atendimento",
@@ -394,6 +408,23 @@ export async function sincronizarCobrancaAsaas(admin: Admin, cob: Cobranca) {
   };
   const status = mapa[payment.status] || "pending";
   await admin.from("cobrancas").update({ status }).eq("id", cob.id);
+
+  const problema: Record<string, string> = {
+    overdue: "Pagamento vencido sem pagar",
+    refunded: "Pagamento estornado",
+    refund_requested: "Estorno pedido",
+    partially_refunded: "Estorno parcial",
+    cancelled: "Cobrança cancelada",
+    disputed: "Pagamento contestado",
+  };
+  if (problema[status] && cob.status !== status) {
+    const { data: cli } = await admin.from("clientes").select("name, phone, email").eq("id", cob.cliente_ref || "").maybeSingle();
+    await alertarEquipe(admin, `${problema[status]}: ${cli?.name || cob.cliente_ref}`, [
+      `Cobrança #${cob.id} · ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cob.valor_cents || 0) / 100)}`,
+      `WhatsApp: ${cli?.phone || "—"}`,
+      `E-mail: ${cli?.email || "—"}`,
+    ], { clienteRef: cob.cliente_ref });
+  }
 
   if (["refunded", "cancelled", "disputed"].includes(status)) {
     await admin.from("atendimentos_express").update({ status: "cancelado", updated_at: new Date().toISOString() }).eq("cobranca_id", cob.id).not("status", "in", "(concluido,cancelado)");

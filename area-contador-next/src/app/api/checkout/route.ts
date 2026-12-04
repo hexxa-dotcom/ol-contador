@@ -19,6 +19,18 @@ export const runtime = "nodejs";
 // como um cliente "pending" órfão, sem nenhuma cobrança paga atrás dele.
 const DESCONTO_PIX = 0.05;
 
+// Todo pedido novo avisa a equipe na hora (painel, e-mail e WhatsApp), mesmo
+// antes de pagar: quem gerou um Pix e não pagou também precisa de retorno.
+function linhasDoPedido(body: { name?: string; phone?: string; email?: string; date?: string; time?: string }, servicoNome: string, precoCents: number, forma: string, modo: string) {
+  const valor = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(precoCents / 100);
+  return [
+    `${servicoNome} · ${valor} · ${forma}`,
+    modo === "agendado" && body.date ? `Horário escolhido: ${body.date}${body.time ? " às " + body.time : ""}` : "Atendimento Express (sem horário)",
+    `WhatsApp: ${body.phone || "—"}`,
+    `E-mail: ${body.email || "—"}`,
+  ];
+}
+
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     name?: string;
@@ -161,6 +173,7 @@ export async function POST(request: Request) {
       // faria: cria o cliente, dispara Express/agendamento, notifica.
       const resultado = await confirmCobranca(admin, cob);
       if (resultado.status !== "paid") {
+        await alertarEquipe(admin, `Cartão recusado: ${body.name}`, linhasDoPedido(body, servico.name, precoCents, "cartão", modo), { clienteRef: clientId });
         return NextResponse.json({ error: "cartao_recusado", detail: "O pagamento não foi autorizado pela operadora do cartão." }, { status: 402 });
       }
       const autoLogin = await autoLoginSeContaNova(admin, cob.id, clientId);
@@ -205,6 +218,7 @@ export async function POST(request: Request) {
         .single();
       if (error) throw error;
       await registrarEventoFunil(admin, "cobranca_criada", { cobrancaId: cob.id, clienteRef: clientId, servicoId: body.servicoId, origem: "checkout_publico", metadata: { metodo: "cartao" } });
+      await alertarEquipe(admin, `Pedido novo, aguardando pagamento: ${body.name}`, linhasDoPedido(body, servico.name, precoCents, "cartão", modo), { clienteRef: clientId });
       return NextResponse.json({
         clientId,
         cobrancaId: cob.id,
@@ -247,6 +261,7 @@ export async function POST(request: Request) {
       .single();
     if (error) throw error;
     await registrarEventoFunil(admin, "cobranca_criada", { cobrancaId: cob.id, clienteRef: clientId, servicoId: body.servicoId, origem: "checkout_publico", metadata: { metodo: "pix" } });
+    await alertarEquipe(admin, `Pedido novo, aguardando pagamento: ${body.name}`, linhasDoPedido(body, servico.name, precoCents, "Pix", modo), { clienteRef: clientId });
 
     return NextResponse.json({
       clientId,
@@ -267,6 +282,7 @@ export async function POST(request: Request) {
     // Recusa de cartão no checkout transparente (a autorização acontece na
     // hora — sem invoiceUrl, sem segunda chance de "tentar de novo lá fora").
     if (cartao && body?.creditCard?.number && err.status === 400) {
+      await alertarEquipe(admin, `Cartão recusado: ${body.name}`, [`WhatsApp: ${body.phone}`, `E-mail: ${body.email}`, (err.body?.errors?.[0]?.description || err.message).slice(0, 200)]);
       return NextResponse.json({ error: "cartao_recusado", detail: err.body?.errors?.[0]?.description || err.message }, { status: 402 });
     }
     await registrarErro(admin, {

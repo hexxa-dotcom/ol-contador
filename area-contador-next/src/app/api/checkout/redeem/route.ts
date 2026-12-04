@@ -6,6 +6,7 @@ import { registrarEventoFunil } from "@/lib/metricas";
 import { enviarLinkDeAcesso, gerarAutoLogin, registrarAtendimentoExpress } from "@/lib/pagamento";
 import * as notify from "@/lib/notify";
 import { registrarErro } from "@/lib/observability";
+import { alertarEquipe } from "@/lib/alertas";
 
 export const runtime = "nodejs";
 
@@ -194,6 +195,7 @@ export async function POST(request: Request) {
       unread: true,
       cliente_ref: clientId,
     });
+    await alertarEquipe(admin, `Crédito resgatado: ${body.name}`, [`${servico.name} · código ${credito.codigo}`, `WhatsApp: ${body.phone || "—"}`, `E-mail: ${body.email || "—"}`], { painel: false });
 
     if (emailParaAcesso) {
       try {
