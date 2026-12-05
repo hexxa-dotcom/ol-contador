@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { 
-  CalendarCheck, 
-  MessageSquareText, 
-  Clock, 
+  MousePointerClick, 
+  CreditCard, 
+  FileUp, 
   FileCheck, 
   ArrowRight,
   Sparkles
@@ -15,18 +15,18 @@ import styles from "./precos.module.css";
 const PASSOS = [
   { 
     n: "01", 
-    t: "Agende seu horário", 
-    icon: CalendarCheck,
+    t: "Escolha o atendimento", 
+    icon: MousePointerClick,
   },
   { 
     n: "02", 
-    t: "Conte o seu caso", 
-    icon: MessageSquareText,
+    t: "Pague no Pix ou cartão", 
+    icon: CreditCard,
   },
   { 
     n: "03", 
-    t: "Resolva no chat seguro", 
-    icon: Clock,
+    t: "Envie seus documentos", 
+    icon: FileUp,
   },
   { 
     n: "04", 
@@ -95,6 +95,9 @@ export function PassosComoFunciona() {
           })}
         </div>
       </div>
+      <p style={{ margin: "22px auto 0", maxWidth: 520, textAlign: "center", fontSize: 14, lineHeight: 1.5, color: "var(--muted-foreground)" }}>
+        Prefere conversar antes? Você pode marcar um horário com o contador, com valor à parte.
+      </p>
     </section>
   );
 }

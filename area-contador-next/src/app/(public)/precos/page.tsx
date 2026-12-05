@@ -6,24 +6,10 @@ import { AbrirChat } from "@/components/chat-site";
 import { FaqAccordion } from "../faq-accordion";
 import { PricingGrid } from "./pricing-grid";
 import { PassosComoFunciona } from "./passos-como-funciona";
-import { 
-  ShieldCheck, 
-  ArrowRight, 
-  Clock, 
-  MessageSquareText, 
-  FileCheck,
-  CalendarCheck
-} from "lucide-react";
+import { ShieldCheck, ArrowRight } from "lucide-react";
 import styles from "./precos.module.css";
 
 export const revalidate = 600; // Cache ISR com revalidação em segundo plano a cada 10 minutos
-
-const PASSOS = [
-  { n: "1", t: "Agende seu horário", d: "Escolha o dia e o horário que funcionam para você. Leva menos de um minuto.", icon: CalendarCheck },
-  { n: "2", t: "Conte o seu caso", d: "Com o horário garantido, escreva o que aconteceu com suas palavras e anexa o que tiver.", icon: MessageSquareText },
-  { n: "3", t: "Resolva no chat seguro", d: "No horário marcado, fale direto com o contador no chat seguro. Documentos entram e saem por ali.", icon: Clock },
-  { n: "4", t: "Receba o relatório", d: "No fim, um PDF assinado com CRC: o que aconteceu, o que foi feito e os próximos passos.", icon: FileCheck },
-];
 
 function formatReais(cents: number): string {
   return `R$ ${Math.round(cents / 100)}`;
@@ -34,7 +20,7 @@ function faqList(consultaCents: number) {
     { p: "Preciso entender de imposto para ser atendido?", r: 'Não. Você conta o que aconteceu com as suas palavras — "recebi uma carta assustadora", "vendi meu carro", "não declarei ano passado" — e anexa o que tiver. Traduzir a burocracia é o nosso trabalho, não o seu.' },
     { p: "O que é o relatório do atendimento?", r: "É um PDF assinado por contador com registro CRC dizendo o que aconteceu, o que foi feito e o que vem agora — como uma receita médica, só que do seu imposto. Fica guardado na sua área do cliente para baixar quando quiser." },
     { p: "O que o valor cobre?", r: `${textoCobertura()} Nos anos extras de imposto de renda, o desconto é de 20%.` },
-    { p: "Como funciona o pagamento?", r: `Preço fixo, combinado antes, pago na hora de agendar — no Pix (com 5% de desconto) ou no cartão, em até 3x. Sem mensalidade e sem fidelidade: você paga pelo atendimento que usar. No plano Empresas sob medida, o valor de referência é ${formatReais(consultaCents)}, fechado por escrito antes de qualquer execução.` },
+    { p: "Como funciona o pagamento?", r: `Preço fixo, combinado antes, pago na hora de contratar — no Pix (com 5% de desconto) ou no cartão, em até 3x. Sem mensalidade e sem fidelidade: você paga pelo atendimento que usar. No plano Empresas sob medida, o valor de referência é ${formatReais(consultaCents)}, fechado por escrito antes de qualquer execução.` },
     { p: "Não sei qual serviço do plano 'Empresas sob medida' é o meu — preciso pagar pra descobrir?", r: "Não. Pergunte no chat do site: a gente indica o serviço antes de qualquer cobrança. A análise do seu caso é feita depois da contratação." },
     { p: "Em quanto tempo meu caso é resolvido?", r: "Para pessoa física e MEI, em até 48 horas úteis, contadas do envio dos documentos. Casos de empresas que dependem de órgãos públicos levam até 5 dias úteis ou mais; o prazo aparece na página do serviço. E você não fica no escuro: pela área do cliente acompanha cada etapa, do pré-atendimento ao relatório entregue." },
     { p: "E se eu ficar com dúvida depois?", r: "Você tem retorno grátis em até 7 dias após o atendimento. E como os próximos passos ficam por escrito no relatório, você não depende da memória — nem da nossa, nem da sua." },
@@ -100,7 +86,7 @@ export default async function PrecosPage() {
             <div className={styles.duvidaCasoContent}>
               <h3>Não encontrou sua pendência específica nos exemplos acima?</h3>
               <p>
-                Nossa equipe de contadores cuida de <b>qualquer tipo de caso fiscal</b> com a Receita Federal, CPF ou CNPJ. Mesmo que a sua situação seja atípica ou complexa, basta escolher o plano e descrever o que aconteceu no momento do agendamento.
+                Nossa equipe de contadores cuida de <b>qualquer tipo de caso fiscal</b> com a Receita Federal, CPF ou CNPJ. Mesmo que a sua situação seja atípica ou complexa, basta escolher o plano e descrever o que aconteceu na hora de contratar.
               </p>
               <div className={styles.duvidaCasoRodape}>
                 <Link href="/descubra" className={styles.duvidaEmailLink} style={{ color: "#EE5F3A", fontWeight: 700 }}>
@@ -120,7 +106,7 @@ export default async function PrecosPage() {
           <section className={styles.faqSection}>
             <div className={styles.faqHeader}>
               <h2 className={styles.faqTitle}>Perguntas de quem chegou até aqui</h2>
-              <p className={styles.faqSub}>Tire suas dúvidas antes de agendar seu atendimento</p>
+              <p className={styles.faqSub}>Tire suas dúvidas antes de contratar</p>
             </div>
             <FaqAccordion faqList={FAQ} />
           </section>
@@ -133,7 +119,7 @@ export default async function PrecosPage() {
             </p>
             <div className={styles.ctaActions}>
               <a className={styles.btnCtaMain} href="#planos">
-                <span>Agendar meu atendimento</span>
+                <span>Escolher meu atendimento</span>
                 <ArrowRight size={20} />
               </a>
               <div className={styles.ctaSubLink}>
