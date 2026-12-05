@@ -9,7 +9,7 @@ import { LoginForm } from "./login-form";
 import { LoginPanel } from "./login-panel";
 import styles from "./login.module.css";
 
-export const metadata = { title: "Entrar — Olá, Contador", robots: "noindex" };
+export const metadata = { title: "Entrar", robots: "noindex" };
 export const dynamic = "force-dynamic";
 
 const TEXTOS = {

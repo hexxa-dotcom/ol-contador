@@ -3,7 +3,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { HomePage, type HeroBannerConfig } from "./home-page";
 
 export const metadata: Metadata = {
-  title: "Olá, Contador — Contabilidade sob demanda para seu caso",
+  title: { absolute: "Olá, Contador — Contabilidade sob demanda para seu caso" },
   description: "Conte o que está acontecendo, envie os documentos pelo celular, e a nossa equipe de contadores cuida do seu caso do começo ao fim, com relatório assinado com CRC.",
   alternates: { canonical: "https://www.olacontador.com.br/" },
   openGraph: {

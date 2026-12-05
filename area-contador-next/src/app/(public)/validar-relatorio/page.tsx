@@ -4,7 +4,7 @@ import { validarRelatorioPublico, ReportValidationResult } from "@/lib/reportVal
 import styles from "../legal.module.css";
 
 export const metadata = {
-  title: "Validar relatório — Olá, Contador",
+  title: "Validar relatório",
   robots: { index: false, follow: false },
 };
 

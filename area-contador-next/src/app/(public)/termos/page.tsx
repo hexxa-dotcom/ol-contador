@@ -5,7 +5,8 @@ import { HEXX_WHATSAPP_VISIVEL, OLA_EMAIL } from "@/lib/contato";
 import styles from "../legal.module.css";
 
 export const metadata = {
-  title: "Termos de Uso — Olá, Contador",
+  title: "Termos de Uso",
+  alternates: { canonical: "https://www.olacontador.com.br/termos" },
   description: "Condições de uso da plataforma Olá, Contador: contratação, pagamento, cancelamento, responsabilidades e limites do serviço.",
 };
 

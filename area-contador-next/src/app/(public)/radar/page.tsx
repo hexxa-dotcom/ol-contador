@@ -19,7 +19,8 @@ import { FaqAccordion } from "../faq-accordion";
 import styles from "./radar.module.css";
 
 export const metadata = {
-  title: "Radar Fiscal — monitoramento contínuo | Olá, Contador",
+  title: "Radar Fiscal: monitoramento de CPF e CNPJ",
+  alternates: { canonical: "https://www.olacontador.com.br/radar" },
   description: "O Radar Fiscal verifica toda semana a sua situação com a Receita Federal e avisa antes que uma pendência vire multa.",
 };
 

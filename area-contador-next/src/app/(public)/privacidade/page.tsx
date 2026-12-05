@@ -5,7 +5,8 @@ import { HEXX_WHATSAPP_VISIVEL, OLA_EMAIL } from "@/lib/contato";
 import styles from "../legal.module.css";
 
 export const metadata = {
-  title: "Política de Privacidade — Olá, Contador",
+  title: "Política de Privacidade",
+  alternates: { canonical: "https://www.olacontador.com.br/privacidade" },
   description: "Como o Olá, Contador coleta, usa, compartilha e protege seus dados pessoais, conforme a Lei Geral de Proteção de Dados (LGPD).",
 };
 

@@ -13,8 +13,8 @@ import {
 import styles from "./servicos.module.css";
 
 export const metadata: Metadata = {
-  title: "Serviços Contábeis Especializados (PF, MEI e Empresas) — Preço Fixo | Olá, Contador",
-  description: "Catálogo completo de serviços de contabilidade sob demanda: emissão de DECORE, regularização de CPF, malha fina IRPF, regularização de MEI, baixa de CNPJ com dívidas, parcelamentos PGFN e CNDs.",
+  title: "Serviços de contador online com preço fixo",
+  description: "Malha fina, CPF pendente, MEI atrasado, baixa de CNPJ, parcelamentos e certidões. Veja o preço de cada serviço de contador, sem mensalidade.",
   alternates: {
     canonical: "https://www.olacontador.com.br/servicos",
   },

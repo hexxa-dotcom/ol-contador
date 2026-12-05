@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AgendarClient } from "./agendar-client";
 
-export const metadata = { title: "Agendar atendimento — Olá, Contador", robots: "noindex" };
+export const metadata = { title: "Agendar atendimento", robots: "noindex" };
 
 export default function AgendarPage() {
   return (

@@ -4,9 +4,9 @@ import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { BlogClient } from "./blog-client";
 
 export const metadata: Metadata = {
-  title: "Blog & Guias Fiscais — Contabilidade Prática e Sem Mensalidade | Olá, Contador",
+  title: "Guias de Imposto de Renda, MEI e CNPJ",
   description:
-    "Artigos e guias especializados sobre Imposto de Renda, Malha Fina, Simples Nacional, MEI, Radar Fiscal e regularização de dívida ativa com parecer técnico de contadores com CRC.",
+    "Guias práticos sobre Imposto de Renda, malha fina, MEI, Simples Nacional e dívida ativa, escritos para quem precisa resolver.",
   alternates: {
     canonical: "https://www.olacontador.com.br/blog",
   },

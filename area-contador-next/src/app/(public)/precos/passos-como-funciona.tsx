@@ -45,9 +45,9 @@ export function PassosComoFunciona() {
           <Sparkles size={14} style={{ color: "#FF9C7E" }} />
           <span>Fluxo Transparente e Sem Burocracia</span>
         </div>
-        <h2 className={styles.passosMainTitle}>
+        <h1 className={styles.passosMainTitle}>
           Como funciona seu atendimento em <span style={{ color: "#FF9C7E" }}>4 passos simples</span>
-        </h2>
+        </h1>
       </div>
 
       <div className={styles.passosGridContainer}>

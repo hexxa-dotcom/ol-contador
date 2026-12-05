@@ -61,8 +61,9 @@ async function precos() {
 export async function generateMetadata() {
   const { pf, pj } = await precos();
   return {
-    title: "Planos e preços — Olá, Contador",
-    description: `Preço fixo por atendimento, combinado antes. Chat seguro com contador, relatório assinado com CRC e área do cliente para acompanhar tudo. PF ${formatReais(pf)}, PJ ${formatReais(pj)}.`,
+    title: "Preços de contador online por atendimento",
+    alternates: { canonical: "https://www.olacontador.com.br/precos" },
+    description: `Preço fixo por atendimento, sem mensalidade, com relatório assinado com CRC. PF ${formatReais(pf)}, PJ ${formatReais(pj)}.`,
   };
 }
 

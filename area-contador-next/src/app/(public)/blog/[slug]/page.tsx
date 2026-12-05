@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { ArticleFaqAccordion } from "./article-faq";
 import styles from "../blog.module.css";
+import { descricaoBusca } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -40,15 +41,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!post) {
     return {
-      title: "Artigo não encontrado | Olá, Contador",
+      title: "Artigo não encontrado",
     };
   }
 
   const url = `https://www.olacontador.com.br/blog/${post.slug}`;
 
   return {
-    title: `${post.title} | Olá, Contador`,
-    description: post.description,
+    title: post.seoTitle,
+    description: descricaoBusca(post.description),
     alternates: {
       canonical: url,
     },

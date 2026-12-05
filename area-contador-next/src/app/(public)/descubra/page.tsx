@@ -5,13 +5,13 @@ import { getServicoBySlug } from "@/lib/servicos";
 import { ITENS_PADRAO } from "@/lib/assuntos";
 import { nomeDoPlano } from "@/lib/planos";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
-import { Guia, type Resposta } from "./guia";
+import { Guia, GuiaInicial, type Resposta } from "./guia";
 import { TEMAS } from "./roteiro";
 
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "Descubra o que você precisa — Olá, Contador",
+  title: "Descubra o que você precisa: preço e prazo",
   description: "Responda três perguntas e veja quais documentos separar, o prazo e o preço para resolver seu caso com um contador.",
   alternates: { canonical: "https://www.olacontador.com.br/descubra" },
 };
@@ -56,7 +56,7 @@ export default async function DescubraPage() {
     <>
       <SiteHeader />
       <main>
-        <Suspense>
+        <Suspense fallback={<GuiaInicial respostas={respostas} />}>
           <Guia respostas={respostas} />
         </Suspense>
       </main>

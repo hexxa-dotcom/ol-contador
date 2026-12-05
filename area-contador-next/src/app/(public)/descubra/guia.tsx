@@ -29,8 +29,18 @@ function reais(cents: number) {
 }
 
 export function Guia({ respostas }: { respostas: Record<string, Resposta> }) {
-  const router = useRouter();
   const params = useSearchParams();
+  return <Tela respostas={respostas} params={params} />;
+}
+
+// A primeira pergunta já vem pronta do servidor, para aparecer na hora e ser
+// lida pelos buscadores.
+export function GuiaInicial({ respostas }: { respostas: Record<string, Resposta> }) {
+  return <Tela respostas={respostas} params={new URLSearchParams()} />;
+}
+
+function Tela({ respostas, params }: { respostas: Record<string, Resposta>; params: { get(nome: string): string | null } }) {
+  const router = useRouter();
   const tema = TEMAS.find((t) => t.id === params.get("tema")) || null;
   const caso = tema?.casos.find((c) => c.id === params.get("caso")) || null;
   const urgencia = URGENCIAS.find((u) => u.id === params.get("urg")) || null;

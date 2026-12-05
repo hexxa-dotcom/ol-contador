@@ -33,6 +33,8 @@ export interface BlogSection {
 export interface BlogPost {
   slug: string;
   title: string;
+  /** Título curto para o resultado de busca. */
+  seoTitle: string;
   subtitle: string;
   excerpt: string;
   description: string;
@@ -60,6 +62,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "contabilidade-sob-demanda-sem-mensalidade",
     title: "Contabilidade Sob Demanda: O que é, como funciona e por que você não precisa pagar mensalidade",
+    seoTitle: "Contabilidade sob demanda, sem mensalidade",
     subtitle: "Entenda o modelo sem mensalidade fixa com contadores de verdade com CRC para resolver demandas pontuais.",
     excerpt: "Você não precisa ficar preso a uma mensalidade contábil de R$ 300 a R$ 800 todos os meses se só precisa de suporte esporádico. Conheça a contabilidade sob demanda com preço fixo por atendimento.",
     description: "Guia completo sobre contabilidade sob demanda: como funciona o atendimento sem mensalidade, parecer técnico com CRC e comparativo de custos.",
@@ -173,6 +176,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "radar-fiscal-consultar-dividas-receita-pgfn",
     title: "Radar Fiscal: Como consultar dívidas na Receita Federal, PGFN e Prefeituras antes de virar execução",
+    seoTitle: "Como consultar dívidas na Receita Federal e PGFN",
     subtitle: "Aprenda a monitorar sua situação cadastral e fiscal continuamente e evite bloqueios de conta bancária.",
     excerpt: "Descobrir uma dívida tributária só quando a conta bancária é bloqueada é o pior pesadelo do contribuinte. Conheça o Radar Fiscal e veja como acompanhar suas certidões e Caixa Postal do e-CAC.",
     description: "Saiba como funciona o monitoramento fiscal de CPF e CNPJ: consulta de certidões CND/CPEND, mensagens da Caixa Postal e-CAC, dívida ativa da PGFN e parcelamentos.",
@@ -285,6 +289,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "como-sair-da-malha-fina-irpf",
     title: "Caí na Malha Fina do Imposto de Renda: O guia definitivo para sair sem pagar multas indevidas",
+    seoTitle: "Caí na malha fina: como sair sem multa indevida",
     subtitle: "Entenda os principais motivos de retenção da declaração e como retificar seu IRPF com rapidez.",
     excerpt: "Cair na malha fina do Imposto de Renda assusta, mas a maioria das pendências pode ser resolvida rapidamente com retificação ou comprovação documental. Veja o passo a passo com contador.",
     description: "Guia completo sobre Malha Fina da Receita Federal: como consultar o extrato de processamento, tipos de inconsistências (médicas, dependentes, omissão), retificação e como evitar multas de 75%.",
@@ -392,6 +397,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "autonomo-mei-ou-simples-nacional-qual-escolher",
     title: "Autônomo, MEI ou Simples Nacional: Qual a melhor opção para pagar menos impostos legalmente?",
+    seoTitle: "Autônomo, MEI ou Simples Nacional: qual escolher",
     subtitle: "Compare a tributação de Pessoa Física, Microempreendedor Individual e ME para economizar na prestação de serviços.",
     excerpt: "Trabalhar como autônomo na pessoa física pode fazer você pagar até 27,5% de IRPF mais 20% de INSS. Veja quando vale a pena abrir MEI ou migrar para o Simples Nacional.",
     description: "Comparativo completo de impostos: Autônomo Pessoa Física vs MEI vs Simples Nacional. Entenda tabela de alíquotas, Carnê-Leão, Fator R e como formalizar seu negócio.",
@@ -499,6 +505,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "divida-ativa-da-uniao-como-consultar-e-parcelar-pgfn",
     title: "Inscrição em Dívida Ativa da União: O que significa, prazos e como parcelar no portal REGULARIZE",
+    seoTitle: "Dívida ativa da União: como consultar e parcelar",
     subtitle: "Tudo o que você precisa saber sobre débitos transferidos para a PGFN e as vantagens da Transação Tributária.",
     excerpt: "Quando a dívida sai da Receita Federal e entra na Dívida Ativa da PGFN, o débito aumenta 20% e vai para cobrança judicial. Saiba como consultar e conseguir até 70% de desconto.",
     description: "Guia passo a passo sobre Dívida Ativa da União na PGFN: consulta pelo portal REGULARIZE, negociação por transação tributária, prazos antes do protesto e parcelamento.",
@@ -603,6 +610,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "como-calcular-ganho-de-capital-venda-imovel-gcap",
     title: "Ganho de Capital na Venda de Imóveis: Como Calcular no GCAP, Prazos e Regras de Isenção",
+    seoTitle: "Ganho de capital na venda de imóvel: como calcular",
     subtitle: "Entenda as alíquotas do imposto de renda sobre lucro imobiliário, a regra dos 180 dias e como emitir o DARF sem multas.",
     excerpt: "Vendeu um imóvel e teve lucro? Saiba como apurar o Ganho de Capital no programa GCAP da Receita Federal, as hipóteses legais de isenção e os prazos fatais para pagamento do imposto.",
     description: "Guia completo sobre Ganho de Capital na alienação de imóveis: como funciona o GCAP, prazos do DARF, fatores de redução da Lei 11.196/2005 e isenção de 180 dias.",
@@ -723,6 +731,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "cpf-suspenso-ou-pendente-regularizacao-como-resolver",
     title: "CPF Suspenso ou Pendente de Regularização: Causas, Riscos e Como Resolver Urgente",
+    seoTitle: "CPF suspenso ou pendente: como regularizar",
     subtitle: "Entenda por que a Receita Federal bloqueia o documento, o perigo de contas bancárias congeladas e o passo a passo para regularizar.",
     excerpt: "Descubra o motivo exato do seu CPF estar pendente ou suspenso na Receita Federal, como consultar no portal e-CAC e como regularizar seu documento em poucas horas sem filas.",
     description: "Saiba como regularizar CPF suspenso ou pendente de regularização na Receita Federal: passo a passo no e-CAC, resolução de declarações de IRPF em atraso e desbloqueio bancário.",

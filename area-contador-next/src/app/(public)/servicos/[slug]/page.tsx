@@ -28,6 +28,7 @@ import {
   FolderOpen
 } from "lucide-react";
 import styles from "../servicos.module.css";
+import { descricaoBusca } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -40,21 +41,27 @@ export async function generateStaticParams() {
   }));
 }
 
+// Nome curto do serviço e o preço: é o que cabe na linha azul do Google.
+function tituloBusca(nome: string, sobMedida: boolean, precoCents: number): string {
+  const completo = sobMedida ? `${nome}: contador online` : `${nome}: contador por R$ ${Math.round(precoCents / 100)}`;
+  return completo.length <= 49 ? completo : nome;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const servico = getServicoBySlug(slug);
 
   if (!servico) {
     return {
-      title: "Serviço não encontrado | Olá, Contador",
+      title: "Serviço não encontrado",
     };
   }
 
   const url = `https://www.olacontador.com.br/servicos/${servico.slug}`;
 
   return {
-    title: `${servico.title} — ${servico.categorySlug === "pequenas-empresas" ? "Valor de Referência" : "Preço Fixo"} | Olá, Contador`,
-    description: servico.description,
+    title: tituloBusca(servico.shortTitle, servico.categorySlug === "pequenas-empresas", servico.priceCents),
+    description: descricaoBusca(servico.description),
     alternates: {
       canonical: url,
     },

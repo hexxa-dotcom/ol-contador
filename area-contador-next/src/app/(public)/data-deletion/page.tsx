@@ -5,7 +5,7 @@ import { HEXX_WHATSAPP_VISIVEL, OLA_EMAIL } from "@/lib/contato";
 import styles from "../legal.module.css";
 
 export const metadata = {
-  title: "Exclusão de Dados — Olá, Contador",
+  title: "Exclusão de Dados",
   description: "Como solicitar a exclusão dos seus dados pessoais na plataforma Olá, Contador, incluindo dados vinculados a integrações como o Instagram.",
 };
 
