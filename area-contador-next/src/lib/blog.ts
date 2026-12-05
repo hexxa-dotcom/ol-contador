@@ -75,7 +75,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: {
       name: "Equipe Técnica Olá, Contador",
       role: "Contadores Certificados com CRC Ativo",
-      crc: "CRC/SC 042819/O",
+      crc: "CRC/SC 047967-O-2",
       bio: "Especialistas em direito tributário e contabilidade sob demanda para pessoas físicas e pequenas empresas.",
     },
     tags: ["contabilidade sob demanda", "preço fixo", "sem mensalidade", "contador online", "relatório crc"],
@@ -189,7 +189,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: {
       name: "Equipe Técnica Olá, Contador",
       role: "Contadores Certificados com CRC Ativo",
-      crc: "CRC/SC 042819/O",
+      crc: "CRC/SC 047967-O-2",
       bio: "Especialistas em auditoria fiscal, SITFIS e parcelamentos especiais da Receita Federal e PGFN.",
     },
     tags: ["radar fiscal", "certidão negativa", "cnd", "pgfn", "ecac", "caixa postal", "regularize"],
@@ -302,7 +302,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: {
       name: "Equipe Técnica Olá, Contador",
       role: "Contadores Certificados com CRC Ativo",
-      crc: "CRC/SC 042819/O",
+      crc: "CRC/SC 047967-O-2",
       bio: "Especialistas em declaração de ajuste anual, malha fiscal de IRPF e regularização cadastral perante a Receita Federal.",
     },
     tags: ["malha fina", "imposto de renda", "irpf", "retificadora", "restituicao", "receita federal", "pendencia cpf"],
@@ -410,7 +410,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: {
       name: "Equipe Técnica Olá, Contador",
       role: "Contadores Certificados com CRC Ativo",
-      crc: "CRC/SC 042819/O",
+      crc: "CRC/SC 047967-O-2",
       bio: "Especialistas em planejamento tributário para prestadores de serviços, PJs e microempresas.",
     },
     tags: ["mei", "simples nacional", "autonomo", "planejamento tributario", "abrir empresa", "impostos servicos"],
@@ -518,7 +518,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: {
       name: "Equipe Técnica Olá, Contador",
       role: "Contadores Certificados com CRC Ativo",
-      crc: "CRC/SC 042819/O",
+      crc: "CRC/SC 047967-O-2",
       bio: "Especialistas em regularização de dívida ativa da PGFN, certidões conjuntas e defesas administrativas.",
     },
     tags: ["divida ativa", "pgfn", "regularize", "transacao tributaria", "sispar", "desconto multas", "protesto"],
@@ -623,7 +623,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: {
       name: "Equipe Técnica Olá, Contador",
       role: "Contadores Certificados com CRC Ativo",
-      crc: "CRC/SC 042819/O",
+      crc: "CRC/SC 047967-O-2",
       bio: "Especialistas em tributação sobre patrimônio imobiliário e apuração de ganho de capital para pessoas físicas.",
     },
     tags: ["ganho de capital", "ganho de capital venda de imovel", "gcap", "darf ganho de capital", "isencao ganho de capital", "fator de reducao", "irpf"],
@@ -834,7 +834,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: {
       name: "Equipe Técnica Olá, Contador",
       role: "Contadores Certificados com CRC Ativo",
-      crc: "CRC/SC 042819/O",
+      crc: "CRC/SC 047967-O-2",
       bio: "Especialistas em regularização cadastral e fiscal de pessoas físicas junto à Receita Federal do Brasil.",
     },
     tags: ["cpf irregular", "cpf suspenso", "cpf pendente de regularizacao", "receita federal", "regularizar cpf", "ecac"],
