@@ -72,11 +72,14 @@ export default async function PrecosPage() {
       <SiteHeader active="precos" />
       <main className={styles.mainWrapper}>
         <div className={styles.container}>
-          {/* PASSOS COMO FUNCIONA INTERATIVO */}
-          <PassosComoFunciona />
+          <div className={styles.precosTopo}>
+            <h1 className={styles.passosMainTitle}>Preços por atendimento</h1>
+            <p>Sem mensalidade. Escolha o seu perfil e veja o valor antes de pagar.</p>
+          </div>
 
-          {/* GRID INTERATIVO DE PLANOS 3D */}
           <PricingGrid pfCents={pf} pjCents={pj} consultaCents={consulta} />
+
+          <PassosComoFunciona />
 
           {/* CARD DE SEGURANÇA / QUALQUER PENDÊNCIA FISCAL */}
           <div className={styles.duvidaCasoCard}>

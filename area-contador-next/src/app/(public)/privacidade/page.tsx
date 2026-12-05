@@ -106,7 +106,7 @@ export default function PrivacidadePage() {
           <p>
             A plataforma usa um assistente de IA para apoiar o contador — por exemplo, resumindo o histórico do
             atendimento ou sugerindo um rascunho de resposta. Para isso, <strong>o conteúdo do seu atendimento pode
-            ser enviado ao provedor de IA que utilizamos</strong> (Groq). Duas garantias importantes:
+            ser enviado aos provedores de IA que utilizamos</strong> (Groq ou OpenRouter). Duas garantias importantes:
           </p>
           <ul>
             <li>No atendimento contratado, a IA <strong>não responde a você diretamente</strong>: toda sugestão passa pela revisão do contador antes de ser enviada.</li>
@@ -131,6 +131,7 @@ export default function PrivacidadePage() {
                 <tr><td>Asaas</td><td>Processamento de pagamentos</td></tr>
                 <tr><td>Resend</td><td>Envio dos e-mails da plataforma</td></tr>
                 <tr><td>Groq</td><td>Assistente de IA de apoio ao contador e chat do site</td></tr>
+                <tr><td>OpenRouter</td><td>Intermediação de modelos de IA, usada no assistente e no chat do site</td></tr>
                 <tr><td>Serpro (Integra Contador)</td><td>Consultas à Receita Federal, mediante sua procuração</td></tr>
               </tbody>
             </table>

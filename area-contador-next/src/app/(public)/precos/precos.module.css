@@ -1092,3 +1092,8 @@
 .duvidaCasoCard, .garantiaBox { border: 1px solid var(--pub-line, #e4ddd3); box-shadow: none; }
 .duvidaCasoIconWrap { border-radius: 999px; border: 0; background: var(--pub-green-mist, #e6efed); }
 .garantiaIconWrap { border-radius: 999px; background: rgba(238, 95, 58, .1); color: var(--pub-coral, #ee5f3a); box-shadow: none; }
+
+/* Título da página, antes dos planos */
+.precosTopo { text-align: center; padding: 40px 0 28px; }
+.precosTopo p { margin: 10px auto 0; max-width: 520px; color: var(--pub-ink-soft, #4a5a57); line-height: 1.5; }
+@media (max-width: 640px) { .precosTopo { padding: 28px 0 20px; } }

@@ -40,12 +40,9 @@ export function PassosComoFunciona() {
   return (
     <section className={styles.passosSection}>
       <div className={styles.passosHeaderWrapper}>
-        <div className={styles.passosEyebrow}>
-          <span>Sem burocracia</span>
-        </div>
-        <h1 className={styles.passosMainTitle}>
+        <h2 className={styles.passosMainTitle}>
           Como funciona seu atendimento em <span style={{ color: "var(--pub-coral, #ee5f3a)" }}>4 passos simples</span>
-        </h1>
+        </h2>
       </div>
 
       <div className={styles.passosGridContainer}>

@@ -30,5 +30,7 @@
 :where(.base) { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .linkTexto { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 @media (max-width: 520px) {
+  .compacto { padding: 12px; right: 12px; bottom: 12px; }
+  .compacto span { display: none; }
   .janela { right: 0; bottom: 0; width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
 }

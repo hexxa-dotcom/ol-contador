@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { MessageCircle, Send, X } from "lucide-react";
 import { OLA_EMAIL } from "@/lib/contato";
 import type { FalaChat } from "@/lib/atendente";
@@ -34,7 +35,12 @@ function comLinks(texto: string) {
   );
 }
 
+// No celular, nestas telas o botão fica só com o ícone para não cobrir opções e campos.
+const TELAS_DE_PREENCHIMENTO = ["/descubra", "/checkout", "/agendar"];
+
 export function ChatSite() {
+  const caminho = usePathname() || "";
+  const compacto = TELAS_DE_PREENCHIMENTO.some((t) => caminho.startsWith(t));
   const [aberto, setAberto] = useState(false);
   const [conversa, setConversa] = useState<FalaChat[]>([]);
   const [texto, setTexto] = useState("");
@@ -136,7 +142,7 @@ export function ChatSite() {
 
   if (!aberto)
     return (
-      <button type="button" className={styles.balao} aria-haspopup="dialog" onClick={() => { setContexto(""); setTela("conversa"); setAberto(true); }}>
+      <button type="button" className={compacto ? `${styles.balao} ${styles.compacto}` : styles.balao} aria-label="Dúvidas? Abrir o chat" aria-haspopup="dialog" onClick={() => { setContexto(""); setTela("conversa"); setAberto(true); }}>
         <MessageCircle size={24} aria-hidden="true" />
         <span>Dúvidas?</span>
       </button>
