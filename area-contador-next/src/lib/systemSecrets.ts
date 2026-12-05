@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
+import type { FuncaoIa } from "@/lib/modelosIa";
 
 type Admin = SupabaseClient<Database>;
 
@@ -33,21 +34,8 @@ export type ChaveEditavel = {
   label: string;
   grupo: string;
   nota?: string;
-  usosDisponiveis?: IaUso[];
   testavel?: boolean;
 };
-
-// Usos possíveis pra uma chave-provedor de IA: "chat" cobre as funções de
-// texto do Copiloto (resumo, rascunho, pergunta, diagnóstico, relatório),
-// "documentos" cobre a leitura de anexos (imagem via visão, PDF via texto
-// extraído) e "embeddings" cobre a indexação/busca das skills em PDF (RAG).
-// Ver resolveProvider em lib/ia.ts.
-export type IaUso = "chat" | "documentos" | "embeddings";
-export const USOS_IA: { id: IaUso; label: string }[] = [
-  { id: "chat", label: "Chat/Copiloto" },
-  { id: "documentos", label: "Análise de documentos" },
-  { id: "embeddings", label: "Embeddings de skills (RAG)" },
-];
 
 // Só entram aqui as chaves que algum lib/*.ts já sabe ler do banco primeiro
 // (ver getSystemSecret nos pontos de uso). Adicionar uma linha aqui sem
@@ -56,13 +44,8 @@ export const USOS_IA: { id: IaUso; label: string }[] = [
 // "Testar chave" (chama a API do provedor de verdade); só faz sentido pra
 // chaves de acesso, não pra nomes de modelo.
 export const CHAVES_EDITAVEIS: ChaveEditavel[] = [
-  { chave: "GROQ_API_KEY", label: "Groq (IA principal do Copiloto)", grupo: "Inteligência Artificial", usosDisponiveis: ["chat", "documentos"], testavel: true },
-  { chave: "GROQ_MODEL", label: "Modelo Groq (texto)", grupo: "Inteligência Artificial", nota: "Nome do modelo, não é uma chave de acesso — segue o uso da Groq acima." },
-  { chave: "GROQ_VISION_MODEL", label: "Modelo Groq (visão/imagem)", grupo: "Inteligência Artificial", nota: "Nome do modelo, não é uma chave de acesso — segue o uso da Groq acima." },
-  { chave: "OPENROUTER_API_KEY", label: "OpenRouter (IA alternativa)", grupo: "Inteligência Artificial", usosDisponiveis: ["chat", "documentos"], testavel: true },
-  { chave: "OPENROUTER_MODEL", label: "Modelo OpenRouter", grupo: "Inteligência Artificial", nota: "Nome do modelo, não é uma chave de acesso — segue o uso do OpenRouter acima." },
-  { chave: "OPENAI_API_KEY", label: "OpenAI (chat/Copiloto + embeddings das skills)", grupo: "Inteligência Artificial", usosDisponiveis: ["chat", "documentos", "embeddings"], testavel: true },
-  { chave: "OPENAI_CHAT_MODEL", label: "Modelo OpenAI (texto)", grupo: "Inteligência Artificial", nota: "Nome do modelo, não é uma chave de acesso — segue o uso da OpenAI acima." },
+  { chave: "OPENROUTER_API_KEY", label: "Chave do OpenRouter (principal)", grupo: "Inteligência Artificial", nota: "Usada em toda a IA: chat do site, Copiloto, leitura de documentos, áudio e skills.", testavel: true },
+  { chave: "OPENROUTER_API_KEY_SITE", label: "Chave só do chat do site (opcional)", grupo: "Inteligência Artificial", nota: "Se quiser separar o atendimento do site em outra chave, por exemplo uma sem créditos para modelos gratuitos. Em branco, usa a principal.", testavel: true },
   {
     chave: "NEXT_PUBLIC_GA_MEASUREMENT_ID",
     label: "Google Analytics 4 (Measurement ID)",
@@ -71,29 +54,21 @@ export const CHAVES_EDITAVEIS: ChaveEditavel[] = [
   },
 ];
 
-const CONFIG_USOS_CHAVE = "ia_chave_usos";
-type UsosConfig = Record<string, Partial<Record<IaUso, boolean>>>;
+// Modelo escolhido para cada função. Não é segredo, por isso fica em `configuracoes`.
+const CONFIG_MODELOS = "ia_modelos";
+export type ModelosIa = Partial<Record<FuncaoIa, string>>;
 
-// Sem linha no config = habilitada em todos os usos disponíveis (mantém o
-// comportamento anterior, onde qualquer chave presente valia pra tudo).
-export async function getChaveUsosConfig(admin: Admin): Promise<UsosConfig> {
-  const { data } = await admin.from("configuracoes").select("valor").eq("chave", CONFIG_USOS_CHAVE).maybeSingle();
-  return (data?.valor as UsosConfig) || {};
+export async function getModelosIa(admin: Admin): Promise<ModelosIa> {
+  const { data } = await admin.from("configuracoes").select("valor").eq("chave", CONFIG_MODELOS).maybeSingle();
+  return (data?.valor as ModelosIa) || {};
 }
 
-export async function setChaveUso(admin: Admin, chave: string, uso: IaUso, ativo: boolean): Promise<void> {
-  const atual = await getChaveUsosConfig(admin);
-  const doChave = { ...(atual[chave] || {}), [uso]: ativo };
-  const proximo = { ...atual, [chave]: doChave };
+export async function setModeloIa(admin: Admin, funcao: FuncaoIa, modelo: string): Promise<void> {
+  const proximo = { ...(await getModelosIa(admin)), [funcao]: modelo };
   const { error } = await admin
     .from("configuracoes")
-    .upsert({ chave: CONFIG_USOS_CHAVE, valor: proximo as never, updated_at: new Date().toISOString() });
+    .upsert({ chave: CONFIG_MODELOS, valor: proximo as never, updated_at: new Date().toISOString() });
   if (error) throw error;
-}
-
-export async function isUsoHabilitado(admin: Admin, chave: string, uso: IaUso): Promise<boolean> {
-  const usos = (await getChaveUsosConfig(admin))[chave];
-  return !usos || usos[uso] !== false;
 }
 
 export async function getSystemSecret(admin: Admin, chave: string): Promise<string | null> {
@@ -126,11 +101,10 @@ export async function clearSystemSecret(admin: Admin, chave: string): Promise<vo
 // revelaria no próximo atendimento sem isso.
 export async function testarChave(chave: string, valor: string): Promise<{ ok: boolean; detail?: string }> {
   const endpoints: Record<string, { url: string; headers: (v: string) => Record<string, string> }> = {
-    GROQ_API_KEY: { url: "https://api.groq.com/openai/v1/models", headers: (v) => ({ Authorization: `Bearer ${v}` }) },
     // /models do OpenRouter é público e responde 200 mesmo com chave inválida
     // (chega a ignorar o header) — /key exige autenticação de verdade.
     OPENROUTER_API_KEY: { url: "https://openrouter.ai/api/v1/key", headers: (v) => ({ Authorization: `Bearer ${v}` }) },
-    OPENAI_API_KEY: { url: "https://api.openai.com/v1/models", headers: (v) => ({ Authorization: `Bearer ${v}` }) },
+    OPENROUTER_API_KEY_SITE: { url: "https://openrouter.ai/api/v1/key", headers: (v) => ({ Authorization: `Bearer ${v}` }) },
   };
   const endpoint = endpoints[chave];
   if (!endpoint) return { ok: false, detail: "Essa chave não tem um teste automático — verifique manualmente." };

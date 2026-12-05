@@ -1,5 +1,6 @@
 "use client";
 
+import { ModelosIaCard, type ModelosIaPainel } from "@/components/modelos-ia";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   useCallback,
@@ -7457,34 +7458,30 @@ export function ConfiguracoesIntegralView({
       setCertEnviando(false);
     }
   }
-  const [systemSecrets, setSystemSecrets] = useState<Array<{ chave: string; label: string; grupo: string; nota?: string; usosDisponiveis?: string[]; testavel?: boolean }>>([]);
+  const [systemSecrets, setSystemSecrets] = useState<Array<{ chave: string; label: string; grupo: string; nota?: string; testavel?: boolean }>>([]);
   const [systemSecretsStatus, setSystemSecretsStatus] = useState<Record<string, { origem: "banco" | "ambiente" | "nenhuma"; atualizadoEm: string | null }>>({});
-  const [systemSecretsUsos, setSystemSecretsUsos] = useState<Record<string, Record<string, boolean>>>({});
-  const [usosDisponiveis, setUsosDisponiveis] = useState<Array<{ id: string; label: string }>>([]);
   const [systemSecretsLoaded, setSystemSecretsLoaded] = useState(false);
   const [secretDrafts, setSecretDrafts] = useState<Record<string, string>>({});
+  const [modelosIa, setModelosIa] = useState<ModelosIaPainel | null>(null);
   const [secretAction, setSecretAction] = useState<string | null>(null);
   const [secretTestResult, setSecretTestResult] = useState<Record<string, { ok: boolean; detail?: string } | "loading">>({});
   async function carregarChavesSistema() {
     const response = await fetch("/api/system-secrets");
-    const result = await response.json().catch(() => ({ chaves: [], status: {}, usos: {}, usosDisponiveis: [] }));
+    const result = await response.json().catch(() => ({ chaves: [], status: {} }));
     setSystemSecrets(result.chaves || []);
     setSystemSecretsStatus(result.status || {});
-    setSystemSecretsUsos(result.usos || {});
-    setUsosDisponiveis(result.usosDisponiveis || []);
+    setModelosIa(result.modelos || null);
     setSystemSecretsLoaded(true);
   }
-  async function definirUsoChave(chave: string, uso: string, ativo: boolean) {
-    setSystemSecretsUsos((prev) => ({ ...prev, [chave]: { ...prev[chave], [uso]: ativo } }));
+  async function definirModeloIa(funcao: string, modelo: string) {
+    setModelosIa((atual) => (atual ? { ...atual, escolhidos: { ...atual.escolhidos, [funcao]: modelo } } : atual));
     const response = await fetch("/api/system-secrets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chave, uso, ativo, acao: "definir-uso" }),
+      body: JSON.stringify({ acao: "definir-modelo", funcao, modelo }),
     });
-    if (!response.ok) {
-      feedback("Não foi possível salvar esse uso.");
-      await carregarChavesSistema();
-    }
+    feedback(response.ok ? "Modelo salvo — já vale para a próxima resposta." : "Não foi possível salvar esse modelo.");
+    if (!response.ok) await carregarChavesSistema();
   }
   async function salvarChaveSistema(chave: string) {
     const valor = (secretDrafts[chave] || "").trim();
@@ -7496,7 +7493,8 @@ export function ConfiguracoesIntegralView({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chave, valor, acao: "salvar" }),
       });
-      feedback(response.ok ? "Chave salva — já vale para a próxima chamada." : "Não foi possível salvar essa chave.");
+      const falha = response.ok ? null : await response.json().catch(() => null);
+      feedback(response.ok ? "Chave salva — já vale para a próxima chamada." : `Não foi possível salvar essa chave.${falha?.detail ? ` (${falha.detail})` : ""}`);
       if (response.ok) {
         setSecretDrafts((items) => ({ ...items, [chave]: "" }));
         await carregarChavesSistema();
@@ -8858,6 +8856,7 @@ export function ConfiguracoesIntegralView({
                 salvar — colar sozinho não garante que ela funciona. Fora dessa lista, as demais integrações (Asaas,
                 SERPRO, Resend) continuam configuradas só por variável de ambiente na Vercel.
               </p>
+              {modelosIa && <ModelosIaCard dados={modelosIa} onEscolher={definirModeloIa} />}
               {!systemSecretsLoaded ? (
                 <EmptyState>Carregando chaves…</EmptyState>
               ) : (
@@ -8916,23 +8915,6 @@ export function ConfiguracoesIntegralView({
                             <small className={teste.ok ? "system-secret-test-ok" : "system-secret-test-fail"}>
                               {teste.ok ? "✓ Chave válida — autenticou com o provedor." : `✗ Falhou: ${teste.detail || "não autenticou."}`}
                             </small>
-                          )}
-                          {item.usosDisponiveis && item.usosDisponiveis.length > 0 && (
-                            <div className="settings-item-row-usos">
-                              <small className="muted">Usar em:</small>
-                              {usosDisponiveis
-                                .filter((uso) => item.usosDisponiveis!.includes(uso.id))
-                                .map((uso) => (
-                                  <label className="inline-checkbox" key={uso.id}>
-                                    <input
-                                      type="checkbox"
-                                      checked={systemSecretsUsos[item.chave]?.[uso.id] !== false}
-                                      onChange={(event) => void definirUsoChave(item.chave, uso.id, event.target.checked)}
-                                    />
-                                    {uso.label}
-                                  </label>
-                                ))}
-                            </div>
                           )}
                         </div>
                       );

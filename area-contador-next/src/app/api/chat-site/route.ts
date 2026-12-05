@@ -38,14 +38,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (!(await isConfigured(admin))) return NextResponse.json({ error: "ia_indisponivel" }, { status: 503 });
+    if (!(await isConfigured(admin, "site"))) return NextResponse.json({ error: "ia_indisponivel" }, { status: 503 });
     const bruta = await chatCompletion(
       admin,
       [
         { role: "system", content: instrucoes(conversa, await precos(admin)) },
         ...conversa.map((f) => ({ role: f.de === "pessoa" ? ("user" as const) : ("assistant" as const), content: f.texto })),
       ],
-      { temperature: 0.2, maxTokens: 700 },
+      { temperature: 0.2, maxTokens: 700, funcao: "site" },
     );
     const equipe = bruta.includes(MARCA_EQUIPE);
     const resposta = bruta.split(MARCA_EQUIPE).join("").replace(/\*\*/g, "").trim();

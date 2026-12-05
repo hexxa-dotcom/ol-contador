@@ -4,15 +4,14 @@ import { adminClient } from "@/lib/supabase/admin";
 import {
   CHAVES_EDITAVEIS,
   clearSystemSecret,
-  getChaveUsosConfig,
+  getModelosIa,
   getSystemSecret,
   listSystemSecretsStatus,
-  setChaveUso,
+  setModeloIa,
   setSystemSecret,
   testarChave,
-  USOS_IA,
-  type IaUso,
 } from "@/lib/systemSecrets";
+import { FUNCOES_IA, MODELO_PADRAO, listarModelos, modeloPermitido, type FuncaoIa } from "@/lib/modelosIa";
 import { registrarErro } from "@/lib/observability";
 
 export const runtime = "nodejs";
@@ -36,9 +35,9 @@ async function exigirAdmin() {
 export async function GET() {
   const ctx = await exigirAdmin();
   if (ctx.error) return ctx.error;
-  const [status, usos] = await Promise.all([listSystemSecretsStatus(ctx.admin), getChaveUsosConfig(ctx.admin)]);
+  const [status, escolhidos, catalogo] = await Promise.all([listSystemSecretsStatus(ctx.admin), getModelosIa(ctx.admin), listarModelos()]);
   return NextResponse.json(
-    { chaves: CHAVES_EDITAVEIS, status, usos, usosDisponiveis: USOS_IA },
+    { chaves: CHAVES_EDITAVEIS, status, modelos: { funcoes: FUNCOES_IA, padrao: MODELO_PADRAO, escolhidos, catalogo } },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }
@@ -50,10 +49,21 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     chave?: string;
     valor?: string;
-    acao?: "salvar" | "limpar" | "definir-uso" | "testar";
-    uso?: IaUso;
-    ativo?: boolean;
+    acao?: "salvar" | "limpar" | "definir-modelo" | "testar";
+    funcao?: FuncaoIa;
+    modelo?: string;
   } | null;
+  if (body?.acao === "definir-modelo") {
+    const funcao = FUNCOES_IA.find((f) => f.id === body.funcao)?.id;
+    const modelo = (body.modelo || "").trim();
+    if (!funcao || (modelo && !modeloPermitido(funcao, modelo))) return NextResponse.json({ error: "modelo_invalido" }, { status: 400 });
+    try {
+      await setModeloIa(ctx.admin, funcao, modelo);
+      return NextResponse.json({ ok: true });
+    } catch (e) {
+      return NextResponse.json({ error: "modelo_save_failed", detail: (e as Error).message }, { status: 502 });
+    }
+  }
   const chave = body?.chave?.trim();
   if (!chave || !CHAVES_EDITAVEIS.some((item) => item.chave === chave)) {
     return NextResponse.json({ error: "chave_invalida" }, { status: 400 });
@@ -69,14 +79,6 @@ export async function POST(request: Request) {
       if (!valor) return NextResponse.json({ ok: false, detail: "Nenhuma chave pra testar — cole um valor ou salve primeiro." });
       const resultado = await testarChave(chave, valor);
       return NextResponse.json(resultado);
-    }
-    if (body?.acao === "definir-uso") {
-      const item = CHAVES_EDITAVEIS.find((i) => i.chave === chave);
-      if (!body.uso || !item?.usosDisponiveis?.includes(body.uso)) {
-        return NextResponse.json({ error: "uso_invalido" }, { status: 400 });
-      }
-      await setChaveUso(ctx.admin, chave, body.uso, body.ativo !== false);
-      return NextResponse.json({ ok: true });
     }
     const valor = (body?.valor || "").trim();
     if (!valor) return NextResponse.json({ error: "valor_vazio" }, { status: 400 });

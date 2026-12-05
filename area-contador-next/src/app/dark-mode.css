@@ -1007,3 +1007,6 @@
   color: #ffffff;
   border-color: #FF8260;
 }
+
+.dark-mode .modelo-ia, .dark-mode .modelo-ia select { background: #111c19; color: #e8efec; border-color: rgba(255, 255, 255, 0.12); }
+.dark-mode .modelo-ia > strong { color: #e8efec; }

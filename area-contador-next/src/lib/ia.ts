@@ -1,70 +1,58 @@
 // Integração de IA — porte 1:1 de api/_lib/ia.js. A chave nunca vai pro
 // navegador; toda chamada roda no servidor.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getChaveUsosConfig, getSystemSecret, isUsoHabilitado, type IaUso } from "@/lib/systemSecrets";
+import { getModelosIa, getSystemSecret } from "@/lib/systemSecrets";
+import { MODELO_PADRAO, type FuncaoIa } from "@/lib/modelosIa";
 
 type Admin = SupabaseClient;
 
-// Resolve a chave/modelo ativos a cada chamada: banco primeiro (editável na
-// tela de Configurações), variável de ambiente como fallback. Sem cache em
-// memória de propósito — trocar a chave na UI precisa valer na próxima
-// chamada, não depois de um redeploy. `uso` filtra pelas chaves habilitadas
-// pra esse contexto em "Chaves de API" (ver USOS_IA em systemSecrets.ts) —
-// sem configuração explícita, a chave vale pra qualquer uso.
-async function resolveProvider(admin: Admin, uso: IaUso = "chat") {
-  const [groqKey, groqModel, groqVisionModel, openrouterKey, openrouterModel, openaiKey, openaiModel, usosConfig] = await Promise.all([
+const OPENROUTER = "https://openrouter.ai/api/v1";
+const GROQ = "https://api.groq.com/openai/v1";
+
+type Alvo = { nome: "openrouter" | "groq"; baseURL: string; key: string; model: string };
+
+// Toda a IA passa pelo OpenRouter. A lista traz o modelo escolhido para a
+// função e, como reserva, o modelo padrão com a chave principal. Chaves e
+// modelos são lidos a cada chamada: trocar no painel vale na hora.
+async function listarAlvos(admin: Admin, funcao: FuncaoIa): Promise<Alvo[]> {
+  const [principal, doSite, modelos, groqKey, groqModel, groqVisionModel] = await Promise.all([
+    getSystemSecret(admin, "OPENROUTER_API_KEY"),
+    funcao === "site" ? getSystemSecret(admin, "OPENROUTER_API_KEY_SITE") : null,
+    getModelosIa(admin),
     getSystemSecret(admin, "GROQ_API_KEY"),
     getSystemSecret(admin, "GROQ_MODEL"),
     getSystemSecret(admin, "GROQ_VISION_MODEL"),
-    getSystemSecret(admin, "OPENROUTER_API_KEY"),
-    getSystemSecret(admin, "OPENROUTER_MODEL"),
-    getSystemSecret(admin, "OPENAI_API_KEY"),
-    getSystemSecret(admin, "OPENAI_CHAT_MODEL"),
-    getChaveUsosConfig(admin),
   ]);
-  const providers = {
-    groq: {
-      nome: "groq" as const,
-      baseURL: "https://api.groq.com/openai/v1",
-      key: groqKey || "",
-      // Lineup mudou (llama-3.x saiu de linha) — gpt-oss-120b é o modelo de
-      // texto geral mais forte hoje na Groq. É "reasoning model": sem
-      // reasoning_effort baixo (ver chatCompletion), o content vem vazio
-      // porque o token budget é consumido só pelo raciocínio interno.
-      model: groqModel || "openai/gpt-oss-120b",
-      visionModel: groqVisionModel || "qwen/qwen3.8-27b",
-    },
-    openrouter: {
-      nome: "openrouter" as const,
-      baseURL: "https://openrouter.ai/api/v1",
-      key: openrouterKey || "",
-      model: openrouterModel || "anthropic/claude-3.5-sonnet",
-      visionModel: openrouterModel || "anthropic/claude-3.5-sonnet",
-    },
-    openai: {
-      nome: "openai" as const,
-      baseURL: "https://api.openai.com/v1",
-      key: openaiKey || "",
-      model: openaiModel || "gpt-4o-mini",
-      visionModel: openaiModel || "gpt-4o-mini",
-    },
-  } as const;
-  const habilitada = (chave: string) => {
-    const usos = usosConfig[chave];
-    return !usos || usos[uso] !== false;
-  };
-  const chaveDoProvedor = { groq: "GROQ_API_KEY", openrouter: "OPENROUTER_API_KEY", openai: "OPENAI_API_KEY" } as const;
-  const preferida = (process.env.IA_PROVIDER === "openrouter" || process.env.IA_PROVIDER === "openai" ? process.env.IA_PROVIDER : "groq") as keyof typeof providers;
-  const ordem = [preferida, ...(Object.keys(providers) as (keyof typeof providers)[]).filter((n) => n !== preferida)];
-  for (const nome of ordem) {
-    if (providers[nome].key && habilitada(chaveDoProvedor[nome])) return providers[nome];
+  const chave = doSite || principal;
+  if (chave) {
+    const escolhido: Alvo = { nome: "openrouter", baseURL: OPENROUTER, key: chave, model: modelos[funcao] || MODELO_PADRAO };
+    const reserva: Alvo = { nome: "openrouter", baseURL: OPENROUTER, key: principal || chave, model: MODELO_PADRAO };
+    const igual = reserva.key === escolhido.key && reserva.model === escolhido.model;
+    return igual ? [escolhido] : [escolhido, reserva];
   }
-  return providers[preferida];
+  // Transição: enquanto nenhuma chave do OpenRouter estiver salva, a Groq segue
+  // respondendo como antes, para o chat não sair do ar. Remover depois.
+  if (!groqKey) return [];
+  const model = funcao === "documentos" ? groqVisionModel || "qwen/qwen3.8-27b" : groqModel || "openai/gpt-oss-120b";
+  return [{ nome: "groq", baseURL: GROQ, key: groqKey, model }];
 }
 
-export async function isConfigured(admin: Admin, uso: IaUso = "chat"): Promise<boolean> {
-  const active = await resolveProvider(admin, uso);
-  return !!active.key;
+export async function isConfigured(admin: Admin, funcao: FuncaoIa = "copiloto"): Promise<boolean> {
+  return (await listarAlvos(admin, funcao)).length > 0;
+}
+
+// O "raciocínio" interno consome o limite de tokens e a resposta pode vir vazia:
+// desligado no modelo padrão, baixo e com folga nos demais. Fora do chat do
+// site vão dados de cliente, então só provedores que não guardam nem treinam.
+function corpoDaChamada(alvo: Alvo, funcao: FuncaoIa, maxTokens: number) {
+  if (alvo.nome === "groq") return { model: alvo.model, max_tokens: maxTokens, reasoning_effort: "low" };
+  const padrao = alvo.model === MODELO_PADRAO;
+  return {
+    model: alvo.model,
+    max_tokens: padrao ? maxTokens : maxTokens + 1000,
+    reasoning: { effort: padrao ? "none" : "low" },
+    ...(funcao === "site" ? {} : { provider: { data_collection: "deny" } }),
+  };
 }
 
 class IaError extends Error {
@@ -72,30 +60,28 @@ class IaError extends Error {
   status?: number;
 }
 
-// Transcrição de áudio (acessibilidade: cliente/equipe grava por voz em vez
-// de digitar, e a mensagem também vira texto pesquisável no chat). Só o
-// Whisper da Groq faz isso hoje — não passa por resolveProvider (que
-// escolhe entre Groq/OpenRouter pra chat de texto), sempre usa GROQ_API_KEY
-// direto. Se a chave não estiver configurada, devolve null e a mensagem de
-// áudio segue sem transcrição (o áudio em si continua funcionando).
+// Transcrição de áudio (cliente/equipe grava por voz e a mensagem também vira
+// texto pesquisável no chat), com o Whisper. Sem chave, devolve null e o áudio
+// segue sem transcrição.
 export async function transcreverAudio(admin: Admin, audio: Buffer, mimeType: string, fileName: string): Promise<string | null> {
-  const groqKey = await getSystemSecret(admin, "GROQ_API_KEY");
-  if (!groqKey) return null;
+  const openrouterKey = await getSystemSecret(admin, "OPENROUTER_API_KEY");
+  const key = openrouterKey || (await getSystemSecret(admin, "GROQ_API_KEY"));
+  if (!key) return null;
   try {
     const form = new FormData();
     form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType || "audio/webm" }), fileName);
-    form.append("model", "whisper-large-v3");
+    form.append("model", openrouterKey ? "openai/whisper-large-v3" : "whisper-large-v3");
     form.append("language", "pt");
-    form.append("response_format", "text");
-    const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+    form.append("response_format", "json");
+    const res = await fetch(`${openrouterKey ? OPENROUTER : GROQ}/audio/transcriptions`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${groqKey}` },
+      headers: { Authorization: `Bearer ${key}` },
       body: form,
       signal: AbortSignal.timeout(30000),
     });
     if (!res.ok) return null;
-    const texto = (await res.text()).trim();
-    return texto || null;
+    const data = (await res.json()) as { text?: string };
+    return data.text?.trim() || null;
   } catch {
     return null;
   }
@@ -110,37 +96,53 @@ export type ClienteContexto = {
   messages: { sender: string; text?: string | null }[];
 };
 
-export async function chatCompletion(
-  admin: Admin,
-  messages: ChatMessage[],
-  { temperature = 0.3, maxTokens = 700, uso = "chat" }: { temperature?: number; maxTokens?: number; uso?: IaUso } = {}
-): Promise<string> {
-  const active = await resolveProvider(admin, uso);
-  if (!active.key) {
+type Mensagem = ChatMessage | { role: "user"; content: ({ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } })[] };
+
+// Tenta o modelo escolhido e, se ele falhar, a reserva. O prazo total cabe no
+// limite da função (30s).
+async function completar(admin: Admin, funcao: FuncaoIa, messages: Mensagem[], maxTokens: number, temperature?: number): Promise<string> {
+  const tentativas = await listarAlvos(admin, funcao);
+  if (!tentativas.length) {
     const err = new IaError("ia_not_configured");
     err.code = "ia_not_configured";
     throw err;
   }
-  const res = await fetch(active.baseURL + "/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${active.key}`, "Content-Type": "application/json", "X-Title": "Ola Contador" },
-    body: JSON.stringify({
-      model: active.model,
-      messages,
-      temperature,
-      max_tokens: maxTokens,
-      ...(active.nome === "groq" ? { reasoning_effort: "low" } : {}),
-    }),
-    signal: AbortSignal.timeout(25000),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const msg = data?.error?.message || res.statusText;
-    const err = new IaError(`ia_error: ${msg}`);
-    err.status = res.status;
-    throw err;
+  const limite = Date.now() + 25000;
+  let falha: unknown;
+  for (const [i, alvo] of tentativas.entries()) {
+    const restante = limite - Date.now();
+    if (restante < 3000) break;
+    const ultima = i === tentativas.length - 1;
+    try {
+      const res = await fetch(`${alvo.baseURL}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${alvo.key}`, "Content-Type": "application/json", "X-Title": "Ola Contador" },
+        body: JSON.stringify({ ...corpoDaChamada(alvo, funcao, maxTokens), messages, temperature }),
+        signal: AbortSignal.timeout(ultima ? restante : Math.min(restante, 15000)),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new IaError(`ia_error (${alvo.model}): ${data?.error?.message || res.statusText}`);
+        err.status = res.status;
+        throw err;
+      }
+      const texto: string = data?.choices?.[0]?.message?.content || "";
+      if (texto || ultima) return texto;
+      falha = new IaError(`ia_error (${alvo.model}): resposta vazia`);
+    } catch (e) {
+      falha = e;
+    }
+    if (!ultima) console.warn("Modelo de IA falhou, tentando a reserva:", (falha as Error).message);
   }
-  return data?.choices?.[0]?.message?.content || "";
+  throw falha ?? new IaError("ia_error: sem tempo para tentar");
+}
+
+export async function chatCompletion(
+  admin: Admin,
+  messages: ChatMessage[],
+  { temperature = 0.3, maxTokens = 700, funcao = "copiloto" }: { temperature?: number; maxTokens?: number; funcao?: FuncaoIa } = {}
+): Promise<string> {
+  return completar(admin, funcao, messages, maxTokens, temperature);
 }
 
 export function historyToText(messages: ClienteContexto["messages"]): string {
@@ -275,40 +277,21 @@ export async function chatVision(
   imageDataUrl: string,
   { maxTokens = 700 }: { maxTokens?: number } = {}
 ): Promise<string> {
-  const active = await resolveProvider(admin, "documentos");
-  if (!active.key) {
-    const err = new IaError("ia_not_configured");
-    err.code = "ia_not_configured";
-    throw err;
-  }
-  const res = await fetch(active.baseURL + "/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${active.key}`, "Content-Type": "application/json", "X-Title": "Ola Contador" },
-    body: JSON.stringify({
-      model: active.visionModel,
-      max_tokens: maxTokens,
-      ...(active.nome === "groq" ? { reasoning_effort: "low" } : {}),
-      messages: [
-        { role: "system", content: PERSONA },
-        {
-          role: "user",
-          content: [
-            { type: "text", text: promptText },
-            { type: "image_url", image_url: { url: imageDataUrl } },
-          ],
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(25000),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const msg = data?.error?.message || res.statusText;
-    const err = new IaError(`ia_error: ${msg}`);
-    err.status = res.status;
-    throw err;
-  }
-  return data?.choices?.[0]?.message?.content || "";
+  return completar(
+    admin,
+    "documentos",
+    [
+      { role: "system", content: PERSONA },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: promptText },
+          { type: "image_url", image_url: { url: imageDataUrl } },
+        ],
+      },
+    ],
+    maxTokens
+  );
 }
 
 const PROMPT_DOC = `Analise este documento fiscal brasileiro (ex.: intimação da Receita, DARF, DAS, extrato, comprovante).
@@ -342,12 +325,39 @@ export async function analisarDocumento(admin: Admin, buffer: Buffer, mime: stri
         { role: "system", content: PERSONA },
         { role: "user", content: `${PROMPT_DOC}\n\nConteúdo extraído do PDF:\n${texto}` },
       ],
-      { temperature: 0.2, maxTokens: 600, uso: "documentos" }
+      { temperature: 0.2, maxTokens: 600, funcao: "documentos" }
     );
   } else {
     return { tipo: "Desconhecido", resumo: "Formato não suportado para leitura automática (envie imagem ou PDF).", diagnostico: "", dados: "" };
   }
   return extrairJson(raw, { tipo: "", resumo: raw, diagnostico: "", dados: "" });
+}
+
+// O mesmo modelo de sempre (text-embedding-3-small), agora pelo OpenRouter:
+// trocar de modelo invalidaria os PDFs já indexados.
+async function alvoEmbeddings(admin: Admin) {
+  const openrouter = await getSystemSecret(admin, "OPENROUTER_API_KEY");
+  if (openrouter) return { url: `${OPENROUTER}/embeddings`, key: openrouter, model: "openai/text-embedding-3-small", extra: { provider: { data_collection: "deny" } } };
+  const openai = await getSystemSecret(admin, "OPENAI_API_KEY");
+  return openai ? { url: "https://api.openai.com/v1/embeddings", key: openai, model: "text-embedding-3-small", extra: {} } : null;
+}
+
+async function gerarEmbedding(admin: Admin, text: string): Promise<number[] | null> {
+  const alvo = await alvoEmbeddings(admin);
+  if (!alvo) return null;
+  try {
+    const res = await fetch(alvo.url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${alvo.key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: alvo.model, input: text, ...alvo.extra }),
+      signal: AbortSignal.timeout(20000),
+    });
+    const data = await res.json();
+    return data?.data?.[0]?.embedding || null;
+  } catch (e) {
+    console.error("Embedding error", e);
+    return null;
+  }
 }
 
 // skills_embeddings ainda não está nos tipos gerados do Supabase (nunca foi
@@ -359,9 +369,8 @@ export async function uploadSkillPDF(
   base64: string
 ): Promise<{ success: true; chunksProcessed: number }> {
   if (!skillName || !base64) throw new Error("Faltam parâmetros.");
-  const OPENAI_API_KEY = await getSystemSecret(admin, "OPENAI_API_KEY");
-  if (!OPENAI_API_KEY || !(await isUsoHabilitado(admin, "OPENAI_API_KEY", "embeddings"))) {
-    const e = new IaError("OPENAI_API_KEY_MISSING");
+  if (!(await alvoEmbeddings(admin))) {
+    const e = new IaError("embeddings_sem_chave");
     e.code = "ia_not_configured";
     throw e;
   }
@@ -385,13 +394,7 @@ export async function uploadSkillPDF(
   let successCount = 0;
   for (const chunk of chunks) {
     if (chunk.length < 50) continue;
-    const embRes = await fetch("https://api.openai.com/v1/embeddings", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${OPENAI_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "text-embedding-3-small", input: chunk }),
-    });
-    const embData = await embRes.json();
-    const embedding = embData?.data?.[0]?.embedding;
+    const embedding = await gerarEmbedding(admin, chunk);
     if (embedding) {
       await admin.from("skills_embeddings").insert({ skill_name: skillName, chunk_text: chunk, embedding });
       successCount++;
@@ -400,29 +403,12 @@ export async function uploadSkillPDF(
   return { success: true, chunksProcessed: successCount };
 }
 
-async function generateEmbeddingForQuery(admin: Admin, text: string): Promise<number[] | null> {
-  const OPENAI_API_KEY = await getSystemSecret(admin, "OPENAI_API_KEY");
-  if (!OPENAI_API_KEY || !(await isUsoHabilitado(admin, "OPENAI_API_KEY", "embeddings"))) return null;
-  try {
-    const res = await fetch("https://api.openai.com/v1/embeddings", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${OPENAI_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "text-embedding-3-small", input: text }),
-    });
-    const data = await res.json();
-    return data?.data?.[0]?.embedding || null;
-  } catch (e) {
-    console.error("Embedding error", e);
-    return null;
-  }
-}
-
 // Busca por similaridade nos PDFs indexados (skills_embeddings via
 // match_skills) — porte 1:1 de getRagContext em api/_lib/ia.js. skillName
 // filtra pela mesma categoria usada no upload (ex.: o taxType do cliente).
 export async function getRagContext(skillName: string | null | undefined, query: string, admin: SupabaseClient): Promise<string> {
   if (!skillName) return "";
-  const embedding = await generateEmbeddingForQuery(admin, query);
+  const embedding = await gerarEmbedding(admin, query);
   if (!embedding) return "";
 
   const { data, error } = await admin.rpc("match_skills", {
