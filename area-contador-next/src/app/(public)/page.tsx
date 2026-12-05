@@ -35,6 +35,20 @@ function jsonLdServico(pfCents: number, pjCents: number) {
     description: "Atendimento contábil sob demanda com contadores especializados, dedicado ao seu caso. Envie o caso e os documentos pelo celular e receba relatório assinado com CRC.",
     areaServed: "BR",
     priceRange: `${formatReais(pfCents)} - ${formatReais(pjCents)}`,
+    // Perfis oficiais: ajudam buscadores e IAs a reconhecer que são a mesma empresa.
+    sameAs: [
+      "https://www.instagram.com/olacontador",
+      "https://br.trustpilot.com/review/olacontador.com.br",
+    ],
+    parentOrganization: {
+      "@type": "Organization",
+      name: "Hexx Serviços Digitais",
+      legalName: "HEXX SERVIÇOS DIGITAIS LTDA",
+      taxID: "62.414.421/0001-16",
+      url: "https://hexxdigital.com.br/",
+      // O perfil no Reclame Aqui está no nome da razão social.
+      sameAs: ["https://www.reclameaqui.com.br/empresa/hexx-servicos-digitais-ltda/"],
+    },
   };
 }
 
