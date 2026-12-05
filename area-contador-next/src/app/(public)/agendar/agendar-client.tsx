@@ -1,11 +1,15 @@
 "use client";
 
+import { TEMAS, URGENCIAS } from "../descubra/roteiro";
+import { OQueCobre } from "@/components/o-que-cobre";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { CalendarCheck, Check, ShieldCheck } from "lucide-react";
+import { DuvidaChamada } from "@/components/duvida-chamada";
+import styles from "./agendar.module.css";
 import { Button } from "@/components/ui/primitives";
 import { SiteHeader, SiteFooter, useFunilSessao, registrarEventoFunil } from "@/components/site-shell";
-import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { AbrirChat } from "@/components/chat-site";
 
 type ServicoOpcao = { id: string; name: string; description: string | null; price_cents: number; price_agendado_cents: number | null; itens: { id: string; titulo: string; resumo: string }[] };
 type Opcoes = { servicos: ServicoOpcao[]; horarios: string[]; ocupados: Record<string, string[]>; diasBloqueados: string[] };
@@ -38,25 +42,40 @@ function iso(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-function diasUteis(qtd: number, diasBloqueados: string[]): string[] {
-  const out: string[] = [];
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  let tentativas = 0;
-  while (out.length < qtd && tentativas < 60) {
-    const isoDia = iso(d);
-    if (d.getDay() !== 0 && d.getDay() !== 6 && !diasBloqueados.includes(isoDia)) out.push(isoDia);
+type DiaAgenda = { iso: string; numero: number; mes: string; livre: boolean };
+
+const paraData = (isoDate: string) => {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+const nomeDoMes = (d: Date) => d.toLocaleDateString("pt-BR", { month: "long" }).replace(/^./, (c) => c.toUpperCase());
+
+// Calendário curto, de segunda a sexta, começando na semana do próximo dia que
+// ainda pode ser marcado. Duas semanas; abre uma terceira se a primeira já
+// estiver quase no fim.
+function montarCalendario(diasBloqueados: string[], ocupados: Record<string, string[]>, horarios: string[]): DiaAgenda[] {
+  const amanha = new Date();
+  amanha.setHours(0, 0, 0, 0);
+  amanha.setDate(amanha.getDate() + 1);
+  while (amanha.getDay() === 0 || amanha.getDay() === 6) amanha.setDate(amanha.getDate() + 1);
+  const d = new Date(amanha);
+  d.setDate(d.getDate() - (d.getDay() - 1));
+  const semanas = 6 - amanha.getDay() < 3 ? 3 : 2;
+  const out: DiaAgenda[] = [];
+  for (let n = 0; n < semanas * 7; n++) {
+    if (d.getDay() !== 0 && d.getDay() !== 6) {
+      const dia = iso(d);
+      const lotado = horarios.length > 0 && horarios.every((h) => ocupados[dia]?.includes(h));
+      out.push({ iso: dia, numero: d.getDate(), mes: nomeDoMes(d), livre: d >= amanha && !diasBloqueados.includes(dia) && !lotado });
+    }
     d.setDate(d.getDate() + 1);
-    tentativas++;
   }
   return out;
 }
 
-function labelDia(isoDate: string): { semana: string; data: string } {
-  const [y, m, d] = isoDate.split("-").map(Number);
-  const texto = new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(/\./g, "");
-  const [semana, data] = texto.split(", ");
-  return { semana: semana || "", data: data || texto };
+function porExtenso(isoDate: string): string {
+  return paraData(isoDate).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 }
 
 function money(cents: number): string {
@@ -84,6 +103,7 @@ export function AgendarClient() {
   const [relato, setRelato] = useState("");
   const [assuntoItemId, setAssuntoItemId] = useState<string | null>(null);
   const [trocandoServico, setTrocandoServico] = useState(false);
+  const [trocandoAssunto, setTrocandoAssunto] = useState(false);
   const [dia, setDia] = useState<string | null>(null);
   const [hora, setHora] = useState<string | null>(null);
   const [alerta, setAlerta] = useState("");
@@ -125,26 +145,45 @@ export function AgendarClient() {
       return;
     }
     setServicoId(alvo);
+    // Quem vem do atendimento guiado (/descubra) já chega com o assunto marcado.
+    const pedido = searchParams.get("assunto");
+    const assuntoDaUrl = opcoes.servicos.find((s) => s.id === alvo)?.itens.some((i) => i.id === pedido) ? pedido : null;
+    if (assuntoDaUrl) {
+      setAssuntoItemId(assuntoDaUrl);
+      // As respostas do quiz já entram no relato, e seguem junto no pedido.
+      const escolhido = TEMAS.flatMap((t) => t.casos).find((c) => c.slug === searchParams.get("caso"));
+      const urgencia = URGENCIAS.find((u) => u.id === searchParams.get("urg"));
+      setRelato([escolhido?.titulo, urgencia?.nota].filter(Boolean).join(". ").replace("..", "."));
+    }
     try {
       const salvo = JSON.parse(sessionStorage.getItem(CHAVE) || "null");
       if (salvo && salvo.servicoId === alvo) {
         setDia(salvo.dia || null);
         setHora(salvo.hora || null);
         setModalidade(salvo.modalidade === "agendado" ? "agendado" : "sem_agendamento");
-        if (salvo.assuntoTitulo) setRelato(salvo.assuntoTitulo);
-        if (salvo.assuntoId) setAssuntoItemId(salvo.assuntoId);
+        if (!assuntoDaUrl) {
+          if (salvo.assuntoTitulo) setRelato(salvo.assuntoTitulo);
+          if (salvo.assuntoId) setAssuntoItemId(salvo.assuntoId);
+        }
       }
     } catch {
       /* ignore */
     }
+    if (searchParams.get("formato") === "horario") setModalidade("agendado");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opcoes]);
 
   const servico = useMemo(() => opcoes?.servicos.find((s) => s.id === servicoId) || null, [opcoes, servicoId]);
-  const dias = useMemo(() => diasUteis(5, opcoes?.diasBloqueados || []), [opcoes]);
-  const diaAtual = dia && dias.includes(dia) ? dia : dias[0] || null;
+  const horarios = useMemo(() => opcoes?.horarios || [], [opcoes]);
+  const calendario = useMemo(() => montarCalendario(opcoes?.diasBloqueados || [], opcoes?.ocupados || {}, horarios), [opcoes, horarios]);
+  const diaAtual = calendario.find((d) => d.livre && d.iso === dia)?.iso || calendario.find((d) => d.livre)?.iso || null;
   const ocupadosNoDia = new Set((diaAtual && opcoes?.ocupados[diaAtual]) || []);
-  const horarios = opcoes?.horarios || [];
+  const horaAtual = hora && horarios.includes(hora) && !ocupadosNoDia.has(hora) ? hora : null;
+  const meses = [...new Set(calendario.filter((d) => d.livre).map((d) => d.mes))];
+  const turnos = [
+    { nome: "Manhã", lista: horarios.filter((h) => h < "12:00") },
+    { nome: "Tarde", lista: horarios.filter((h) => h >= "12:00") },
+  ].filter((t) => t.lista.length);
 
   const assuntoSelecionado = servico?.itens.find((item) => item.id === assuntoItemId) || null;
 
@@ -152,17 +191,18 @@ export function AgendarClient() {
     setServicoId(novoId);
     setAssuntoItemId(null);
     setTrocandoServico(false);
+    setTrocandoAssunto(false);
   }
 
   function continuar() {
     setAlerta("");
     if (!servico) return;
     if (!assuntoItemId) {
-      setAlerta("Selecione, na lista, sobre o que se trata o seu caso.");
+      setAlerta("Escolha na lista sobre o que é o seu caso.");
       return;
     }
-    if (modalidade === "agendado" && (!diaAtual || !hora)) {
-      setAlerta("Escolha um dia e um horário para continuar.");
+    if (modalidade === "agendado" && (!diaAtual || !horaAtual)) {
+      setAlerta("Falta escolher o horário da conversa.");
       return;
     }
 
@@ -178,7 +218,7 @@ export function AgendarClient() {
         assuntoTitulo: tituloCombinado,
         modalidade,
         dia: modalidade === "agendado" ? diaAtual : null,
-        hora: modalidade === "agendado" ? hora : null,
+        hora: modalidade === "agendado" ? horaAtual : null,
       })
     );
     router.push("/checkout");
@@ -203,7 +243,7 @@ export function AgendarClient() {
         ) : semPlano ? (
           <section className="public-bloco">
             <h2>{semPlano === "indisponivel" ? "Esse plano ainda não pode ser contratado por aqui" : "Escolha um plano para continuar"}</h2>
-            <p className="public-ajuda">{semPlano === "indisponivel" ? <>Veja os outros planos disponíveis ou <WhatsAppHexx variante="texto" mensagem="Olá! Vim pelo site da Olá, Contador e quero contratar um plano.">fale com a gente no WhatsApp</WhatsAppHexx>.</> : "Veja os planos e valores e escolha o que combina com o seu caso."}</p>
+            <p className="public-ajuda">{semPlano === "indisponivel" ? <>Veja os outros planos disponíveis ou <AbrirChat contexto="Quer contratar um plano indisponível no site." equipe>fale com a equipe</AbrirChat>.</> : "Veja os planos e valores e escolha o que combina com o seu caso."}</p>
             <Button onClick={() => router.push("/precos#planos")}>Ver planos e preços</Button>
           </section>
         ) : !servico ? (
@@ -211,26 +251,23 @@ export function AgendarClient() {
         ) : (
           <>
             <div className="public-etapa-topo">
-              <h1>{modalidade === "sem_agendamento" ? "Atendimento Express." : "Escolha o melhor horário."}</h1>
+              <h1>{modalidade === "agendado" ? "Quando vamos conversar?" : "Sem horário marcado."}</h1>
               <p>
-                {modalidade === "sem_agendamento"
-                  ? "Ideal para quem quer resolver com agilidade e praticidade. Você envia as informações depois do pagamento e acompanha tudo pela área do cliente."
-                  : "Na próxima etapa você preenche seus dados e paga. O horário só fica reservado depois do pagamento confirmado."}
+                {modalidade === "agendado"
+                  ? "Escolha o dia e o horário. Ele fica reservado assim que o pagamento é confirmado."
+                  : "Depois de pagar, você envia o caso pela sua área, no horário que quiser."}
               </p>
             </div>
 
-            {alerta && <p className="public-alerta on">{alerta}</p>}
-
-            <div className="public-resumo">
-              <div className="public-resumo-topo">
-                <span>Plano escolhido</span>
-                <button type="button" className="public-link-credito" onClick={() => setTrocandoServico((v) => !v)}>
-                  {trocandoServico ? "fechar" : "trocar"}
+            <section className={styles.cartao}>
+              <div className={styles.plano}>
+                <div>
+                  <small>Plano escolhido</small>
+                  <strong>{servico.name}</strong>
+                </div>
+                <button type="button" className={styles.trocar} aria-expanded={trocandoServico} onClick={() => setTrocandoServico((v) => !v)}>
+                  {trocandoServico ? "Fechar" : "Trocar"}
                 </button>
-              </div>
-              <div className="public-resumo-linha">
-                <strong>{servico.name}</strong>
-                <span className="public-resumo-preco">{money(precoPorModalidade(servico, modalidade))}</span>
               </div>
               {trocandoServico && (
                 <div className="public-servico-troca-lista">
@@ -242,170 +279,158 @@ export function AgendarClient() {
                       onClick={() => trocarServico(s.id)}
                     >
                       <span>{s.name}</span>
-                      <small>{money(s.price_cents)}</small>
+                      <small>{money(precoPorModalidade(s, modalidade))}</small>
                     </button>
                   ))}
                   <a className="public-servico-troca-outro" href="/precos#planos">
-                    Não encontrei o meu caso — ver todos os planos
+                    Não encontrei o meu caso: ver todos os planos
                   </a>
                 </div>
               )}
-            </div>
-
-            {/* PRÉVIA DO CASO */}
-            <section className="public-bloco">
-              <span className="public-eyebrow">Etapa 1 · Prévia do que aconteceu</span>
-              <h2>Conte uma prévia do seu caso</h2>
-              <p className="public-ajuda">
-                Selecione o que mais se parece com a sua situação e, se quiser, complete com suas próprias palavras. Esta é só uma <b>prévia inicial</b> — depois da confirmação, na sua área do cliente, você discorre com mais detalhes sobre o atendimento.
-              </p>
-              <div className="public-field">
-                <label htmlFor="assunto-select">Qual é o problema inicial?</label>
-                <select
-                  id="assunto-select"
-                  className="public-select"
-                  style={{ width: "100%" }}
-                  value={assuntoItemId || ""}
-                  onChange={(e) => setAssuntoItemId(e.target.value || null)}
-                >
-                  <option value="" disabled>Selecione uma opção</option>
-                  {servico.itens.map((item) => (
-                    <option key={item.id} value={item.id}>{item.titulo}</option>
-                  ))}
-                </select>
+              <div className={styles.formatos} role="radiogroup" aria-label="Formato do atendimento">
+                {([
+                  ["agendado", "Com conversa", "Até 30 min ao vivo"],
+                  ["sem_agendamento", "Sem conversa", "Você envia e acompanha"],
+                ] as const).map(([valor, titulo, nota]) => (
+                  <label key={valor} className={styles.formato} data-ativo={modalidade === valor}>
+                    <input type="radio" name="modalidade" checked={modalidade === valor} onChange={() => {
+                      setModalidade(valor);
+                      setAlerta("");
+                    }} />
+                    <b>{titulo}</b>
+                    <small>{nota}</small>
+                    <span>{money(precoPorModalidade(servico, valor))}</span>
+                  </label>
+                ))}
               </div>
-              <div className="public-field" style={{ marginTop: "6px" }}>
-                <label htmlFor="relato-previa">Descreva brevemente com suas palavras (opcional)</label>
-                <textarea
-                  id="relato-previa"
-                  rows={3}
-                  value={relato}
-                  onChange={(e) => setRelato(e.target.value)}
-                  placeholder="Ex.: Recebi uma notificação da Receita Federal sobre o imposto de renda de 2023, ou preciso regularizar guias atrasadas..."
-                  style={{
-                    width: "100%",
-                    padding: "13px 15px",
-                    borderRadius: "12px",
-                    border: "1px solid var(--border)",
-                    background: "var(--card)",
-                    fontFamily: "inherit",
-                    fontSize: "14px",
-                    lineHeight: "1.5",
-                    color: "var(--foreground)",
-                    resize: "vertical",
-                    outline: "none",
-                  }}
-                />
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "10px", fontSize: "12.5px", color: "var(--muted-foreground)" }}>
-                <ShieldCheck size={16} style={{ color: "var(--pub-green, #0C5446)", flexShrink: 0 }} />
-                <span>Suas informações são confidenciais e protegidas por sigilo profissional.</span>
-              </div>
-            </section>
-
-            <section className="public-bloco">
-              <h2>Formato do atendimento</h2>
-              <p className="public-ajuda">
-                {servico.price_agendado_cents && servico.price_agendado_cents !== servico.price_cents
-                  ? "O Atendimento com horário inclui uma conversa ao vivo com o contador, por isso o valor é diferente do Express."
-                  : "O valor do serviço é o mesmo. Muda apenas a forma de acompanhamento."}
-              </p>
-              <div className="public-metodo-pagamento">
-                <label className={`public-metodo-opcao ${modalidade === "sem_agendamento" ? "selecionado" : ""}`}>
-                  <input type="radio" name="modalidade" checked={modalidade === "sem_agendamento"} onChange={() => setModalidade("sem_agendamento")} />
-                  <span>
-                    <strong>Atendimento Express — {money(servico.price_cents)}</strong>
-                    <small>Envie tudo e acompanhe, sem marcar conversa.</small>
-                  </span>
-                </label>
-                <label className={`public-metodo-opcao ${modalidade === "agendado" ? "selecionado" : ""}`}>
-                  <input type="radio" name="modalidade" checked={modalidade === "agendado"} onChange={() => setModalidade("agendado")} />
-                  <span>
-                    <strong>Atendimento com horário — {money(servico.price_agendado_cents ?? servico.price_cents)}</strong>
-                    <small>Escolha um dia e um horário para falar com o contador.</small>
-                  </span>
-                </label>
-              </div>
-              {modalidade === "sem_agendamento" ? (
-                <div className="public-vantagens">
-                  <div className="public-vantagens-eyebrow">Atendimento Express</div>
-                  <strong>Prefere deixar o caso com a gente?</strong>
-                  <p>Depois do pagamento, responda a triagem e fotografe os documentos pelo celular. O caso entra na fila sem depender de uma reunião.</p>
-                  <ul>
-                    <li>Não precisa esperar uma vaga na agenda para a análise começar.</li>
-                    <li>Envie tudo a qualquer hora, inclusive à noite ou no fim de semana.</li>
-                    <li>Sem reunião, chamada ou conversa: acompanhe o andamento pelo portal.</li>
-                    <li>Acompanhe pela área do cliente e receba o aviso do resultado por e-mail.</li>
-                  </ul>
-                </div>
-              ) : (
-                <div className="public-vantagens">
-                  <div className="public-vantagens-eyebrow">Atendimento com horário</div>
-                  <strong>Prefere conversar antes de começar?</strong>
-                  <p>Você realiza uma conversa individual ao vivo com o contador para alinhar os detalhes do caso. Em seguida, o contador assume toda a execução técnica até a resolução final.</p>
-                  <ul>
-                    <li>Conversa individual ao vivo para entender sua situação e tirar dúvidas.</li>
-                    <li>Execução técnica completa: após a reunião, o contador cuida de toda a análise, cálculos e entrega do relatório.</li>
-                    <li>Acompanhamento total: tudo fica registrado na sua área do cliente até a conclusão.</li>
-                  </ul>
-                </div>
-              )}
             </section>
 
             {modalidade === "agendado" && (
-              <section className="public-bloco">
-                <h2>Quando fica bom pra você?</h2>
-                <p className="public-ajuda">Horários de dias úteis. Os que já estão ocupados aparecem desabilitados.</p>
-                <div className="public-field">
-                  <label>Dia</label>
-                  <div className="public-day-strip">
-                    {dias.map((d) => {
-                      const { semana, data } = labelDia(d);
-                      return (
-                        <button
-                          key={d}
-                          type="button"
-                          className={`public-day-btn ${d === diaAtual ? "active" : ""}`}
-                          onClick={() => {
-                            setDia(d);
-                            setHora(null);
-                          }}
-                        >
-                          <small>{semana}</small>
-                          {data}
-                        </button>
-                      );
-                    })}
-                  </div>
+              <section className={styles.cartao} aria-labelledby="titulo-agenda">
+                <div className={styles.mes}>
+                  <h2 id="titulo-agenda">{meses.join(" e ") || "Agenda"}</h2>
+                  <small>Dias úteis</small>
                 </div>
-                <div className="public-field">
-                  <label>Horário</label>
-                  <div className="public-slot-grid">
-                    {horarios.length === 0 ? (
-                      <p className="public-slot-vazio">Nenhum horário configurado.</p>
-                    ) : (
-                      horarios.map((h) => {
-                        const ocupado = ocupadosNoDia.has(h);
-                        return (
-                          <button key={h} type="button" className={`public-slot-btn ${h === hora ? "active" : ""}`} disabled={ocupado} onClick={() => setHora(h)}>
+                <div className={styles.semana} aria-hidden="true">
+                  {["seg", "ter", "qua", "qui", "sex"].map((n) => <span key={n}>{n}</span>)}
+                </div>
+                <div className={styles.dias}>
+                  {calendario.map((d) => (
+                    <button
+                      key={d.iso}
+                      type="button"
+                      className={styles.dia}
+                      disabled={!d.livre}
+                      aria-pressed={d.iso === diaAtual}
+                      aria-label={porExtenso(d.iso)}
+                      onClick={() => {
+                        setDia(d.iso);
+                        setHora(null);
+                      }}
+                    >
+                      {d.numero}
+                    </button>
+                  ))}
+                </div>
+                {!diaAtual || horarios.length === 0 ? (
+                  <p className={styles.vazio}>
+                    Sem horários livres agora. <AbrirChat contexto="Não encontrou horário livre na agenda." equipe>Fale com a equipe</AbrirChat>.
+                  </p>
+                ) : (
+                  turnos.map((t) => (
+                    <div key={t.nome} className={styles.turno}>
+                      <h3>{t.nome}</h3>
+                      <div className={styles.horas}>
+                        {t.lista.map((h) => (
+                          <button key={h} type="button" className={styles.hora} disabled={ocupadosNoDia.has(h)} aria-pressed={h === horaAtual} onClick={() => {
+                            setHora(h);
+                            setAlerta("");
+                          }}>
                             {h}
                           </button>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                )}
+                {diaAtual && horaAtual && (
+                  <p className={styles.escolhido} role="status">
+                    <CalendarCheck size={20} aria-hidden="true" />
+                    <span>{porExtenso(diaAtual)}, às <b>{horaAtual}</b></span>
+                  </p>
+                )}
               </section>
             )}
 
-            <Button className="public-btn-full" onClick={continuar}>
-              {modalidade === "sem_agendamento" ? "Continuar com Atendimento Express" : "Continuar para seus dados"}
+            <section className={styles.cartao}>
+              <h2>Sobre o seu caso</h2>
+              {assuntoSelecionado && !trocandoAssunto ? (
+                <div className={styles.assunto}>
+                  <Check size={18} aria-hidden="true" />
+                  <span>{assuntoSelecionado.titulo}</span>
+                  <button type="button" className={styles.trocar} onClick={() => setTrocandoAssunto(true)}>Alterar</button>
+                </div>
+              ) : (
+                <div className="public-field">
+                  <label htmlFor="assunto-select">Do que se trata?</label>
+                  <select
+                    id="assunto-select"
+                    className={`public-select ${styles.campo}`}
+                    value={assuntoItemId || ""}
+                    onChange={(e) => {
+                      setAssuntoItemId(e.target.value || null);
+                      setTrocandoAssunto(false);
+                      setAlerta("");
+                    }}
+                  >
+                    <option value="" disabled>Selecione uma opção</option>
+                    {servico.itens.map((item) => (
+                      <option key={item.id} value={item.id}>{item.titulo}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div className="public-field">
+                <label htmlFor="relato-previa">Quer contar mais alguma coisa? (opcional)</label>
+                <textarea
+                  id="relato-previa"
+                  className={styles.campo}
+                  rows={3}
+                  value={relato}
+                  onChange={(e) => setRelato(e.target.value)}
+                  placeholder="Ex.: recebi uma carta da Receita sobre o imposto de renda de 2023."
+                />
+              </div>
+              <p className={styles.sigilo}>
+                <ShieldCheck size={16} aria-hidden="true" />
+                <span>Suas informações são protegidas por sigilo profissional.</span>
+              </p>
+            </section>
+
+            <ul className={styles.depois} aria-label="O que acontece depois">
+              {(modalidade === "agendado"
+                ? ["Você paga e o horário fica reservado", "Conversa ao vivo com o contador, de até 30 minutos", "O contador executa o serviço e entrega na sua área"]
+                : ["Você paga e recebe o acesso à sua área", "Envia o caso e os documentos, e o prazo começa a contar", "Acompanha pela área do cliente e recebe o aviso por e-mail"]
+              ).map((texto) => (
+                <li key={texto}><Check size={17} aria-hidden="true" /> {texto}</li>
+              ))}
+            </ul>
+
+            <OQueCobre slug={searchParams.get("caso")} assuntoId={assuntoItemId} recolhido />
+
+            {alerta && <p className="public-alerta on" role="alert">{alerta}</p>}
+
+            <Button className={`public-btn-full ${styles.continuar}`} onClick={continuar}>
+              Continuar para seus dados · {money(precoPorModalidade(servico, modalidade))}
             </Button>
             <p className="public-note">Nada é cobrado nesta etapa. Você revisa tudo antes de pagar.</p>
+            <div className={styles.duvida}>
+              <DuvidaChamada contexto="Estava na tela de agendamento." />
+            </div>
           </>
         )}
       </main>
-      <SiteFooter />
+      <SiteFooter enxuto />
     </>
   );
 }

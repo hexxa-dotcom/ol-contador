@@ -2,11 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, MessageCircle } from "lucide-react";
-import { HEXX_SITE, linkWhatsApp } from "@/lib/contato";
+import { ArrowUpRight } from "lucide-react";
+import { HEXX_SITE } from "@/lib/contato";
 import styles from "./faixa-hexx.module.css";
-
-const HEXX_WHATSAPP = linkWhatsApp("Olá! Vim pelo site da Olá, Contador e quero conhecer a Hexx.");
 
 // As frases seguem o que o site da Hexx promete (hexxdigital.com.br):
 // mudar aqui só o que também estiver lá.
@@ -102,10 +100,6 @@ export function FaixaHexx() {
           <a className={styles.principal} href={HEXX_SITE} target="_blank" rel="noopener noreferrer">
             <span>Conhecer a Hexx</span>
             <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-          <a className={styles.secundario} href={HEXX_WHATSAPP} target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={18} aria-hidden="true" />
-            <span>Falar no WhatsApp</span>
           </a>
         </div>
       </div>

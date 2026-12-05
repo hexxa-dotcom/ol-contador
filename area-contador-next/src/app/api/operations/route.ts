@@ -5,6 +5,7 @@ import * as notify from "@/lib/notify";
 import * as asaas from "@/lib/asaas";
 import { registrarErro } from "@/lib/observability";
 import { registrarEventoFunil } from "@/lib/metricas";
+import { iniciarPrazoExpress } from "@/lib/pagamento";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -171,6 +172,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "express_update_failed", detail: error.message }, { status: 500 });
     }
 
+    let atendimento = data;
+    if (atual.status === "aguardando_triagem" && ["em_analise", "em_execucao", "pronto_envio"].includes(status)) {
+      await iniciarPrazoExpress(admin, id);
+      const { data: comPrazo } = await admin.from("atendimentos_express").select("*").eq("id", id).maybeSingle();
+      if (comPrazo) atendimento = comPrazo;
+    }
+
     if (atual.status !== status) {
       const { data: cliente } = await admin.from("clientes").select("*").eq("id", atual.cliente_ref).maybeSingle();
       const copy = EXPRESS_AVISO_POR_STATUS[status];
@@ -182,7 +190,7 @@ export async function POST(request: Request) {
         cliente_ref: atual.cliente_ref,
       });
     }
-    return NextResponse.json({ ok: true, atendimento: data });
+    return NextResponse.json({ ok: true, atendimento });
   }
 
   // finalize-report ainda não foi portado nativamente (entrega multicanal com

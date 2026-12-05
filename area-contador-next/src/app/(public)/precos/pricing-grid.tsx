@@ -13,7 +13,7 @@ import {
   ChevronUp
 } from "lucide-react";
 import styles from "./precos.module.css";
-import { LeadForm } from "@/components/lead-form";
+import { AbrirChat } from "@/components/chat-site";
 
 interface PricingGridProps {
   pfCents: number;
@@ -130,9 +130,9 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           )}
 
           <div className={styles.planoHeader}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#0C5446", marginBottom: 4, display: "block" }}>Para Você</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#0C5446", marginBottom: 4, display: "block" }}>Pessoa Física</span>
             <div className={styles.planoNomeFlex}>
-              <span className={styles.planoTitulo}>Pessoa Física</span>
+              <span className={styles.planoTitulo}>Para Você</span>
               <div className={styles.planoIconBadge}>
                 <User size={22} />
               </div>
@@ -188,8 +188,8 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
                 <div className={styles.entregavelItem}>
                   <CheckCircle2 size={18} className={styles.checkIconLight} />
                   <div className={styles.entregavelText}>
-                    <b>Conclusão rápida em até 24h</b>
-                    <small>Muitos casos de pessoa física se resolvem no mesmo dia.</small>
+                    <b>Conclusão em até 48 horas úteis</b>
+                    <small>Contadas do envio dos documentos. Se ficar pronto antes, você recebe antes.</small>
                   </div>
                 </div>
 
@@ -258,7 +258,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           <div className={styles.planoHeader}>
             <span style={{ fontSize: 13, fontWeight: 700, color: "#FF9C7E", marginBottom: 4, display: "block" }}>Para Sua Empresa · Micro e Pequenas</span>
             <div className={styles.planoNomeFlex}>
-              <span className={`${styles.planoTitulo} ${styles.textLight}`}>Empresas 1</span>
+              <span className={`${styles.planoTitulo} ${styles.textLight}`}>MEI e Simples</span>
               <div className={`${styles.planoIconBadge} ${styles.iconDark}`}>
                 <Building2 size={22} />
               </div>
@@ -287,7 +287,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
             <div className={styles.entregavelItem}>
               <CheckCircle2 size={18} className={styles.checkIconCoral} />
               <div className={styles.entregavelText}>
-                <b className={styles.textLight}>Tudo do plano Pessoa Física</b>
+                <b className={styles.textLight}>Tudo do plano Para Você</b>
                 <small className={styles.textMutedDark}>Pré-atendimento guiado, chat seguro, relatório assinado e retorno grátis.</small>
               </div>
             </div>
@@ -303,7 +303,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
             <div className={styles.entregavelItem}>
               <CheckCircle2 size={18} className={styles.checkIconCoral} />
               <div className={styles.entregavelText}>
-                <b className={styles.textLight}>Conclusão em até 48 horas</b>
+                <b className={styles.textLight}>Conclusão em até 48 horas úteis</b>
                 <small className={styles.textMutedDark}>Da abertura do caso à análise completa e entrega do relatório técnico.</small>
               </div>
             </div>
@@ -361,20 +361,20 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
             </div>
           ) : (
             <div className={styles.badgeDestaqueFixo} style={{ background: "rgba(194, 63, 31, 0.14)", color: "#9A3412" }}>
-              <span>Empresas 2</span>
+              <span>Sob medida</span>
             </div>
           )}
 
           <div className={styles.planoHeader}>
             <span style={{ fontSize: 13, fontWeight: 700, color: "#C23F1F", marginBottom: 4, display: "block" }}>Para Sua Empresa · Todo Tipo de Empresa</span>
             <div className={styles.planoNomeFlex}>
-              <span className={styles.planoTitulo}>Empresas 2</span>
+              <span className={styles.planoTitulo}>Empresas sob medida</span>
               <div className={styles.planoIconBadge}>
                 <Zap size={22} />
               </div>
             </div>
             <p className={styles.planoSubtitulo}>
-              Para empresas de qualquer porte e regime tributário — não é para pendências do dia a dia (essas ficam nos planos Pessoa Física e Empresas 1 acima): abertura de empresa, baixa de CNPJ, registro de associações e apoio contábil para advogados, contadores e demais empresas.
+              Para empresas de qualquer porte e regime tributário — não é para pendências do dia a dia (essas ficam nos planos Para Você e MEI e Simples acima): abertura de empresa, baixa de CNPJ, registro de associações e apoio contábil para advogados, contadores e demais empresas.
             </p>
           </div>
 
@@ -384,7 +384,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
               <span className={styles.precoNum}>{money(consultaCents)}</span>
             </div>
             <div className={styles.precoUnidade}>valor de referência, fechado por escrito</div>
-            <div className={styles.precoPagamento}>não sabe qual serviço é o seu? fale com a gente — a triagem é gratuita</div>
+            <div className={styles.precoPagamento}>não sabe qual serviço é o seu? pergunte no chat</div>
           </div>
 
           <div className={styles.resolveSection}>
@@ -406,7 +406,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
               <CheckCircle2 size={18} className={styles.checkIconLight} />
               <div className={styles.entregavelText}>
                 <b>Não sabe qual serviço é o seu?</b>
-                <small>Fale com a gente antes de contratar — a triagem do seu caso é gratuita e sem compromisso.</small>
+                <small>Pergunte no chat antes de contratar: a gente indica o serviço certo.</small>
               </div>
             </div>
 
@@ -453,24 +453,9 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
 
       </div>
 
-      <div
-        style={{
-          marginTop: 28,
-          padding: "22px 24px",
-          borderRadius: 20,
-          border: "1px solid rgba(34, 49, 47, 0.12)",
-          background: "#FFFFFF",
-          maxWidth: 480,
-          marginLeft: "auto",
-          marginRight: "auto",
-          textAlign: "center",
-        }}
-      >
-        <p style={{ margin: "0 0 12px", fontSize: 13, fontWeight: 700, color: "#22312F" }}>
-          Não sabe qual serviço é o seu? Fale com a gente — a triagem é gratuita.
-        </p>
-        <LeadForm ctaLabel="Não sei qual serviço é o meu — falar com a gente" accentColor="#000000" />
-      </div>
+      <p style={{ marginTop: 28, textAlign: "center", fontSize: 14, fontWeight: 600 }}>
+        Não sabe qual serviço é o seu? <AbrirChat contexto="Não sabe qual serviço das empresas sob medida é o seu.">Pergunte no chat</AbrirChat>
+      </p>
     </div>
   );
 }

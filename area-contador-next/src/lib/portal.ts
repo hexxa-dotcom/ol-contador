@@ -344,7 +344,7 @@ export async function loadPortalData(supabase: SupabaseClient<Database>, clientI
       assunto: e.assunto || identificarAssuntoPorServico(e.servico_id ? servicoNomeById[e.servico_id] : null),
       status: e.status,
       contratadoEm: e.contratado_em,
-      prazoConclusaoEm: e.prazo_conclusao_em,
+      prazoConclusaoEm: e.status === "aguardando_triagem" ? "" : e.prazo_conclusao_em,
       concluidoEm: e.concluido_em,
       protocolo: protocoloAtendimento("express", e.id),
     })),

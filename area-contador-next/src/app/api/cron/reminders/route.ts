@@ -241,7 +241,7 @@ async function rodarAlertasAtendimentoExpress(admin: Admin) {
   const { data: casos, error } = await admin
     .from("atendimentos_express")
     .select("*")
-    .not("status", "in", "(concluido,cancelado)")
+    .not("status", "in", "(concluido,cancelado,aguardando_triagem)")
     .is("alerta_sla_em", null)
     .lte("prazo_conclusao_em", limite)
     .limit(50);

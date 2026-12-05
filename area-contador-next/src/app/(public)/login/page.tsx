@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { InstalarApp } from "@/components/instalar-app";
-import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { AbrirChat, ChatSite } from "@/components/chat-site";
 import { HEXX_SITE } from "@/lib/contato";
 import { LoginForm } from "./login-form";
 import { LoginPanel } from "./login-panel";
@@ -61,7 +61,8 @@ export default async function LoginPage({
           <LoginForm papel={papel} />
 
           <InstalarApp className={styles.instalar} />
-          <WhatsAppHexx variante="link" />
+          <p style={{ textAlign: "center", fontSize: 14 }}><AbrirChat>Precisa de ajuda? Abrir o chat</AbrirChat></p>
+          <ChatSite />
 
           <div className={styles.foot}>
             Ainda não é cliente? <Link href="/precos">Ver preços e agendar atendimento</Link>

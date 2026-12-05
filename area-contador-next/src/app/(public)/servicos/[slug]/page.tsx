@@ -1,3 +1,4 @@
+import { OQueCobre } from "@/components/o-que-cobre";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -360,6 +361,8 @@ export default async function ServicoDetailPage({ params }: Props) {
                         <span>Retorno grátis em até 7 dias</span>
                       </li>
                     </ul>
+
+                    <OQueCobre slug={servico.slug} />
 
                     <Link
                       href={`/agendar?plano=${targetPlano}`}

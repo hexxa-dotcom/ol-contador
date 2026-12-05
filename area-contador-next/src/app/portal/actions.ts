@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
+import * as asaas from "@/lib/asaas";
+import { enderecoCompleto, type Endereco } from "@/lib/endereco";
 import { transcreverAudio } from "@/lib/ia";
+import { iniciarPrazoExpress } from "@/lib/pagamento";
 import { avisarCaixaPostalDoCliente, avisarDocumentoDoCliente, avisarMensagemDoCliente, avisarRelatoDoCliente } from "@/lib/alertas";
 
 async function requirePortalClient() {
@@ -224,12 +227,45 @@ export async function markMailRead() {
   return { ok: true as const };
 }
 
+async function garantirEndereco(clientId: string, novo?: Endereco): Promise<string | null> {
+  const admin = adminClient();
+  if (!admin) return "Serviço indisponível.";
+  const { data: atual } = await admin.from("clientes").select("cep,endereco,numero,bairro,cidade,estado").eq("id", clientId).maybeSingle();
+  if (enderecoCompleto(atual)) return null;
+  if (!novo || !enderecoCompleto(novo)) return "Preencha o endereço para a nota fiscal antes de enviar.";
+  const dados = {
+    cep: novo.cep.trim().slice(0, 9),
+    endereco: novo.endereco.trim().slice(0, 180),
+    numero: novo.numero.trim().slice(0, 20),
+    bairro: novo.bairro.trim().slice(0, 100),
+    cidade: novo.cidade.trim().slice(0, 100),
+    estado: novo.estado.trim().toUpperCase().slice(0, 2),
+  };
+  const { error } = await admin.from("clientes").update(dados).eq("id", clientId);
+  if (error) return "Não foi possível salvar o endereço.";
+  const { data: cob } = await admin.from("cobrancas").select("asaas_customer_id").eq("cliente_ref", clientId).not("asaas_customer_id", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (cob?.asaas_customer_id) {
+    try {
+      await asaas.atualizarEnderecoCliente(cob.asaas_customer_id, dados);
+    } catch (e) {
+      console.error("endereço não atualizado no Asaas:", (e as Error).message);
+    }
+  }
+  return null;
+}
+
 // Mesma linha do começo ao fim: salvar rascunho e enviar não criam registros
 // diferentes, só mudam o status da triagem ativa (não arquivada) do cliente —
 // mesmo contrato do POST /api/triagem do legado.
-export async function saveTriagem(input: { assunto: string | null; descricao: string; respostas: Record<string, string>; enviar: boolean }) {
+export async function saveTriagem(input: { assunto: string | null; descricao: string; respostas: Record<string, string>; enviar: boolean; endereco?: Endereco }) {
   const ctx = await requirePortalClient();
   if (!ctx) return { ok: false as const, message: "Sessão expirada." };
+
+  // Sem endereço não há nota fiscal: o primeiro envio só passa com ele.
+  if (input.enviar) {
+    const falha = await garantirEndereco(ctx.clientId, input.endereco);
+    if (falha) return { ok: false as const, message: falha };
+  }
 
   const { data: triagemRows } = await ctx.supabase
     .from("triagens")
@@ -261,8 +297,9 @@ export async function saveTriagem(input: { assunto: string | null; descricao: st
 
   if (input.enviar) {
     await ctx.supabase.rpc("concluir_onboarding_cliente");
-    await ctx.supabase.rpc("confirmar_triagem_atendimento_express");
+    const { data: atendimentoId } = await ctx.supabase.rpc("confirmar_triagem_atendimento_express");
     const admin = adminClient();
+    if (admin && atendimentoId) await iniciarPrazoExpress(admin, Number(atendimentoId));
     if (admin) await avisarRelatoDoCliente(admin, ctx.clientId, input.assunto, input.descricao, Boolean(aberta?.enviada_at));
   }
 

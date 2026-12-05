@@ -8782,6 +8782,7 @@ tr:hover td { background: #f8fafc; }
   backdrop-filter: blur(20px) saturate(1.8);
   -webkit-backdrop-filter: blur(20px) saturate(1.8);
   border-bottom: 1px solid rgba(52, 211, 153, 0.22);
+  border-radius: 0 0 26px 26px;
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
   transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               border-color 0.35s ease,
@@ -9637,3 +9638,55 @@ tr:hover td { background: #f8fafc; }
   /* Folga pro botão de WhatsApp não tampar o fim do rodapé. */
   .public-footer-dark { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
+
+/* Rodapé enxuto das telas de contratação */
+.public-rodape-enxuto { position: relative; overflow: hidden; margin-top: -28px; border-radius: 32px 32px 0 0; background: radial-gradient(120% 90% at 50% 0%, rgba(198,255,61,.11), transparent 60%), var(--pub-green-deep, #07322a); color: rgba(255,255,255,.7); padding: 34px 20px 96px; text-align: center; font-size: 13px; line-height: 1.6; }
+.public-rodape-enxuto::before { content: ""; position: absolute; top: 0; left: 50%; width: 56px; height: 3px; border-radius: 0 0 3px 3px; transform: translateX(-50%); background: #c6ff3d; }
+.public-rodape-enxuto .rodape-assinatura { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 12px 22px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; background: rgba(255,255,255,.05); }
+.public-rodape-enxuto .rodape-assinatura img { display: block; width: 76px; height: auto; }
+.public-rodape-enxuto .rodape-empresa { display: grid; gap: 2px; margin: 18px 0; }
+.public-rodape-enxuto .rodape-empresa b { color: #fff; font-size: 12.5px; letter-spacing: .08em; }
+.public-rodape-enxuto .rodape-empresa span { font-size: 12px; color: rgba(255,255,255,.6); }
+.public-rodape-enxuto nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 760px; margin: 0 auto; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.1); }
+.public-rodape-enxuto nav a, .public-rodape-enxuto nav .rodape-pilula { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; transition: border-color .2s, background .2s; }
+.public-rodape-enxuto nav a:hover, .public-rodape-enxuto nav .rodape-pilula:hover { border-color: rgba(198,255,61,.55); background: rgba(198,255,61,.08); }
+
+details.public-cobre summary { cursor: pointer; list-style: none; display: grid; gap: 2px; position: relative; padding-right: 28px; }
+details.public-cobre summary::-webkit-details-marker { display: none; }
+details.public-cobre summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 22px; font-weight: 700; }
+details.public-cobre[open] summary::after { content: "–"; }
+details.public-cobre[open] summary { margin-bottom: 12px; }
+details.public-cobre summary span { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Preço em destaque no checkout e escolha de parcelas */
+.public-resumo-valor { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.public-resumo-valor b { font-family: "Bricolage Grotesque", sans-serif; font-size: 2.2rem; line-height: 1.1; font-weight: 800; color: var(--foreground); }
+.public-resumo-valor b.coberto { color: #16a34a; }
+.public-resumo-valor s { font-size: 1.05rem; color: var(--muted-foreground); }
+.public-resumo-valor span { font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+.public-resumo-valor em { flex-basis: 100%; font-style: normal; font-size: 13.5px; font-weight: 700; color: #15803d; }
+.public-metodo-opcao small b { display: block; font-size: 1.4rem; line-height: 1.25; font-weight: 800; color: var(--foreground); }
+.public-parcelas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.public-parcelas button { display: grid; gap: 2px; padding: 10px 6px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--card); color: var(--foreground); font: inherit; cursor: pointer; }
+.public-parcelas button.selecionado { border-color: var(--orange-accent); background: rgba(249,115,22,.06); }
+.public-parcelas strong { font-size: 15px; }
+.public-parcelas small { font-size: 12px; color: var(--muted-foreground); }
+.public-codigo { margin-bottom: 14px; }
+.public-codigo .public-link-credito { margin: 0; }
+
+/* O menu ganhou um item: sem quebra de linha, e vira menu recolhido antes de apertar */
+.public-nav-links .public-lk, .public-nav-links .public-lk-highlight { white-space: nowrap; }
+@media (max-width: 1100px) {
+  .public-nav-wrap .public-nav-links { display: none; }
+  .public-nav-wrap .public-mobile-toggle { display: inline-flex; }
+}
+
+/* Aviso do que o preço cobre */
+.public-cobre { background: #fff8ec; border: 1px solid #f1d9ad; color: #3d3424; border-radius: 14px; padding: 16px; margin: 0 0 16px; text-align: left; font-size: 14px; line-height: 1.5; }
+.public-cobre > b { display: block; margin: 0 0 6px; font-size: 14px; }
+.public-cobre ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.public-cobre .public-cobre-item { display: flex; gap: 8px; align-items: flex-start; }
+.public-cobre p.public-cobre-item { margin: 0 0 14px; font-weight: 600; }
+.public-cobre svg { flex: none; margin-top: 2px; color: #a86a0c; }
+.public-cobre p svg { color: #15803d; }
+.public-cobre small { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1d9ad; font-size: 13px; }

@@ -10406,7 +10406,7 @@ export function AcompanhamentoIntegralView({
                     <Badge className="attention">Express</Badge> aguardando desde {tempoDesde(entry.item.contratado_em)}
                   </small>
                   <small className="fila-atendimento-prazos">
-                    Contratado em {formatDataHora(entry.item.contratado_em)} · Prazo final {formatDataHora(entry.item.prazo_conclusao_em)}
+                    Contratado em {formatDataHora(entry.item.contratado_em)} · {entry.item.status === "aguardando_triagem" ? "Prazo começa no envio do cliente" : `Prazo final ${formatDataHora(entry.item.prazo_conclusao_em)}`}
                   </small>
                 </div>
                 <div className="fila-atendimento-acoes">
@@ -10524,11 +10524,9 @@ export function AcompanhamentoIntegralView({
                     </span>
                     <small className="kanban-item-protocolo">{protocoloAtendimento("express", item.id)}</small>
                     <small>
-                      Prazo{" "}
-                      {new Intl.DateTimeFormat("pt-BR", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      }).format(new Date(item.prazo_conclusao_em))}
+                      {item.status === "aguardando_triagem"
+                        ? "Prazo começa no envio do cliente"
+                        : `Prazo ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(item.prazo_conclusao_em))}`}
                     </small>
                     <button
                       type="button"
@@ -10651,8 +10649,9 @@ export function AcompanhamentoIntegralView({
         const fimPrazo = new Date(detalhes.prazo_conclusao_em).getTime();
         const agora = Date.now();
         const totalPrazo = fimPrazo - inicioPrazo;
-        const pctPrazo = totalPrazo > 0 ? Math.min(100, Math.max(0, ((agora - inicioPrazo) / totalPrazo) * 100)) : 0;
-        const atrasado = agora > fimPrazo && detalhes.status !== "concluido" && detalhes.status !== "cancelado";
+        const prazoNaoIniciado = detalhes.status === "aguardando_triagem";
+        const pctPrazo = !prazoNaoIniciado && totalPrazo > 0 ? Math.min(100, Math.max(0, ((agora - inicioPrazo) / totalPrazo) * 100)) : 0;
+        const atrasado = !prazoNaoIniciado && agora > fimPrazo && detalhes.status !== "concluido" && detalhes.status !== "cancelado";
         const documentosEntregues = data.reports.filter(
           (r) => r.atendimento_express_id === detalhes.id && r.tipo_relatorio === "documento" && r.status === "entregue",
         );
@@ -10695,7 +10694,7 @@ export function AcompanhamentoIntegralView({
                     <small>Contratado em</small>
                   </div>
                   <div>
-                    <strong>{formatDataHora(detalhes.prazo_conclusao_em)}</strong>
+                    <strong>{prazoNaoIniciado ? "Não começou" : formatDataHora(detalhes.prazo_conclusao_em)}</strong>
                     <small>Prazo final</small>
                   </div>
                 </div>
@@ -13882,7 +13881,7 @@ export function FinanceiroIntegralView({
             <div className="dialog-head">
               <div>
                 <h2>Gerar crédito</h2>
-                <p>Benefício resgatável sem pagamento.</p>
+                <p>Valor menor que o preço vira desconto no pagamento; igual ou maior libera sem pagar.</p>
               </div>
               <Button
                 className="icon ghost"

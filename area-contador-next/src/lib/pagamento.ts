@@ -21,8 +21,8 @@ export function nowTime(): string {
 }
 
 // Prazo de entrega comercial do Atendimento Express: quantidade de dias úteis configurada
-// em cada plano, contada da confirmação. O instante final fica salvo na
-// contratação, então mudar o plano depois não altera prazos já prometidos.
+// em cada plano, contada do primeiro envio do caso pelo cliente. Até esse envio
+// (status aguardando_triagem) o valor salvo é só provisório e não vale como prazo.
 export function prazoExpressEmDiasUteis(inicio: Date = new Date(), quantidade = 2): Date {
   const prazo = new Date(inicio);
   let restantes = Math.min(10, Math.max(1, parseInt(String(quantidade), 10) || 2));
@@ -72,6 +72,21 @@ export async function registrarAtendimentoExpress(
   return true;
 }
 
+// O prazo só começa quando o cliente dá condição de trabalhar: no envio do caso
+// (ou quando a equipe inicia a análise com o que recebeu por outro canal).
+export async function iniciarPrazoExpress(admin: Admin, atendimentoId: number, inicio: Date = new Date()) {
+  const { data: atendimento } = await admin.from("atendimentos_express").select("id,servico_id").eq("id", atendimentoId).maybeSingle();
+  if (!atendimento) return;
+  const { data: servico } = await admin.from("servicos").select("prazo_express_dias_uteis").eq("id", atendimento.servico_id || "").maybeSingle();
+  const prazo = prazoExpressEmDiasUteis(inicio, servico?.prazo_express_dias_uteis || 2).toISOString();
+  const { error } = await admin.from("atendimentos_express").update({ prazo_conclusao_em: prazo, alerta_sla_em: null, updated_at: new Date().toISOString() }).eq("id", atendimentoId);
+  if (error) {
+    console.error("início do prazo falhou:", error.message);
+    return;
+  }
+  await admin.from("tarefas").update({ data_inicial: inicio.toISOString(), data_final: prazo }).eq("caso_ref", `express:${atendimentoId}`);
+}
+
 // Login mais simples possível pro cliente: em vez de mandar ele pra tela de
 // login pra pedir um link, o link de acesso já chega pronto no e-mail assim
 // que o pagamento confirma. Um único clique, sem senha, sem digitar nada.
@@ -100,6 +115,7 @@ type DadosCliente = {
   summary?: string | null;
   modalidade: string;
   canal_resultado: string;
+  codigo_desconto?: string | null;
 };
 
 // Idempotente: se pago, cria o agendamento/cliente/conta uma única vez.
@@ -142,6 +158,18 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
   if (!claimed) {
     const { data: fresh } = await admin.from("cobrancas").select("appointment_id").eq("id", cob.id).maybeSingle();
     return { status: "paid", appointmentId: fresh?.appointment_id ?? null };
+  }
+
+  // Código de desconto só é baixado agora, com o dinheiro confirmado.
+  if (dadosCliente?.codigo_desconto) {
+    const { data: baixado } = await admin
+      .from("creditos")
+      .update({ status: "usado", usado_em: confirmadoEm.toISOString(), cliente_ref: cob.cliente_ref, cobranca_id: cob.id })
+      .eq("codigo", dadosCliente.codigo_desconto)
+      .eq("status", "ativo")
+      .select("id")
+      .maybeSingle();
+    if (!baixado) await alertarEquipe(admin, `Conferir código de desconto: ${dadosCliente.name}`, [`Cobrança #${cob.id} paga com o código ${dadosCliente.codigo_desconto}, que já não estava ativo.`], { clienteRef: cob.cliente_ref || undefined });
   }
 
   let appointmentId = cob.appointment_id;
@@ -333,7 +361,7 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
         void notify.notifyCliente(
           cliente,
           "Atendimento Express recebido",
-          `Recebemos seu pagamento de <strong>${servico?.name || "atendimento"}</strong>. Entre na sua área para concluir a triagem e enviar os documentos. Não é necessário marcar horário ou conversar pelo chat.`,
+          `Recebemos seu pagamento de <strong>${servico?.name || "atendimento"}</strong>. Entre na sua área para concluir a triagem e enviar os documentos: o prazo começa a contar a partir desse envio. Não é necessário marcar horário ou conversar pelo chat.`,
           { channel: cob.canal_resultado || "email" }
         );
       } else {
@@ -355,6 +383,7 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
         ...(modoCobranca === "sem_agendamento" ? [] : [`Horário: ${[cob.appt_date, cob.appt_time].filter(Boolean).join(" às ") || "—"}`]),
         `WhatsApp: ${cliente?.phone || "—"}`,
         `E-mail: ${cliente?.email || "—"}`,
+        ...(cliente && !cliente.endereco ? ["Endereço: ainda não informado (obrigatório no envio do caso)"] : []),
       ],
       { painel: false, whatsapp: false },
     );
@@ -369,7 +398,9 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
     try {
       const { data: cfgRow } = await admin.from("configuracoes").select("valor").eq("chave", "nota_fiscal_config").maybeSingle();
       const nf = cfgRow?.valor as { ativo?: boolean; municipalServiceId?: string; municipalServiceName?: string; descricao?: string; observacoes?: string } | null;
-      if (nf?.ativo && nf.municipalServiceId) {
+      if (nf?.ativo && nf.municipalServiceId && cliente && !cliente.endereco) {
+        await alertarEquipe(admin, `Nota fiscal aguardando endereço: ${cliente.name}`, [`Cobrança #${cob.id}: emitir quando o cliente informar o endereço.`], { clienteRef: cliente.id });
+      } else if (nf?.ativo && nf.municipalServiceId) {
         const invoice = await asaas.createInvoice({
           payment: cob.asaas_payment_id || undefined,
           serviceDescription: nf.descricao || servico?.name || "Atendimento contábil",

@@ -7,6 +7,7 @@ import { registrarEventoFunil } from "@/lib/metricas";
 import { registrarErro } from "@/lib/observability";
 import { alertarEquipe } from "@/lib/alertas";
 import { confirmCobranca, autoLoginSeContaNova } from "@/lib/pagamento";
+import { MAX_PARCELAS, sobraPagavel, valorFinalCents } from "@/lib/preco";
 
 export const runtime = "nodejs";
 
@@ -17,17 +18,17 @@ export const runtime = "nodejs";
 // cobrança (dados_cliente). Isso existe porque antes o cliente era gravado na
 // hora: quem gerava o Pix e desistia (ou o Pix expirava) ficava para sempre
 // como um cliente "pending" órfão, sem nenhuma cobrança paga atrás dele.
-const DESCONTO_PIX = 0.05;
 
 // Todo pedido novo avisa a equipe na hora (painel, e-mail e WhatsApp), mesmo
 // antes de pagar: quem gerou um Pix e não pagou também precisa de retorno.
-function linhasDoPedido(body: { name?: string; phone?: string; email?: string; date?: string; time?: string }, servicoNome: string, precoCents: number, forma: string, modo: string) {
+function linhasDoPedido(body: { name?: string; phone?: string; email?: string; date?: string; time?: string; summary?: string }, servicoNome: string, precoCents: number, forma: string, modo: string) {
   const valor = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(precoCents / 100);
   return [
     `${servicoNome} · ${valor} · ${forma}`,
     modo === "agendado" && body.date ? `Horário escolhido: ${body.date}${body.time ? " às " + body.time : ""}` : "Atendimento Express (sem horário)",
     `WhatsApp: ${body.phone || "—"}`,
     `E-mail: ${body.email || "—"}`,
+    ...(body.summary ? [`Caso: ${String(body.summary).slice(0, 300)}`] : []),
   ];
 }
 
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
     metodoPagamento?: string;
     creditCard?: { holderName?: string; number?: string; expiryMonth?: string; expiryYear?: string; ccv?: string };
     installmentCount?: number;
+    codigo?: string;
   } | null;
   if (!body?.name || !body.email || !body.phone || !body.servicoId) return NextResponse.json({ error: "invalid_params" }, { status: 400 });
   const { valido, digitos } = validarCpfCnpj(body.cpfCnpj);
@@ -82,7 +84,34 @@ export async function POST(request: Request) {
   // contador — por isso custa mais que o Express (sem reunião). Cai pro
   // price_cents se o serviço não tiver preço diferenciado cadastrado.
   const precoBaseCents = modo === "agendado" ? (servico.price_agendado_cents ?? servico.price_cents) : servico.price_cents;
-  const precoCents = cartao ? precoBaseCents : Math.round(precoBaseCents * (1 - DESCONTO_PIX));
+
+  // Código de crédito menor que o preço vale como desconto. (Quando cobre tudo,
+  // a tela usa /api/checkout/redeem, sem pagamento.) O valor vem só do banco.
+  const codigo = String(body.codigo || "").trim().toUpperCase();
+  let codigoCents = 0;
+  if (codigo) {
+    const { data: credito } = await admin.from("creditos").select("*").eq("codigo", codigo).maybeSingle();
+    if (!credito) return NextResponse.json({ error: "credito_not_found" }, { status: 404 });
+    if (credito.status !== "ativo") return NextResponse.json({ error: "credito_indisponivel" }, { status: 410 });
+    if (credito.expira_em && new Date(credito.expira_em) <= new Date()) return NextResponse.json({ error: "credito_expirado" }, { status: 410 });
+    if (credito.valor_cents >= precoBaseCents) return NextResponse.json({ error: "invalid_params" }, { status: 400 });
+    if (!sobraPagavel(precoBaseCents, credito.valor_cents)) return NextResponse.json({ error: "codigo_abaixo_minimo" }, { status: 400 });
+    // O código só é baixado quando o pagamento confirma; até lá, um pagamento
+    // em aberto de outra pessoa o segura por 24 horas.
+    const { count } = await admin
+      .from("cobrancas")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending")
+      .eq("dados_cliente->>codigo_desconto", codigo)
+      .neq("cliente_ref", digitos)
+      .gte("created_at", new Date(Date.now() - 86400000).toISOString());
+    if (count) return NextResponse.json({ error: "codigo_em_uso" }, { status: 409 });
+    codigoCents = credito.valor_cents;
+  }
+  const precoCents = valorFinalCents(precoBaseCents, codigoCents, !cartao);
+  const parcelas = cartao ? Math.min(MAX_PARCELAS, Math.max(1, Math.trunc(Number(body.installmentCount)) || 1)) : 1;
+  const formaCartao = parcelas > 1 ? `cartão em ${parcelas}x` : "cartão";
+  const observacoes = codigo ? [`Código de desconto: ${codigo}`] : [];
 
   try {
     const clientId = digitos;
@@ -97,7 +126,7 @@ export async function POST(request: Request) {
       addressNumber: body.numero,
       province: body.bairro,
     });
-    const descricao = `${servico.name} — ${body.name}${cartao ? "" : " (5% Pix)"}`;
+    const descricao = `${servico.name} — ${body.name}${cartao ? "" : " (5% Pix)"}${codigo ? ` (código ${codigo})` : ""}`;
     const dadosCliente = {
       name: body.name,
       email: body.email,
@@ -113,6 +142,7 @@ export async function POST(request: Request) {
       summary: body.summary || null,
       modalidade: modo,
       canal_resultado: canal,
+      codigo_desconto: codigo || null,
     };
     // Segredo opaco que só este navegador recebe — sem ele, /api/checkout/status
     // seria adivinhável (id sequencial) e daria pra consultar, ou herdar o
@@ -139,7 +169,7 @@ export async function POST(request: Request) {
           addressNumber: body.numero || "S/N",
           phone: body.phone,
         },
-        installmentCount: body.installmentCount && body.installmentCount > 1 ? body.installmentCount : undefined,
+        installmentCount: parcelas > 1 ? parcelas : undefined,
       });
       const { data: cob, error } = await admin
         .from("cobrancas")
@@ -149,9 +179,9 @@ export async function POST(request: Request) {
           asaas_customer_id: customerId,
           asaas_payment_id: payment.id,
           valor_cents: precoCents,
-          valor_original_cents: servico.price_cents,
-          desconto_cents: servico.price_cents - precoCents,
-          desconto_tipo: null,
+          valor_original_cents: precoBaseCents,
+          desconto_cents: precoBaseCents - precoCents,
+          desconto_tipo: codigo ? "codigo_desconto" : null,
           origem: "checkout_publico",
           status: "pending",
           billing_type: "CREDIT_CARD",
@@ -173,7 +203,7 @@ export async function POST(request: Request) {
       // faria: cria o cliente, dispara Express/agendamento, notifica.
       const resultado = await confirmCobranca(admin, cob);
       if (resultado.status !== "paid") {
-        await alertarEquipe(admin, `Cartão recusado: ${body.name}`, linhasDoPedido(body, servico.name, precoCents, "cartão", modo), { clienteRef: clientId });
+        await alertarEquipe(admin, `Cartão recusado: ${body.name}`, [...linhasDoPedido(body, servico.name, precoCents, formaCartao, modo), ...observacoes], { clienteRef: clientId });
         return NextResponse.json({ error: "cartao_recusado", detail: "O pagamento não foi autorizado pela operadora do cartão." }, { status: 402 });
       }
       const autoLogin = await autoLoginSeContaNova(admin, cob.id, clientId);
@@ -191,7 +221,7 @@ export async function POST(request: Request) {
     if (cartao) {
       // Sem formulário de cartão aqui: o cliente completa em `invoiceUrl`, a
       // página segura do próprio Asaas — nosso servidor nunca vê o cartão.
-      const payment = await asaas.createCardPayment({ customerId, value: precoCents / 100, description: descricao });
+      const payment = await asaas.createCardPayment({ customerId, value: precoCents / 100, description: descricao, installmentCount: parcelas > 1 ? parcelas : undefined });
       const { data: cob, error } = await admin
         .from("cobrancas")
         .insert({
@@ -200,9 +230,9 @@ export async function POST(request: Request) {
           asaas_customer_id: customerId,
           asaas_payment_id: payment.id,
           valor_cents: precoCents,
-          valor_original_cents: servico.price_cents,
-          desconto_cents: servico.price_cents - precoCents,
-          desconto_tipo: null,
+          valor_original_cents: precoBaseCents,
+          desconto_cents: precoBaseCents - precoCents,
+          desconto_tipo: codigo ? "codigo_desconto" : null,
           origem: "checkout_publico",
           status: "pending",
           billing_type: "CREDIT_CARD",
@@ -218,7 +248,7 @@ export async function POST(request: Request) {
         .single();
       if (error) throw error;
       await registrarEventoFunil(admin, "cobranca_criada", { cobrancaId: cob.id, clienteRef: clientId, servicoId: body.servicoId, origem: "checkout_publico", metadata: { metodo: "cartao" } });
-      await alertarEquipe(admin, `Pedido novo, aguardando pagamento: ${body.name}`, linhasDoPedido(body, servico.name, precoCents, "cartão", modo), { clienteRef: clientId });
+      await alertarEquipe(admin, `Pedido novo, aguardando pagamento: ${body.name}`, [...linhasDoPedido(body, servico.name, precoCents, formaCartao, modo), ...observacoes], { clienteRef: clientId });
       return NextResponse.json({
         clientId,
         cobrancaId: cob.id,
@@ -241,9 +271,9 @@ export async function POST(request: Request) {
         asaas_customer_id: customerId,
         asaas_payment_id: payment.id,
         valor_cents: precoCents,
-        valor_original_cents: servico.price_cents,
-        desconto_cents: servico.price_cents - precoCents,
-        desconto_tipo: "pix_5",
+        valor_original_cents: precoBaseCents,
+        desconto_cents: precoBaseCents - precoCents,
+        desconto_tipo: codigo ? "codigo_desconto" : "pix_5",
         origem: "checkout_publico",
         status: "pending",
         billing_type: "PIX",
@@ -261,7 +291,7 @@ export async function POST(request: Request) {
       .single();
     if (error) throw error;
     await registrarEventoFunil(admin, "cobranca_criada", { cobrancaId: cob.id, clienteRef: clientId, servicoId: body.servicoId, origem: "checkout_publico", metadata: { metodo: "pix" } });
-    await alertarEquipe(admin, `Pedido novo, aguardando pagamento: ${body.name}`, linhasDoPedido(body, servico.name, precoCents, "Pix", modo), { clienteRef: clientId });
+    await alertarEquipe(admin, `Pedido novo, aguardando pagamento: ${body.name}`, [...linhasDoPedido(body, servico.name, precoCents, "Pix", modo), ...observacoes], { clienteRef: clientId });
 
     return NextResponse.json({
       clientId,
@@ -269,7 +299,7 @@ export async function POST(request: Request) {
       pollToken,
       servico: { id: servico.id, name: servico.name },
       valor: precoCents / 100,
-      valorOriginal: servico.price_cents / 100,
+      valorOriginal: precoBaseCents / 100,
       metodoPagamento: "pix",
       pixPayload: qr.payload,
       pixImage: qr.encodedImage,

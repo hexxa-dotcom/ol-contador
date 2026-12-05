@@ -53,7 +53,7 @@ const navGroups: NavGroup[] = [
     items: [
       { id: "dashboard", label: "Dashboard", icon: House },
       { id: "atendimento", label: "Chats", icon: MessageCircle, badge: 0 },
-      { id: "contatos", label: "Contatos do site", icon: Inbox },
+      { id: "contatos", label: "Mensagens do site", icon: Inbox },
       { id: "clientes", label: "Clientes", icon: Users },
       { id: "acompanhamento", label: "Atendimento", icon: ClipboardList },
       { id: "agendamentos", label: "Agendamentos", icon: CalendarDays },

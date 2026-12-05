@@ -5,11 +5,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { User, ChevronDown, UserCheck, Building2, Menu, X, Mail, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { User, ChevronDown, UserCheck, Building2, Menu, X, Mail, ShieldCheck, ArrowUpRight, MessageCircle } from "lucide-react";
 import { InstalarApp } from "@/components/instalar-app";
 import { FaixaHexx } from "@/components/faixa-hexx";
-import { WhatsAppHexx } from "@/components/whatsapp-hexx";
-import { HEXX_SITE, HEXX_WHATSAPP_VISIVEL, OLA_EMAIL } from "@/lib/contato";
+import { AbrirChat, ChatSite } from "@/components/chat-site";
+import { HEXX_SITE, OLA_EMAIL } from "@/lib/contato";
 
 const CHAVE_SESSAO = "oc_funil_sessao";
 
@@ -139,6 +139,9 @@ export function SiteHeader({
             <Link className="public-lk" href="/#como-funciona">
               Como funciona
             </Link>
+            <Link className="public-lk" href="/precos" aria-current={active === "precos" ? "page" : undefined}>
+              Preços
+            </Link>
             <Link className="public-lk" href="/servicos" aria-current={active === "servicos" ? "page" : undefined}>
               Serviços
             </Link>
@@ -149,7 +152,7 @@ export function SiteHeader({
               Blog
             </Link>
             <EntrarMenu />
-            <Link className="public-lk-highlight" href="/precos" aria-current={active === "precos" ? "page" : undefined}>
+            <Link className="public-lk-highlight" href="/descubra">
               <span>Resolver meu caso</span>
               <ArrowUpRight size={14} />
             </Link>
@@ -197,6 +200,13 @@ export function SiteHeader({
                 <span>Serviços Especializados</span>
               </Link>
               <Link 
+                className={`public-mobile-lk ${active === "precos" ? "active" : ""}`} 
+                href="/precos" 
+                onClick={() => setMenuMobileAberto(false)}
+              >
+                <span>Preços</span>
+              </Link>
+              <Link 
                 className={`public-mobile-lk ${active === "radar" ? "active" : ""}`} 
                 href="/radar" 
                 onClick={() => setMenuMobileAberto(false)}
@@ -212,7 +222,7 @@ export function SiteHeader({
               </Link>
               <Link 
                 className="public-mobile-cta-btn" 
-                href="/precos" 
+                href="/descubra" 
                 onClick={() => setMenuMobileAberto(false)}
               >
                 <span>Resolver meu caso</span>
@@ -306,8 +316,35 @@ function EntrarMenu() {
   );
 }
 
-export function SiteFooter() {
+// Rodapé das telas de contratação: só o essencial, para não tirar a pessoa do
+// caminho até o pagamento.
+function RodapeEnxuto() {
+  return (
+    <>
+      <footer className="public-rodape-enxuto">
+        <div className="rodape-assinatura">
+          <span>Olá, Contador é um serviço da</span>
+          <Image src="/marcas/hexx.svg" alt="Hexx" width={92} height={21} />
+        </div>
+        <p className="rodape-empresa">
+          <b>HEXX SERVIÇOS DIGITAIS LTDA</b>
+          <span>CNPJ 62.414.421/0001-16</span>
+        </p>
+        <nav aria-label="Links do rodapé">
+          <a href="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
+          <a href="/privacidade" target="_blank" rel="noopener noreferrer">Privacidade</a>
+          <AbrirChat className="rodape-pilula"><MessageCircle size={15} aria-hidden="true" /> Falar no chat</AbrirChat>
+          <a href={`mailto:${OLA_EMAIL}`}><Mail size={15} aria-hidden="true" /> {OLA_EMAIL}</a>
+        </nav>
+      </footer>
+      <ChatSite />
+    </>
+  );
+}
+
+export function SiteFooter({ enxuto = false }: { enxuto?: boolean } = {}) {
   const caminho = usePathname() || "";
+  if (enxuto) return <RodapeEnxuto />;
   const mostrarFaixaHexx = caminho === "/" || PAGINAS_COM_FAIXA_HEXX.some((p) => caminho === p || caminho.startsWith(p + "/"));
   return (
     <>
@@ -367,7 +404,7 @@ export function SiteFooter() {
 
         {/* COLUNA 3: MEI & EMPRESAS (SEO & Links Diretos) */}
         <div className="public-rodape-col-servicos">
-          <h4 className="public-rodape-heading">Empresas 1</h4>
+          <h4 className="public-rodape-heading">MEI e Empresas</h4>
           <ul className="public-rodape-links">
             <li><Link href="/servicos/regularizacao-mei-das-atrasado">Regularizar MEI & DAS</Link></li>
             <li><Link href="/servicos/baixa-cancelamento-cnpj-mei">Baixa de CNPJ MEI</Link></li>
@@ -390,9 +427,7 @@ export function SiteFooter() {
             <li><Link href="/termos">Termos de Uso</Link></li>
             <li><Link href="/login">Área do Cliente</Link></li>
             <li style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-              <WhatsAppHexx variante="texto" className="public-rodape-email-link">
-                WhatsApp {HEXX_WHATSAPP_VISIVEL}
-              </WhatsAppHexx>
+              <AbrirChat className="public-rodape-email-link public-rodape-chat">Falar no chat</AbrirChat>
             </li>
             <li>
               <a href={`mailto:${OLA_EMAIL}`} className="public-rodape-email-link">{OLA_EMAIL}</a>
@@ -409,7 +444,7 @@ export function SiteFooter() {
         <span>Atendimento com garantia e preço fixo</span>
       </div>
     </footer>
-    <WhatsAppHexx />
+    <ChatSite />
     </>
   );
 }

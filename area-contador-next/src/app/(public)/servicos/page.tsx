@@ -97,7 +97,7 @@ export default function ServicosIndexPage() {
             </h1>
 
             <p className={styles.heroSubtitle}>
-              Resolva qualquer demanda eventual de Pessoa Física, Empresas 1 (Micro e Pequenas) ou Empresas 2 (Todo Tipo de Empresa) sem ficar preso a mensalidades contábeis. Parecer formal assinado com CRC.
+              Resolva qualquer demanda eventual de pessoa física, MEI e Simples ou empresas de qualquer porte sem ficar preso a mensalidades contábeis. Parecer formal assinado com CRC.
             </p>
 
             {/* TRUST BAR */}
@@ -108,7 +108,7 @@ export default function ServicosIndexPage() {
               </div>
               <div className={styles.trustItem}>
                 <Clock size={18} className={styles.trustIcon} />
-                <span>Atendimento Rápido em 24h</span>
+                <span>Prazo informado antes de pagar</span>
               </div>
               <div className={styles.trustItem}>
                 <FileCheck2 size={18} className={styles.trustIcon} />

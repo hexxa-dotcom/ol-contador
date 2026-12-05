@@ -12,7 +12,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
-import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { AbrirChat } from "@/components/chat-site";
 import { Reveal } from "../carrossel";
 import { TimelineSteps } from "../timeline-steps";
 import { FaqAccordion } from "../faq-accordion";
@@ -79,9 +79,9 @@ export default function RadarPage() {
                 <span>Ver planos e preços</span>
                 <ArrowRight size={18} />
               </a>
-              <WhatsAppHexx variante="texto" mensagem={`${AVISE_ME}.`} className={styles.btnHeroOutline}>
+              <AbrirChat className={styles.btnHeroOutline} contexto="Quer ser avisado quando o Radar Fiscal abrir." equipe>
                 <span>Avise-me quando abrir</span>
-              </WhatsAppHexx>
+              </AbrirChat>
             </div>
           </div>
         </section>
@@ -146,9 +146,9 @@ export default function RadarPage() {
                     <li><CheckCircle2 size={16} /> Guia do parcelamento enviada todo mês</li>
                     <li><CheckCircle2 size={16} /> Relatório mensal de saúde fiscal em PDF</li>
                   </ul>
-                  <WhatsAppHexx variante="texto" mensagem={`${AVISE_ME} (plano mensal).`} className={styles.planoCta}>
+                  <AbrirChat className={styles.planoCta} contexto="Quer ser avisado quando o Radar Fiscal abrir." equipe>
                     <span>Avise-me quando abrir</span>
-                  </WhatsAppHexx>
+                  </AbrirChat>
                 </div>
 
                 {/* PLANO ANUAL (CARD DESTAQUE DARK EMBOSSED) */}
@@ -164,9 +164,9 @@ export default function RadarPage() {
                     <li><CheckCircle2 size={16} /> 1 atendimento agendado incluso no ano</li>
                     <li><CheckCircle2 size={16} /> Desconto exclusivo nos demais serviços</li>
                   </ul>
-                  <WhatsAppHexx variante="texto" mensagem={`${AVISE_ME} (plano anual).`} className={styles.planoCta}>
+                  <AbrirChat className={styles.planoCta} contexto="Quer ser avisado quando o Radar Fiscal abrir." equipe>
                     <span>Avise-me quando abrir</span>
-                  </WhatsAppHexx>
+                  </AbrirChat>
                 </div>
 
               </div>
@@ -203,12 +203,12 @@ export default function RadarPage() {
           {/* CTA FINAL */}
           <section className={styles.ctaFinal}>
             <h2>Não espere a Receita te avisar tarde demais</h2>
-            <p>Chame no WhatsApp e a gente avisa assim que o Radar Fiscal abrir para assinatura.</p>
+            <p>Deixe seu e-mail e a gente avisa assim que o Radar Fiscal abrir para assinatura.</p>
             <div style={{ marginTop: 28 }}>
-              <WhatsAppHexx variante="texto" mensagem={`${AVISE_ME}.`} className={styles.btnHeroCoral}>
+              <AbrirChat className={styles.btnHeroCoral} contexto="Quer ser avisado quando o Radar Fiscal abrir." equipe>
                 <span>Avise-me quando abrir</span>
                 <ArrowRight size={18} />
-              </WhatsAppHexx>
+              </AbrirChat>
             </div>
             <div style={{ marginTop: 20, fontSize: "0.95rem", color: "#DCEDE7" }}>
               ou <Link href="/precos" style={{ color: "#FF9C7E", fontWeight: 700, textDecoration: "underline" }}>veja os atendimentos de preço fixo disponíveis agora</Link>

@@ -456,6 +456,7 @@ export function ClientShell({ data }: { data: PortalData }) {
                 regras={data.triagemRegras}
                 clientId={data.client.id}
                 senhaDefinida={data.client.senhaDefinida}
+                cadastro={data.client}
                 documents={data.documents}
                 appointments={data.appointments}
                 atendimentosExpress={data.atendimentosExpress}

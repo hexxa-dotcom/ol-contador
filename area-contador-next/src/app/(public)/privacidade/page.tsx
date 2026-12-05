@@ -16,7 +16,7 @@ export default function PrivacidadePage() {
       <main className="public-shell">
         <div className={styles.wrap}>
           <h1>Política de Privacidade</h1>
-          <p className={styles.atualizado}>Última atualização: 6 de agosto de 2026</p>
+          <p className={styles.atualizado}>Última atualização: 5 de dezembro de 2026</p>
 
           <p>
             Esta política explica quais dados pessoais o <strong>Olá, Contador</strong> coleta, por que coleta, com
@@ -108,9 +108,16 @@ export default function PrivacidadePage() {
             ser enviado ao provedor de IA que utilizamos</strong> (Groq). Duas garantias importantes:
           </p>
           <ul>
-            <li>A IA <strong>nunca responde a você diretamente</strong>: toda sugestão passa pela revisão do contador antes de ser enviada.</li>
+            <li>No atendimento contratado, a IA <strong>não responde a você diretamente</strong>: toda sugestão passa pela revisão do contador antes de ser enviada.</li>
             <li>Nenhuma decisão sobre o seu caso é tomada automaticamente pela IA. A responsabilidade técnica é sempre do profissional.</li>
           </ul>
+
+          <p>
+            No <strong>chat do site</strong>, as respostas são automáticas, geradas por IA, e servem para explicar os
+            serviços — não são orientação sobre o seu caso. As perguntas são enviadas ao provedor de IA para gerar a
+            resposta, com sequências longas de números (como CPF) removidas antes. A conversa só é guardada por nós se
+            você deixar uma mensagem para a equipe. Não envie senhas nem documentos no chat.
+          </p>
 
           <h2>5. Com quem compartilhamos</h2>
           <p>Compartilhamos apenas o necessário, com fornecedores que atuam como operadores dos dados:</p>
@@ -122,7 +129,7 @@ export default function PrivacidadePage() {
                 <tr><td>Vercel</td><td>Hospedagem da plataforma</td></tr>
                 <tr><td>Asaas</td><td>Processamento de pagamentos</td></tr>
                 <tr><td>Resend</td><td>Envio dos e-mails da plataforma</td></tr>
-                <tr><td>Groq</td><td>Assistente de IA de apoio ao contador</td></tr>
+                <tr><td>Groq</td><td>Assistente de IA de apoio ao contador e chat do site</td></tr>
                 <tr><td>Serpro (Integra Contador)</td><td>Consultas à Receita Federal, mediante sua procuração</td></tr>
               </tbody>
             </table>

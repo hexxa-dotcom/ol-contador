@@ -7,6 +7,10 @@ import { Building2, CalendarClock, Camera, CheckCircle2, ClipboardList, Mail, Me
 import { InstalarApp } from "@/components/instalar-app";
 import { WhatsAppHexx } from "@/components/whatsapp-hexx";
 import { HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
+import { DuvidaChamada } from "@/components/duvida-chamada";
+import { OQueCobre } from "@/components/o-que-cobre";
+import { sugerirEmail } from "@/lib/emailSugestao";
+import { MAX_PARCELAS, sobraPagavel, valorFinalCents } from "@/lib/preco";
 import { SiteHeader, SiteFooter, useFunilSessao, registrarEventoFunil } from "@/components/site-shell";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { validarCpfCnpj } from "@/lib/documento";
@@ -14,9 +18,8 @@ import { validarCpfCnpj } from "@/lib/documento";
 const CHAVE = "oc_agendamento";
 const CHAVE_CREDITO = "oc_credito_codigo";
 const CHAVE_RASCUNHO = "oc_checkout_rascunho";
-const DESCONTO_PIX = 0.05;
 
-type Pedido = { servicoId: string; servicoNome: string; precoCents: number; assuntoId: string | null; assuntoTitulo: string; modalidade: "sem_agendamento" | "agendado"; dia: string | null; hora: string | null };
+type Pedido = { slug?: string; servicoId: string; servicoNome: string; precoCents: number; assuntoId: string | null; assuntoTitulo: string; modalidade: "sem_agendamento" | "agendado"; dia: string | null; hora: string | null };
 
 function money(cents: number): string {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
@@ -53,8 +56,11 @@ const ERROS: Record<string, string> = {
   invalid_params: "Preencha nome, e-mail, WhatsApp e CPF/CNPJ para continuar.",
   asaas_not_configured: "Os pagamentos estão indisponíveis por instantes. Tente de novo em alguns minutos.",
   servico_not_found: "Esse atendimento ficou indisponível. Volte e escolha outro.",
-  credito_not_found: "Código de crédito não encontrado.",
-  credito_indisponivel: "Este crédito já foi usado ou cancelado.",
+  credito_not_found: "Código não encontrado.",
+  credito_expirado: "Este código venceu.",
+  codigo_em_uso: "Este código está reservado em outro pagamento em aberto. Fale com a gente pelo chat.",
+  codigo_abaixo_minimo: "Com este código o valor ficaria abaixo do mínimo para pagamento. Fale com a gente pelo chat.",
+  credito_indisponivel: "Este código já foi usado ou cancelado.",
   credito_insuficiente: "O valor do crédito não cobre esse atendimento.",
   muitas_tentativas: "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
   cartao_recusado: "Cartão recusado pela operadora. Confira os dados ou tente outro cartão.",
@@ -227,12 +233,12 @@ export function CheckoutClient() {
     }
   }
 
-  function validarIdentidade(): boolean {
-    if (nome.trim().length < 3 || !nome.includes(" ")) return false;
-    if (!validarCpfCnpj(cpf).valido) return false;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return false;
-    if (telefone.replace(/\D/g, "").length < 10) return false;
-    return true;
+  function problemaIdentidade(): string {
+    if (nome.trim().length < 3 || !nome.trim().includes(" ")) return "Escreva seu nome completo, com sobrenome.";
+    if (!validarCpfCnpj(cpf).valido) return "Confira o CPF ou CNPJ: o número não é válido.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return "Confira o e-mail.";
+    if (telefone.replace(/\D/g, "").length < 10) return "Informe o WhatsApp com DDD.";
+    return "";
   }
 
   function usaCartaoTransparente(): boolean {
@@ -240,10 +246,10 @@ export function CheckoutClient() {
   }
 
   function validarTudo(): boolean {
-    if (!validarIdentidade()) return false;
-    if (cep.replace(/\D/g, "").length !== 8) return false;
-    if (!endereco.trim() || !numero.trim() || !bairro.trim() || !cidade.trim() || uf.trim().length !== 2) return false;
+    if (problemaIdentidade()) return false;
     if (usaCartaoTransparente()) {
+      // O cartão direto exige CEP e número do titular.
+      if (cep.replace(/\D/g, "").length !== 8 || !numero.trim()) return false;
       const [mm, aa] = ccValidade.split("/");
       if (ccNumero.replace(/\D/g, "").length < 13) return false;
       if (!ccNome.trim()) return false;
@@ -262,16 +268,16 @@ export function CheckoutClient() {
       const data = await res.json();
       if (!res.ok || !data.valido) {
         setCreditoAplicado(null);
-        setCreditoFeedback(data.error === "credito_indisponivel" ? "Este crédito já foi usado ou cancelado." : "Código inválido — confira e tente de novo.");
+        setCreditoFeedback(ERROS[data.error] || "Código inválido. Confira e tente de novo.");
         return;
       }
-      if (data.valorCents < pedido.precoCents) {
+      if (data.valorCents < pedido.precoCents && !sobraPagavel(pedido.precoCents, data.valorCents)) {
         setCreditoAplicado(null);
-        setCreditoFeedback(`Este crédito é de ${money(data.valorCents)} e não cobre este atendimento (${money(pedido.precoCents)}).`);
+        setCreditoFeedback(ERROS.codigo_abaixo_minimo);
         return;
       }
       setCreditoAplicado({ codigo, valorCents: data.valorCents });
-      setCreditoFeedback(`Crédito de ${money(data.valorCents)} aplicado.`);
+      setCreditoFeedback(data.valorCents >= pedido.precoCents ? "Código aplicado: o atendimento está todo coberto." : `Código aplicado: ${money(data.valorCents)} de desconto.`);
     } catch {
       setCreditoAplicado(null);
       setCreditoFeedback("Falha de conexão ao verificar o código.");
@@ -347,7 +353,7 @@ export function CheckoutClient() {
   async function enviar() {
     setAlerta("");
     if (!validarTudo()) {
-      setAlerta("Confira os campos destacados antes de continuar.");
+      setAlerta(problemaIdentidade() || "Confira os dados do cartão, o CEP e o número.");
       return;
     }
     if (!aceite) {
@@ -377,7 +383,7 @@ export function CheckoutClient() {
     };
 
     try {
-      if (creditoAplicado) {
+      if (creditoAplicado && creditoAplicado.valorCents >= pedido.precoCents) {
         const res = await fetch("/api/checkout/redeem", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -404,10 +410,11 @@ export function CheckoutClient() {
         body: JSON.stringify({
           ...payloadBase,
           metodoPagamento: metodo,
+          codigo: creditoAplicado?.codigo,
+          installmentCount: metodo === "cartao" && parcelas > 1 ? parcelas : undefined,
           ...(transparente
             ? {
                 creditCard: { holderName: ccNome.trim(), number: ccNumero.replace(/\D/g, ""), expiryMonth: ccMes, expiryYear: `20${ccAno}`, ccv: ccCvv },
-                installmentCount: parcelas > 1 ? parcelas : undefined,
               }
             : {}),
         }),
@@ -450,17 +457,22 @@ export function CheckoutClient() {
   if (!pedido) return null;
 
   const coberto = !!(creditoAplicado && creditoAplicado.valorCents >= pedido.precoCents);
+  const descontoCodigo = creditoAplicado && !coberto ? creditoAplicado.valorCents : 0;
+  const totalPix = valorFinalCents(pedido.precoCents, descontoCodigo, true);
+  const totalCartao = valorFinalCents(pedido.precoCents, descontoCodigo, false);
+  const totalEscolhido = metodo === "pix" ? totalPix : totalCartao;
+  const opcoesParcelas = Array.from({ length: MAX_PARCELAS }, (_, i) => i + 1);
 
   if (pronto) {
     const primeiroNome = nome.trim().split(/\s+/)[0] || "";
     const passos = pedido.modalidade === "sem_agendamento"
       ? [
-          { Icon: ClipboardList, titulo: "Conte o que aconteceu", texto: "Responda uma triagem rápida e guiada — o rascunho fica salvo sozinho enquanto você preenche." },
+          { Icon: ClipboardList, titulo: "Conte o que aconteceu", texto: "Responda uma triagem rápida e informe o endereço para a nota fiscal. O rascunho fica salvo sozinho." },
           { Icon: Camera, titulo: "Envie os documentos", texto: "Direto pelo celular, tirando foto ou anexando arquivo. Só o que você já tiver em mãos." },
           { Icon: Mail, titulo: "Acompanhe o andamento", texto: "Avisamos por e-mail e pela sua área assim que houver qualquer novidade no seu caso." },
         ]
       : [
-          { Icon: ClipboardList, titulo: "Conte o que aconteceu", texto: "Responda uma triagem rápida antes da conversa — assim o contador já chega preparado." },
+          { Icon: ClipboardList, titulo: "Conte o que aconteceu", texto: "Responda uma triagem rápida e informe o endereço para a nota fiscal, antes da conversa." },
           { Icon: CalendarClock, titulo: `${labelDia(pedido.dia!)} às ${pedido.hora}`, texto: "No horário marcado, o chat da sua área abre sozinho — sem link de vídeo, sem instalar nada." },
           { Icon: MessageCircle, titulo: "Converse com o contador", texto: "Tudo fica registrado na sua área: histórico, orientações e o relatório final." },
         ];
@@ -477,7 +489,7 @@ export function CheckoutClient() {
             <h2>{primeiroNome ? `Prontinho, ${primeiroNome}!` : "Prontinho!"}</h2>
             <p className="public-pronto-lead">
               {pedido.modalidade === "sem_agendamento" ? (
-                <>Seu <b>Atendimento Express</b> foi recebido. A partir de agora, é com a gente — e você acompanha cada passo pela sua área.</>
+                <>Seu <b>pedido</b> foi recebido. A partir de agora, é com a gente — e você acompanha cada passo pela sua área.</>
               ) : (
                 <>Seu atendimento está marcado para <b>{labelDia(pedido.dia!)} às {pedido.hora}</b>. Guarde esse horário — ele é só seu.</>
               )}
@@ -528,7 +540,7 @@ export function CheckoutClient() {
             )}
           </div>
         </main>
-        <SiteFooter />
+        <SiteFooter enxuto />
       </>
     );
   }
@@ -541,10 +553,10 @@ export function CheckoutClient() {
           <div className="public-bloco public-pagamento">
             <h2>{pagamento.metodoPagamento === "cartao" ? "Pague com cartão para confirmar" : "Pague com Pix para confirmar"}</h2>
             <p className="public-ajuda">
-              {money(Math.round(pagamento.valor * 100))} — {pedido.servicoNome}, {pedido.modalidade === "sem_agendamento" ? "Atendimento Express" : `${labelDia(pedido.dia!)} às ${pedido.hora}`}.
+              {money(Math.round(pagamento.valor * 100))} — plano {pedido.servicoNome}, {pedido.modalidade === "sem_agendamento" ? "sem horário marcado" : `${labelDia(pedido.dia!)} às ${pedido.hora}`}.
             </p>
             <p className="public-ajuda">
-              Quem recebe é a <b>HEXX Serviços Digitais</b>, empresa responsável pela Olá, Contador.
+              Quem recebe é a <b>HEXX SERVIÇOS DIGITAIS LTDA</b>, empresa responsável pela Olá, Contador.
             </p>
             {pagamento.metodoPagamento === "cartao" ? (
               <>
@@ -576,10 +588,11 @@ export function CheckoutClient() {
               </>
             )}
             <p className="public-status-pag">Aguardando a confirmação do pagamento…</p>
+            <DuvidaChamada contexto={`Aguardando pagamento: ${pedido.servicoNome}. ${pedido.assuntoTitulo}`} nomeInicial={nome} telefoneInicial={telefone} />
             <p className="public-note">Pode deixar esta tela aberta — ela confirma sozinha assim que o pagamento cair.</p>
           </div>
         </main>
-        <SiteFooter />
+        <SiteFooter enxuto />
       </>
     );
   }
@@ -598,23 +611,40 @@ export function CheckoutClient() {
           </li>
         </ol>
         <div className="public-etapa-topo">
-          <h1>Falta só confirmar quem é você.</h1>
+          <h1>{etapa === 1 ? "Falta só confirmar quem é você." : "Agora é só pagar."}</h1>
           <p>{pedido.modalidade === "sem_agendamento" ? "Com esses dados criamos seu acesso. Depois do pagamento você segue direto para a triagem e o envio dos documentos." : "Com esses dados criamos seu acesso e o contador já sabe com quem vai falar."}</p>
         </div>
 
         <div className="public-resumo">
           <div className="public-resumo-topo">
             <span>Seu atendimento</span>
-            <a href={`/agendar?servico=${encodeURIComponent(pedido.servicoId)}`}>alterar</a>
+            <a href={pedido.slug ? "/descubra" : `/agendar?servico=${encodeURIComponent(pedido.servicoId)}`}>alterar</a>
           </div>
-          <strong>{pedido.servicoNome}</strong>
+          <strong>Plano {pedido.servicoNome}</strong>
+          {/* A urgência vai para a equipe; quem está pagando só precisa ver o caso. */}
+          {pedido.assuntoTitulo && <p style={{ margin: "4px 0 0", fontSize: 13.5, lineHeight: 1.45 }}>{pedido.assuntoTitulo.split(" — ")[0].replace(/\s*(Sem urgência\.|Urgência:.*)$/, "")}</p>}
           <div className="public-resumo-linha">
-            <span>{pedido.modalidade === "sem_agendamento" ? "Atendimento Express" : `${labelDia(pedido.dia!)} às ${pedido.hora}`}</span>
-            <span className={`public-resumo-preco ${coberto ? "coberto" : ""}`}>{coberto ? "Coberto pelo crédito" : money(pedido.precoCents)}</span>
+            <span>{pedido.modalidade === "sem_agendamento" ? "Sem horário marcado: você envia o caso depois de pagar" : `${labelDia(pedido.dia!)} às ${pedido.hora}`}</span>
+          </div>
+          <div className="public-resumo-valor" aria-live="polite">
+            {coberto ? (
+              <>
+                <s>{money(pedido.precoCents)}</s>
+                <b className="coberto">R$ 0,00</b>
+                <em>Coberto pelo seu código</em>
+              </>
+            ) : (
+              <>
+                {totalEscolhido < pedido.precoCents && <s>{money(pedido.precoCents)}</s>}
+                <b>{money(totalEscolhido)}</b>
+                <span>{metodo === "pix" ? "no Pix" : parcelas > 1 ? `em ${parcelas}x de ${money(Math.floor(totalCartao / parcelas))}` : "no cartão, à vista"}</span>
+                {totalEscolhido < pedido.precoCents && <em>Você economiza {money(pedido.precoCents - totalEscolhido)}</em>}
+              </>
+            )}
           </div>
         </div>
 
-        {alerta && <p className="public-alerta on">{alerta}</p>}
+        <OQueCobre slug={pedido.slug} assuntoId={pedido.assuntoId} recolhido />
 
         {etapa === 1 ? (
           <section className="public-bloco">
@@ -623,7 +653,7 @@ export function CheckoutClient() {
             <p className="public-ajuda">Usamos o e-mail para criar seu acesso.</p>
             <div className="public-field">
               <label>Nome completo</label>
-              <Input value={nome} onChange={(e) => { setNome(e.target.value); salvarRascunho({ nome: e.target.value }); }} placeholder="Ex.: Ana Silva" />
+              <Input value={nome} onChange={(e) => { setNome(e.target.value); salvarRascunho({ nome: e.target.value }); }} placeholder="Ex.: Ana Silva" autoComplete="name" />
             </div>
             <div className="public-field">
               <label>CPF ou CNPJ</label>
@@ -636,12 +666,18 @@ export function CheckoutClient() {
                   void buscarDadosPorCnpj(v);
                 }}
                 placeholder="000.000.000-00"
+                inputMode="numeric"
               />
               {cnpjStatus && <span className="public-busca-status">{cnpjStatus}</span>}
             </div>
             <div className="public-field">
               <label>E-mail</label>
-              <Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); salvarRascunho({ email: e.target.value }); }} placeholder="voce@email.com" />
+              <Input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); salvarRascunho({ email: e.target.value }); }} placeholder="voce@email.com" />
+              {sugerirEmail(email) && (
+                <button type="button" onClick={() => { const certo = sugerirEmail(email)!; setEmail(certo); salvarRascunho({ email: certo }); }} style={{ background: "none", border: 0, padding: "6px 0 0", textAlign: "left", font: "inherit", fontSize: 13, color: "#B4431F", cursor: "pointer" }}>
+                  Você quis dizer <b>{sugerirEmail(email)}</b>? Toque para corrigir.
+                </button>
+              )}
             </div>
             <div className="public-field">
               <label>WhatsApp</label>
@@ -653,13 +689,17 @@ export function CheckoutClient() {
                   salvarRascunho({ telefone: v });
                 }}
                 placeholder="(51) 99999-9999"
+                inputMode="tel"
+                autoComplete="tel"
               />
             </div>
+            {alerta && <p className="public-alerta on" role="alert">{alerta}</p>}
             <Button
               className="public-btn-full"
               onClick={() => {
-                if (!validarIdentidade()) {
-                  setAlerta("Confira nome, CPF/CNPJ, e-mail e WhatsApp.");
+                const problema = problemaIdentidade();
+                if (problema) {
+                  setAlerta(problema);
                   return;
                 }
                 setAlerta("");
@@ -672,52 +712,30 @@ export function CheckoutClient() {
           </section>
         ) : (
           <>
-            <section className="public-bloco">
-              <button type="button" className="public-voltar-etapa" onClick={() => setEtapa(1)}>
-                ← Voltar aos dados pessoais
-              </button>
-              <span className="public-eyebrow">Dados para sua nota fiscal</span>
-              <h2>Agora, seu endereço</h2>
-              <p className="public-ajuda">Digite o CEP e buscamos quase tudo automaticamente.</p>
-              <div className="public-dupla">
-                <div className="public-field" style={{ flex: 1 }}>
-                  <label>CEP</label>
-                  <Input
-                    value={cep}
-                    onChange={(e) => {
-                      const v = mascaraCep(e.target.value);
-                      setCep(v);
-                      salvarRascunho({ cep: v });
-                      void buscarEnderecoPorCep(v);
-                    }}
-                    placeholder="00000-000"
-                  />
-                  {cepStatus && <span className="public-busca-status">{cepStatus}</span>}
-                </div>
-                <div className="public-field" style={{ flex: 2 }}>
-                  <label>Bairro</label>
-                  <Input value={bairro} onChange={(e) => { setBairro(e.target.value); salvarRascunho({ bairro: e.target.value }); }} placeholder="Ex.: Centro" />
-                </div>
-              </div>
-              <div className="public-dupla">
-                <div className="public-field" style={{ flex: 3 }}>
-                  <label>Endereço</label>
-                  <Input value={endereco} onChange={(e) => { setEndereco(e.target.value); salvarRascunho({ endereco: e.target.value }); }} placeholder="Ex.: Rua das Flores" />
-                </div>
-                <div className="public-field" style={{ flex: 1 }}>
-                  <label>Número</label>
-                  <Input value={numero} onChange={(e) => { setNumero(e.target.value); salvarRascunho({ numero: e.target.value }); }} placeholder="123" />
-                </div>
-              </div>
-              <div className="public-dupla">
-                <div className="public-field" style={{ flex: 2 }}>
-                  <label>Cidade</label>
-                  <Input value={cidade} onChange={(e) => { setCidade(e.target.value); salvarRascunho({ cidade: e.target.value }); }} placeholder="Ex.: Porto Alegre" />
-                </div>
-                <div className="public-field" style={{ flex: 1 }}>
-                  <label>UF</label>
-                  <Input value={uf} maxLength={2} onChange={(e) => { setUf(e.target.value.toUpperCase()); salvarRascunho({ uf: e.target.value.toUpperCase() }); }} placeholder="RS" style={{ textTransform: "uppercase" }} />
-                </div>
+            <button type="button" className="public-voltar-etapa" onClick={() => setEtapa(1)}>
+              ← Voltar aos dados pessoais
+            </button>
+
+            <section className="public-bloco" style={{ padding: "14px 18px" }}>
+              <div className="public-codigo" style={{ marginBottom: 0 }}>
+                {!creditoAberto ? (
+                  <button type="button" className="public-link-credito" onClick={() => setCreditoAberto(true)}>
+                    Tenho um código de crédito ou desconto
+                  </button>
+                ) : (
+                  <div className="public-field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="codigo-desconto">Código de crédito ou desconto</label>
+                    <div className="public-pix-copia">
+                      <Input id="codigo-desconto" value={creditoCodigo} readOnly={!!creditoAplicado} onChange={(e) => setCreditoCodigo(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === "Enter") void aplicarCredito(); }} placeholder="Ex.: OC-XXXXXXXXXX" style={{ textTransform: "uppercase" }} />
+                      {creditoAplicado ? (
+                        <Button onClick={() => { setCreditoAplicado(null); setCreditoCodigo(""); setCreditoFeedback(""); sessionStorage.removeItem(CHAVE_CREDITO); }}>Remover</Button>
+                      ) : (
+                        <Button onClick={aplicarCredito}>Aplicar</Button>
+                      )}
+                    </div>
+                    {creditoFeedback && <span className="public-busca-status">{creditoFeedback}</span>}
+                  </div>
+                )}
               </div>
             </section>
 
@@ -730,22 +748,33 @@ export function CheckoutClient() {
                     <input type="radio" name="metodo" checked={metodo === "pix"} onChange={() => setMetodo("pix")} />
                     <span>
                       <strong>Pix</strong>
-                      <small>{money(Math.round(pedido.precoCents * (1 - DESCONTO_PIX)))}</small>
+                      <small><b>{money(totalPix)}</b>5% de desconto, à vista</small>
                     </span>
                   </label>
                   <label className={`public-metodo-opcao ${metodo === "cartao" ? "selecionado" : ""}`}>
                     <input type="radio" name="metodo" checked={metodo === "cartao"} onChange={() => setMetodo("cartao")} />
                     <span>
                       <strong>Cartão de crédito</strong>
-                      <small>{money(pedido.precoCents)} — à vista ou em até 3x</small>
+                      <small><b>{money(totalCartao)}</b>à vista ou em até {MAX_PARCELAS}x sem juros</small>
                     </span>
                   </label>
                 </div>
 
+                {metodo === "cartao" && (
+                  <div className="public-parcelas" role="group" aria-label="Parcelas no cartão">
+                    {opcoesParcelas.map((n) => (
+                      <button key={n} type="button" aria-pressed={parcelas === n} className={parcelas === n ? "selecionado" : ""} onClick={() => setParcelas(n)}>
+                        <strong>{n === 1 ? "À vista" : `${n}x`}</strong>
+                        <small>{money(Math.floor(totalCartao / n))}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 <div className="public-checkout-confianca">
                   <div>
                     <Building2 size={16} />
-                    <span>Quem recebe o pagamento é a <b>HEXX Serviços Digitais</b>, empresa responsável pela Olá, Contador.</span>
+                    <span>Quem recebe o pagamento é a <b>HEXX SERVIÇOS DIGITAIS LTDA</b>, empresa responsável pela Olá, Contador.</span>
                   </div>
                   <div>
                     <ShieldCheck size={16} />
@@ -763,6 +792,17 @@ export function CheckoutClient() {
 
                 {metodo === "cartao" && cartaoTransparente && (
                   <div className="public-cartao-form">
+                    <div className="public-dupla">
+                      <div className="public-field" style={{ flex: 2 }}>
+                        <label>CEP do titular</label>
+                        <Input value={cep} onChange={(e) => { const v = mascaraCep(e.target.value); setCep(v); salvarRascunho({ cep: v }); void buscarEnderecoPorCep(v); }} placeholder="00000-000" />
+                        {cepStatus && <span className="public-busca-status">{cepStatus}</span>}
+                      </div>
+                      <div className="public-field" style={{ flex: 1 }}>
+                        <label>Número</label>
+                        <Input value={numero} onChange={(e) => { setNumero(e.target.value); salvarRascunho({ numero: e.target.value }); }} placeholder="123" />
+                      </div>
+                    </div>
                     <div className="public-field">
                       <label>Número do cartão</label>
                       <Input value={ccNumero} onChange={(e) => setCcNumero(mascaraCartao(e.target.value))} placeholder="0000 0000 0000 0000" inputMode="numeric" autoComplete="cc-number" />
@@ -780,32 +820,10 @@ export function CheckoutClient() {
                         <label>CVV</label>
                         <Input value={ccCvv} onChange={(e) => setCcCvv(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="123" inputMode="numeric" autoComplete="cc-csc" />
                       </div>
-                      <div className="public-field" style={{ flex: 1 }}>
-                        <label>Parcelas</label>
-                        <select className="input" value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
-                          <option value={1}>À vista</option>
-                          <option value={2}>2x sem juros</option>
-                          <option value={3}>3x sem juros</option>
-                        </select>
-                      </div>
                     </div>
                   </div>
                 )}
 
-                {!creditoAberto ? (
-                  <button type="button" className="public-link-credito" onClick={() => setCreditoAberto(true)}>
-                    Tenho um código de crédito de atendimento
-                  </button>
-                ) : (
-                  <div className="public-field">
-                    <label>Código do crédito</label>
-                    <div className="public-pix-copia">
-                      <Input value={creditoCodigo} onChange={(e) => setCreditoCodigo(e.target.value.toUpperCase())} placeholder="OC-XXXXXXXX" style={{ textTransform: "uppercase" }} />
-                      <Button onClick={aplicarCredito}>Aplicar</Button>
-                    </div>
-                    {creditoFeedback && <span className="public-busca-status">{creditoFeedback}</span>}
-                  </div>
-                )}
               </section>
             )}
 
@@ -820,6 +838,7 @@ export function CheckoutClient() {
               </span>
             </label>
 
+            {alerta && <p className="public-alerta on" role="alert">{alerta}</p>}
             <Button className="public-btn-full" disabled={enviando} onClick={enviar}>
               {enviando
                 ? usaCartaoTransparente()
@@ -827,15 +846,19 @@ export function CheckoutClient() {
                   : "Enviando…"
                 : coberto
                   ? "Confirmar atendimento"
-                  : usaCartaoTransparente()
-                    ? "Pagar e confirmar"
-                    : "Ir para o pagamento"}
+                  : metodo === "pix"
+                    ? `Gerar Pix de ${money(totalPix)}`
+                    : parcelas > 1
+                      ? `Pagar em ${parcelas}x de ${money(Math.floor(totalCartao / parcelas))}`
+                      : `Pagar ${money(totalCartao)} no cartão`}
             </Button>
-            <p className="public-note">O horário escolhido só fica reservado depois que o pagamento é confirmado.</p>
+            <DuvidaChamada contexto={`Estava no pagamento: ${pedido.servicoNome}. ${pedido.assuntoTitulo}`} nomeInicial={nome} telefoneInicial={telefone} />
+            <p className="public-note">O endereço para a nota fiscal pedimos depois do pagamento.</p>
+            <p className="public-note">{pedido.modalidade === "sem_agendamento" ? "O prazo começa a contar quando você envia seu caso e os documentos, depois do pagamento." : "O horário escolhido fica reservado quando o pagamento é confirmado."}</p>
           </>
         )}
       </main>
-      <SiteFooter />
+      <SiteFooter enxuto />
     </>
   );
 }

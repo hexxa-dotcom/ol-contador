@@ -119,7 +119,7 @@ export function ServicosClient({ servicos }: ServicosClientProps) {
             onClick={() => setCategoriaAtiva("pessoa-fisica")}
           >
             <User size={15} />
-            Pessoa Física
+            Para Você
             <span className={styles.filterCount}>{contagens["pessoa-fisica"]}</span>
           </button>
 
@@ -129,7 +129,7 @@ export function ServicosClient({ servicos }: ServicosClientProps) {
             onClick={() => setCategoriaAtiva("mei")}
           >
             <Store size={15} />
-            Empresas 1
+            MEI e Simples
             <span className={styles.filterCount}>{contagens.mei}</span>
           </button>
 
@@ -139,7 +139,7 @@ export function ServicosClient({ servicos }: ServicosClientProps) {
             onClick={() => setCategoriaAtiva("pequenas-empresas")}
           >
             <Building2 size={15} />
-            Empresas 2
+            Sob medida
             <span className={styles.filterCount}>{contagens["pequenas-empresas"]}</span>
           </button>
         </div>

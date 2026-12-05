@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { enviarRespostaContato } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -41,8 +42,24 @@ export async function GET() {
 export async function POST(request: Request) {
   const acesso = await equipe();
   if ("erro" in acesso) return NextResponse.json({ error: "sem_acesso" }, { status: acesso.erro });
-  const body = (await request.json().catch(() => null)) as { id?: number; respondido?: boolean } | null;
+  const body = (await request.json().catch(() => null)) as { id?: number; respondido?: boolean; resposta?: string } | null;
   if (!body?.id) return NextResponse.json({ error: "invalid_params" }, { status: 400 });
+  if (typeof body.resposta === "string") {
+    const resposta = body.resposta.trim().slice(0, 4000);
+    if (resposta.length < 2) return NextResponse.json({ error: "invalid_params" }, { status: 400 });
+    const { data } = await acesso.admin.from("leads_empresariais" as never).select("nome,email,mensagem").eq("id", body.id).maybeSingle();
+    const lead = data as { nome: string; email: string | null; mensagem: string | null } | null;
+    if (!lead?.email) return NextResponse.json({ error: "sem_email" }, { status: 400 });
+    const envio = (await enviarRespostaContato(lead.email, lead.nome, resposta)) as { ok?: boolean };
+    if (!envio.ok) return NextResponse.json({ error: "email_nao_enviado" }, { status: 502 });
+    // A resposta fica junto da pergunta, para a equipe ver o histórico.
+    const quando = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const { error: erroSalvar } = await acesso.admin
+      .from("leads_empresariais" as never)
+      .update({ mensagem: `${lead.mensagem || ""}\n\n--- Resposta enviada em ${quando} ---\n${resposta}`, status: "respondido", respondido_em: new Date().toISOString() } as never)
+      .eq("id", body.id);
+    return NextResponse.json({ ok: true, historico: !erroSalvar });
+  }
   const { error } = await acesso.admin
     .from("leads_empresariais" as never)
     .update({ status: body.respondido === false ? "novo" : "respondido", respondido_em: body.respondido === false ? null : new Date().toISOString() } as never)

@@ -77,7 +77,7 @@ export const BLOG_POSTS: BlogPost[] = [
     tags: ["contabilidade sob demanda", "preço fixo", "sem mensalidade", "contador online", "relatório crc"],
     keyTakeaways: [
       "A contabilidade tradicional cobra mensalidade mesmo nos meses em que o cliente não tem movimentação ou dúvidas.",
-      "No modelo sob demanda, você só paga quando tem um problema real a resolver (R$ 199 para PF, R$ 349 no plano Empresas 1).",
+      "No modelo sob demanda, você só paga quando tem um problema real a resolver (R$ 199 para PF, R$ 349 no plano MEI e Simples).",
       "Todo atendimento gera um parecer técnico assinado por contador habilitado no CRC com valor legal.",
       "Se o contador avaliar o caso e constatar que não há solução viável, o valor pago é devolvido em 100% integralmente.",
       "Ideal para autônomos, prestadores de serviço, sócios de empresas inativas e pessoas físicas com pendências fiscais."
@@ -146,7 +146,7 @@ export const BLOG_POSTS: BlogPost[] = [
     faqs: [
       {
         question: "Preciso ter empresa aberta (CNPJ) para usar a contabilidade sob demanda?",
-        answer: "Não. Atendemos pessoas físicas para questões de malha fina, imposto de renda, ganho de capital em imóveis/veículos, previdência e profissionais liberais autônomos. Se tiver CNPJ (MEI, Simples Nacional ou Ltda), temos o plano Empresas 1, dedicado a micro e pequenas empresas."
+        answer: "Não. Atendemos pessoas físicas para questões de malha fina, imposto de renda, ganho de capital em imóveis/veículos, previdência e profissionais liberais autônomos. Se tiver CNPJ (MEI, Simples Nacional ou Ltda), temos o plano MEI e Simples, dedicado a micro e pequenas empresas."
       },
       {
         question: "Qual o prazo de resposta do atendimento?",
@@ -480,7 +480,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         question: "Como funciona o suporte contábil para emissão de pró-labore no Olá, Contador?",
-        answer: "Nosso atendimento do plano Empresas 1 avalia sua composição de faturamento, calcula a proporção exata do Fator R e emite sua guia de pró-labore e DAS com garantia técnica por preço fixo e sem mensalidade."
+        answer: "Nosso atendimento do plano MEI e Simples avalia sua composição de faturamento, calcula a proporção exata do Fator R e emite sua guia de pró-labore e DAS com garantia técnica por preço fixo e sem mensalidade."
       }
     ],
     relatedSlugs: [

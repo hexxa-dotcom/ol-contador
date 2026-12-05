@@ -14,6 +14,8 @@ import type { PortalAppointment, PortalAtendimentoExpress, PortalAvaliacao, Port
 import { attachTriagemAudio, avisarDocumentoEnviado, getDocumentDownloadUrl, markMailRead, markPortalMessagesRead, marcarSenhaDefinida, saveTriagem, sendPortalAudioMessage, sendPortalMailMessage, sendPortalMessage, submitAvaliacao } from "@/app/portal/actions";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
+import { EnderecoNota } from "@/components/endereco-nota";
+import { enderecoCompleto, type Endereco } from "@/lib/endereco";
 import { acharAssunto, completude, type TriagemAssunto, type TriagemPergunta, type TriagemRegras } from "@/lib/triagemCatalogo";
 import { baixarRelatorioPdf } from "@/lib/reportPdf";
 
@@ -292,7 +294,7 @@ function computeTimeline(data: PortalData): { passos: PassoTimeline[]; ativoInde
             ? (dataEntrega ?? undefined)
             : prazoManual
               ? `previsão: ${prazoManual}`
-              : atendimentoExpress
+              : atendimentoExpress?.prazoConclusaoEm
                 ? `previsão: ${formatDate(atendimentoExpress.prazoConclusaoEm.slice(0, 10))}`
                 : undefined,
         },
@@ -2207,12 +2209,14 @@ export function PortalTriagemView({
   regras,
   clientId,
   senhaDefinida,
+  cadastro,
   documents: initialDocuments,
   appointments,
   atendimentosExpress = [],
   onNavigate,
 }: {
   triagem: PortalTriagem | null;
+  cadastro: Pick<PortalData["client"], "cep" | "endereco" | "numero" | "bairro" | "cidade" | "estado">;
   catalogo: TriagemAssunto[];
   regras: TriagemRegras;
   clientId: string;
@@ -2258,6 +2262,8 @@ export function PortalTriagemView({
   const relatoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const RELATO_AUDIO_MAX_SEGUNDOS = 90;
 
+  const faltaEndereco = !enderecoCompleto(cadastro);
+  const [endereco, setEndereco] = useState<Endereco>({ cep: cadastro.cep || "", endereco: cadastro.endereco || "", numero: cadastro.numero || "", bairro: cadastro.bairro || "", cidade: cadastro.cidade || "", estado: cadastro.estado || "" });
   const assunto = assuntoId ? acharAssunto(catalogo, assuntoId) : null;
   const minimo = regras.minimoRelato || 20;
   const mostrarResumo = status === "enviada" && !editando;
@@ -2287,7 +2293,7 @@ export function PortalTriagemView({
 
   function startSave(enviar: boolean) {
     if (enviar) setEnviando(true);
-    saveTriagem({ assunto: assuntoId, descricao, respostas, enviar })
+    saveTriagem({ assunto: assuntoId, descricao, respostas, enviar, endereco: faltaEndereco ? endereco : undefined })
       .then((result) => {
         if (!result.ok) {
           if (salvoTimer.current) clearTimeout(salvoTimer.current);
@@ -2318,6 +2324,11 @@ export function PortalTriagemView({
     }
     if (descricao.trim().length < minimo) {
       feedback(`Conte um pouco do que aconteceu no Passo 2 (mínimo ${minimo} caracteres).`);
+      return;
+    }
+    if (faltaEndereco && !enderecoCompleto(endereco)) {
+      feedback("Preencha o endereço para a nota fiscal antes de enviar.");
+      document.getElementById("endereco-nota")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     startSave(true);
@@ -2505,6 +2516,9 @@ export function PortalTriagemView({
           <div className="triagem-espera-body">
             <div className="triagem-espera-badge-row">
               <span className="triagem-badge-express">Atendimento Express Contratado</span>
+              {expressAtivo && !expressAtivo.prazoConclusaoEm && (
+                <span className="triagem-badge-sla">O prazo começa quando você enviar</span>
+              )}
               {expressAtivo?.prazoConclusaoEm && (
                 <span className="triagem-badge-sla">
                   Prazo de entrega: até {formatDateTime(expressAtivo.prazoConclusaoEm)}
@@ -2555,6 +2569,8 @@ export function PortalTriagemView({
           )}
         </Card>
       )}
+
+      {faltaEndereco && !mostrarResumo && <EnderecoNota valor={endereco} onChange={setEndereco} />}
 
       <AnimatePresence mode="wait">
       {mostrarResumo ? (

@@ -18,12 +18,12 @@ function emailConfigured() {
   return !!RESEND_API_KEY;
 }
 
-async function sendEmail(to: string, subject: string, html: string) {
+async function sendEmail(to: string, subject: string, html: string, replyTo?: string) {
   if (!emailConfigured() || !to) return { skipped: true };
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: RESEND_FROM, to, subject, html }),
+    body: JSON.stringify({ from: RESEND_FROM, to, subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -38,7 +38,7 @@ async function sendEmail(to: string, subject: string, html: string) {
 // também no e-mail de senha/primeiro acesso (ver EMAIL_PRIMEIRO_ACESSO_HTML
 // mais abaixo, colado manualmente no Supabase Auth porque aquele e-mail é
 // disparado pelo próprio Supabase, fora do código deste app).
-function buildEmailHtml(params: { greeting: string; bodyHtml: string; ctaLabel?: string; ctaUrl?: string }): string {
+function buildEmailHtml(params: { greeting: string; bodyHtml: string; ctaLabel?: string; ctaUrl?: string; preContratacao?: boolean }): string {
   const cta = params.ctaLabel && params.ctaUrl
     ? `<div style="margin-top:26px;padding-top:18px;border-top:1px solid #EFECE6;text-align:center;">
         <a href="${params.ctaUrl}" style="display:inline-block;background:#093726;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:13px;padding:11px 24px;border-radius:6px;">${params.ctaLabel}</a>
@@ -56,12 +56,12 @@ function buildEmailHtml(params: { greeting: string; bodyHtml: string; ctaLabel?:
         ${cta}
       </div>
       <div style="background:#F2EFE9;padding:18px 28px;text-align:center;font-size:11px;color:#758079;line-height:1.7;">
-        Este é um e-mail automático do <strong>Olá, Contador</strong>.<br>
+        ${params.preContratacao ? "Você recebeu este e-mail porque deixou uma mensagem no" : "Este é um e-mail automático do"} <strong>Olá, Contador</strong>.<br>
         Acesse <a href="https://www.olacontador.com.br" style="color:#093726;text-decoration:none;font-weight:600;">www.olacontador.com.br</a> para acompanhar seus atendimentos.
         <div style="margin-top:10px;">
           <a href="https://instagram.com/olacontador" style="color:#093726;text-decoration:none;font-weight:600;">@olacontador no Instagram</a>
-          &nbsp;·&nbsp;
-          <a href="${linkWhatsApp("Olá! Recebi um e-mail da Olá, Contador e quero falar com vocês.")}" style="color:#093726;text-decoration:none;font-weight:600;">WhatsApp ${HEXX_WHATSAPP_VISIVEL}</a>
+${params.preContratacao ? "" : `&nbsp;·&nbsp;
+          <a href="${linkWhatsApp("Olá! Recebi um e-mail da Olá, Contador e quero falar com vocês.")}" style="color:#093726;text-decoration:none;font-weight:600;">WhatsApp ${HEXX_WHATSAPP_VISIVEL}</a>`}
           &nbsp;·&nbsp;
           <a href="mailto:${OLA_EMAIL}" style="color:#093726;text-decoration:none;font-weight:600;">${OLA_EMAIL}</a>
         </div>
@@ -78,6 +78,20 @@ function whatsappConfigured() {
 }
 function whatsappOutboundConfigured() {
   return waTemplateConfigured();
+}
+
+// Resposta da equipe a quem deixou mensagem antes de contratar: sem o link do
+// WhatsApp, que é só para quem já é cliente.
+async function enviarRespostaContato(to: string, nome: string, resposta: string) {
+  const seguro = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = buildEmailHtml({
+    greeting: `Olá, ${seguro(nome.split(" ")[0])}!`,
+    bodyHtml: `<p style="white-space:pre-wrap">${seguro(resposta)}</p><p>Para continuar a conversa, é só responder este e-mail.</p>`,
+    ctaLabel: "Ver preços e contratar",
+    ctaUrl: "https://www.olacontador.com.br/precos",
+    preContratacao: true,
+  });
+  return sendEmail(to, "Sua dúvida no Olá, Contador", html, OLA_EMAIL);
 }
 
 async function sendWhatsApp(toPhone: string, body: string, options: { subject?: string } = {}) {
@@ -160,6 +174,7 @@ export {
   whatsappOutboundConfigured,
   anyConfigured,
   sendEmail,
+  enviarRespostaContato,
   sendWhatsApp,
   notifyCliente,
   notifyAdminNovaSolicitacao,

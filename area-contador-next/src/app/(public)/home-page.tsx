@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
-import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { AbrirChat } from "@/components/chat-site";
 import { Reveal, Carrossel } from "./carrossel";
 import { CasesShowcase } from "./cases-showcase";
 import { TimelineSteps } from "./timeline-steps";
@@ -27,39 +27,12 @@ import {
   Lock,
 } from "lucide-react";
 import styles from "./home.module.css";
+import { Topicos } from "./topicos";
 
 const PASSOS = [
   { n: "01", t: "Escolha o formato ideal", d: "Escolha o Atendimento Express para resolver hoje mesmo por mensagens, ou Agende um horário para conversar com calma por vídeo/chat." },
   { n: "02", t: "Envie seus dados direto pelo celular", d: "Tire foto dos documentos e conte o que houve direto no navegador — sem baixar nenhum aplicativo e sem formulários chatos." },
-  { n: "03", t: "Receba a solução e o parecer oficial", d: "Acompanhe cada etapa com o contador responsável até a regularização (média de resolução entre 24h e 48h)." },
-];
-
-const ASSUNTOS = [
-  "Malha fina do Imposto de Renda",
-  "CPF cancelado ou pendente",
-  "CNPJ inapto ou suspenso",
-  "Ganho de capital & imóveis (GCAP)",
-  "Serviços e parcelamentos MEI",
-  "Carnê-Leão & autônomos",
-  "Registro de Associações & Terceiro Setor",
-  "Apoio contábil para Advogados",
-];
-
-const MAIS_SERVICOS = [
-  "Apoio contábil para Advogados",
-  "Registro de Associações na Receita Federal",
-  "Abertura de processos e dossiês no e-CAC",
-  "Sociedades de Advogados (OAB)",
-  "Isenção de IRPF por moléstia",
-  "Desenquadramento de MEI",
-  "DARF em atraso",
-  "Criptomoedas & ações",
-  "Rendimentos do exterior & AdSense",
-  "Baixa de CNPJ com dívidas",
-  "Restituição travada na Receita",
-  "Certidão Negativa de Débitos (CND)",
-  "Declaração de espólio",
-  "Regularização de sócios & procurações",
+  { n: "03", t: "Receba a solução e o parecer oficial", d: "Acompanhe cada etapa com o contador responsável até a regularização (pessoa física e MEI em até 48 horas úteis)." },
 ];
 
 const CASOS = [
@@ -70,8 +43,8 @@ const CASOS = [
 ];
 
 const FAQ = [
-  { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), a equipe é a mesma e o nosso WhatsApp é o dela." },
-  { p: "Preciso agendar, ou consigo atendimento no mesmo dia?", r: "O plano Express foi feito exatamente pra isso — você é atendido no mesmo dia, sem precisar marcar horário. Se preferir, também dá pra agendar um horário específico." },
+  { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), e a equipe é a mesma." },
+  { p: "Preciso agendar? Em quanto tempo fica pronto?", r: "Não precisa agendar. Você contrata e envia o caso na hora. Para pessoa física e MEI, a conclusão é em até 48 horas úteis. Se preferir, também dá para agendar uma conversa." },
   { p: "Minha situação é urgente, tem prazo vencendo. E agora?", r: "Avise isso logo no início do atendimento. Casos com prazo apertado são priorizados imediatamente pelo contador responsável." },
   { p: "Tenho mais de um CNPJ. Preciso pagar um atendimento pra cada?", r: "Sim, cada CNPJ é tratado separadamente, porque a situação cadastral e fiscal de cada empresa é única." },
   { p: "Vocês atendem fora do horário comercial?", r: "Você pode enviar sua mensagem a qualquer hora — a análise do contador acontece dentro do prazo de resposta combinado." },
@@ -204,7 +177,7 @@ export function HomePage({
             </p>
 
             <div className={styles.heroActions}>
-              <Link className={styles.btnCoralGlow} href="/precos">
+              <Link className={styles.btnCoralGlow} href="#resolver">
                 <span>{ctaText}</span>
                 <ArrowRight size={18} />
               </Link>
@@ -216,13 +189,15 @@ export function HomePage({
             {/* Micro Badges de Confiança */}
             <div className={styles.heroTrustBadges}>
               <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Sem baixar nada</span>
-              <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Atendimento no mesmo dia</span>
+              <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Prazo informado antes de pagar</span>
               <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Contadores especialistas</span>
             </div>
 
           </div>
         </div>
       </section>
+
+      <Topicos />
 
       {/* COMO FUNCIONA */}
       <section id="como-funciona" className={styles.section}>
@@ -252,7 +227,7 @@ export function HomePage({
             <Carrossel className={styles.pricingGrid}>
               <div className={`${styles.priceCard} ${styles.featured}`}>
                 <span className={styles.featuredBadge}>Regularização de CPF</span>
-                <h3>Pessoa Física</h3>
+                <h3>Para Você</h3>
                 <div className={styles.modalities}>Atendimento Express</div>
                 <div className={styles.priceValue}>R$ {money(precos.pf)}</div>
                 <div className={styles.priceNote}>por atendimento Express — para regularizar CPF pendente, IRPF, malha fina e débitos individuais</div>
@@ -260,18 +235,18 @@ export function HomePage({
               </div>
               <div className={styles.priceCard}>
                 <span className={styles.featuredBadge} style={{ background: "#093726", color: "#60E0B4" }}>MEI & Simples Nacional</span>
-                <h3>Empresas 1</h3>
+                <h3>MEI e Simples</h3>
                 <div className={styles.modalities}>Atendimento Express</div>
                 <div className={styles.priceValue}>R$ {money(precos.pj)}</div>
                 <div className={styles.priceNote}>por atendimento Express — para parcelamentos de dívidas, guias DAS atrasadas e regularização de CNPJ</div>
                 <Link className={styles.btnPrimary} href="/agendar?plano=pj">Quero Regularizar meu CNPJ</Link>
               </div>
               <div className={styles.priceCard}>
-                <span className={styles.featuredBadge} style={{ background: "#1F2937", color: "#F3F4F6" }}>Empresas 2</span>
-                <h3>Empresas 2</h3>
+                <span className={styles.featuredBadge} style={{ background: "#1F2937", color: "#F3F4F6" }}>Sob medida</span>
+                <h3>Empresas sob medida</h3>
                 <div className={styles.modalities}>Para demandas estruturais e empresas de qualquer porte</div>
                 <div className={styles.priceValue}>R$ {money(precos.consulta)}</div>
-                <div className={styles.priceNote}>valor de referência, fechado por escrito — não sabe qual serviço é o seu? fale com a gente de graça</div>
+                <div className={styles.priceNote}>valor de referência, fechado por escrito — não sabe qual serviço é o seu? pergunte no chat</div>
                 <Link className={styles.btnPrimary} href="/precos#planos">Ver planos para empresas</Link>
               </div>
             </Carrossel>
@@ -289,47 +264,11 @@ export function HomePage({
               <div className={styles.pricingFooter}>
                 <div className={styles.pfItem}>
                   <Clock size={18} style={{ color: "#FF9C7E", flexShrink: 0 }} />
-                  <span><b>Resposta em até 24h</b></span>
+                  <span><b>Conclusão em até 48h úteis</b> para PF e MEI</span>
                 </div>
                 <div className={styles.pfItem}>
                   <CheckCircle2 size={18} style={{ color: "#34D399", flexShrink: 0 }} />
                   <span>Equipe de <b>contadores especialistas</b></span>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ÁREAS DE ATUAÇÃO */}
-      <section id="pra-que-serve" className={styles.section}>
-        <div className={styles.container}>
-          <Reveal>
-            <div className={styles.sectionHead}>
-              <span className={styles.sectionLabel}>Áreas de atuação</span>
-              <h2 className={styles.sectionTitle}>Veja onde podemos te ajudar</h2>
-            </div>
-          </Reveal>
-          <Reveal>
-            <div className={styles.bentoGrid}>
-              {ASSUNTOS.map((a) => (
-                <div className={styles.bentoCard} key={a}>{a}</div>
-              ))}
-            </div>
-          </Reveal>
-
-          {/* Faixa Ticker Marquee de Mais Especialidades */}
-          <Reveal>
-            <div className={styles.servicesTickerWrap}>
-              <div className={styles.servicesTickerLabel}>Também resolvemos:</div>
-              <div className={styles.servicesTickerTrack}>
-                <div className={styles.servicesTickerRow}>
-                  {[...MAIS_SERVICOS, ...MAIS_SERVICOS].map((servico, idx) => (
-                    <span key={idx} className={styles.serviceChip}>
-                      <span className={styles.chipDot} />
-                      {servico}
-                    </span>
-                  ))}
                 </div>
               </div>
             </div>
@@ -373,9 +312,9 @@ export function HomePage({
                   <div className={styles.check} style={{ background: "rgba(226, 91, 56, 0.12)", color: "#E25B38" }}>
                     <Zap size={18} />
                   </div>
-                  <h3>Atendimento Express no mesmo dia</h3>
+                  <h3>Comece hoje, sem marcar horário</h3>
                 </div>
-                <p className={styles.body}>Comece a resolver hoje mesmo. O contador analisa sua documentação e inicia os procedimentos nas primeiras horas.</p>
+                <p className={styles.body}>Envie o caso logo depois de contratar. O contador analisa a documentação e conclui dentro do prazo do serviço.</p>
               </GlowCard>
 
               <GlowCard className={styles.trustCard}>
@@ -481,7 +420,7 @@ export function HomePage({
           <Reveal>
             <div className={styles.faqHead}>
               <h2 className={styles.sectionTitle}>Dúvidas comuns</h2>
-              <p className={styles.faqSub}>Não achou sua pergunta aqui? <WhatsAppHexx variante="texto" mensagem="Olá! Vim pelo site da Olá, Contador e tenho uma dúvida.">Fale com a gente no WhatsApp</WhatsAppHexx>.</p>
+              <p className={styles.faqSub}>Não achou sua pergunta aqui? <AbrirChat>Pergunte no chat</AbrirChat>.</p>
             </div>
           </Reveal>
           <Reveal>
@@ -497,7 +436,7 @@ export function HomePage({
             <div className={styles.finalCta}>
               <h2>Pronto para tirar essa pendência da cabeça?</h2>
               <p>Fale agora com nossos contadores e resolva sua situação ainda hoje.</p>
-              <Link className={styles.btnCoralGlow} href="/precos">
+              <Link className={styles.btnCoralGlow} href="/descubra">
                 <span>Resolver meu caso agora</span>
                 <ArrowRight size={18} />
               </Link>

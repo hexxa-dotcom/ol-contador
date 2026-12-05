@@ -16,7 +16,7 @@ export default function TermosPage() {
       <main className="public-shell">
         <div className={styles.wrap}>
           <h1>Termos de Uso</h1>
-          <p className={styles.atualizado}>Última atualização: 3 de agosto de 2026</p>
+          <p className={styles.atualizado}>Última atualização: 5 de dezembro de 2026</p>
 
           <p>
             Estes termos regulam o uso da plataforma <strong>Olá, Contador</strong>, operada pela{" "}
@@ -51,6 +51,8 @@ export default function TermosPage() {
             </li>
             <li>O pagamento pode ser feito por <strong>Pix</strong>, com desconto, ou por <strong>cartão de crédito</strong>, à vista ou parcelado em até 3 vezes.</li>
             <li>O processamento é feito pelo Asaas. A contratação e, quando aplicável, a reserva do horário só são confirmadas após a confirmação do pagamento.</li>
+            <li>No atendimento sem horário marcado, o prazo informado para o serviço começa a contar quando você envia o caso e os documentos pela sua área, e é contado em dias úteis.</li>
+            <li>O valor cobre o serviço escolhido para uma situação, como um ano de declaração de imposto de renda. Outras pendências identificadas na análise são informadas antes, cobradas à parte com valor menor que o cheio (nos anos extras de imposto de renda, 20% de desconto) e só são executadas com a sua aprovação.</li>
             <li>O valor combinado é fixo para o escopo contratado. Se o seu caso exigir um trabalho maior, isso será informado e orçado antes de qualquer cobrança adicional.</li>
           </ul>
 

@@ -1,7 +1,8 @@
+import { textoCobertura } from "@/lib/cobertura";
 import Link from "next/link";
 import { adminClient } from "@/lib/supabase/admin";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
-import { WhatsAppHexx } from "@/components/whatsapp-hexx";
+import { AbrirChat } from "@/components/chat-site";
 import { FaqAccordion } from "../faq-accordion";
 import { PricingGrid } from "./pricing-grid";
 import { PassosComoFunciona } from "./passos-como-funciona";
@@ -32,11 +33,12 @@ function faqList(consultaCents: number) {
   return [
     { p: "Preciso entender de imposto para ser atendido?", r: 'Não. Você conta o que aconteceu com as suas palavras — "recebi uma carta assustadora", "vendi meu carro", "não declarei ano passado" — e anexa o que tiver. Traduzir a burocracia é o nosso trabalho, não o seu.' },
     { p: "O que é o relatório do atendimento?", r: "É um PDF assinado por contador com registro CRC dizendo o que aconteceu, o que foi feito e o que vem agora — como uma receita médica, só que do seu imposto. Fica guardado na sua área do cliente para baixar quando quiser." },
-    { p: "Como funciona o pagamento?", r: `Preço fixo, combinado antes, pago na hora de agendar — no Pix (com 5% de desconto) ou no cartão, em até 3x. Sem mensalidade e sem fidelidade: você paga pelo atendimento que usar. No plano Empresas 2, o valor de referência é ${formatReais(consultaCents)}, fechado por escrito antes de qualquer execução.` },
-    { p: "Não sei qual serviço do plano 'Empresas 2' é o meu — preciso pagar pra descobrir?", r: "Não. Se você tiver dúvida sobre qual serviço é o seu, fale com a gente pelo formulário de contato — a triagem do seu caso é gratuita e sem compromisso, e a gente te indica o caminho certo antes de qualquer cobrança." },
-    { p: "Em quanto tempo meu caso é resolvido?", r: "Para pessoa física, em até 24 horas — muitos casos se resolvem no mesmo dia. Para empresas, em até 48 horas. E você não fica no escuro: pela área do cliente acompanha cada etapa, do pré-atendimento ao relatório entregue." },
+    { p: "O que o valor cobre?", r: `${textoCobertura()} Nos anos extras de imposto de renda, o desconto é de 20%.` },
+    { p: "Como funciona o pagamento?", r: `Preço fixo, combinado antes, pago na hora de agendar — no Pix (com 5% de desconto) ou no cartão, em até 3x. Sem mensalidade e sem fidelidade: você paga pelo atendimento que usar. No plano Empresas sob medida, o valor de referência é ${formatReais(consultaCents)}, fechado por escrito antes de qualquer execução.` },
+    { p: "Não sei qual serviço do plano 'Empresas sob medida' é o meu — preciso pagar pra descobrir?", r: "Não. Pergunte no chat do site: a gente indica o serviço antes de qualquer cobrança. A análise do seu caso é feita depois da contratação." },
+    { p: "Em quanto tempo meu caso é resolvido?", r: "Para pessoa física e MEI, em até 48 horas úteis, contadas do envio dos documentos. Casos de empresas que dependem de órgãos públicos levam até 5 dias úteis ou mais; o prazo aparece na página do serviço. E você não fica no escuro: pela área do cliente acompanha cada etapa, do pré-atendimento ao relatório entregue." },
     { p: "E se eu ficar com dúvida depois?", r: "Você tem retorno grátis em até 7 dias após o atendimento. E como os próximos passos ficam por escrito no relatório, você não depende da memória — nem da nossa, nem da sua." },
-    { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), a equipe é a mesma e o nosso WhatsApp é o dela." },
+    { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), e a equipe é a mesma." },
   ];
 }
 
@@ -100,13 +102,15 @@ export default async function PrecosPage() {
                 Nossa equipe de contadores cuida de <b>qualquer tipo de caso fiscal</b> com a Receita Federal, CPF ou CNPJ. Mesmo que a sua situação seja atípica ou complexa, basta escolher o plano e descrever o que aconteceu no momento do agendamento.
               </p>
               <div className={styles.duvidaCasoRodape}>
+                <Link href="/descubra" className={styles.duvidaEmailLink} style={{ color: "#EE5F3A", fontWeight: 700 }}>
+                  Descubra o que você precisa &rarr;
+                </Link>
+                <span className={styles.duvidaDivisor}>·</span>
                 <Link href="/servicos" className={styles.duvidaEmailLink} style={{ color: "#EE5F3A", fontWeight: 700 }}>
                   Ver catálogo de serviços específicos &rarr;
                 </Link>
                 <span className={styles.duvidaDivisor}>·</span>
-                <WhatsAppHexx variante="texto" mensagem="Olá! Vim pelo site da Olá, Contador e tenho uma dúvida sobre o meu caso." className={styles.duvidaEmailLink}>
-                  Tirar dúvida no WhatsApp &rarr;
-                </WhatsAppHexx>
+                <AbrirChat className={styles.duvidaEmailLink} contexto="Está na página de preços com dúvida sobre o caso.">Tirar dúvida no chat &rarr;</AbrirChat>
               </div>
             </div>
           </div>
@@ -132,7 +136,7 @@ export default async function PrecosPage() {
                 <ArrowRight size={20} />
               </a>
               <div className={styles.ctaSubLink}>
-                ou <WhatsAppHexx variante="texto" mensagem="Olá! Vim pelo site da Olá, Contador e quero pedir um orçamento sob demanda.">peça um orçamento sob demanda</WhatsAppHexx>
+                ou <AbrirChat contexto="Quer um orçamento sob demanda." equipe>peça um orçamento sob demanda</AbrirChat>
               </div>
             </div>
           </section>

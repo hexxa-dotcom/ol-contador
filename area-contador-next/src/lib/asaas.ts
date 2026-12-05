@@ -71,6 +71,14 @@ async function asaasFetch(pathname: string, options: RequestInit = {}) {
 
 export const PAID_STATUSES = ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"];
 
+// Completa o endereço do cliente no Asaas (dado do tomador na nota fiscal).
+export async function atualizarEnderecoCliente(customerId: string, e: { cep: string; endereco: string; numero: string; bairro: string }) {
+  return asaasFetch(`/customers/${customerId}`, {
+    method: "PUT",
+    body: JSON.stringify({ postalCode: e.cep.replace(/\D/g, ""), address: e.endereco, addressNumber: e.numero, province: e.bairro }),
+  });
+}
+
 export async function createCustomer({
   name,
   cpfCnpj,
@@ -138,11 +146,13 @@ export async function createCardPayment({
   value,
   description,
   dueDate,
+  installmentCount,
 }: {
   customerId: string;
   value: number;
   description?: string;
   dueDate?: string;
+  installmentCount?: number;
 }) {
   return asaasFetch("/payments", {
     method: "POST",
@@ -152,6 +162,7 @@ export async function createCardPayment({
       value,
       description: description ? String(description).slice(0, 500) : undefined,
       dueDate: dueDate || new Date().toISOString().slice(0, 10),
+      ...(installmentCount && installmentCount > 1 ? { installmentCount, totalValue: value } : {}),
     }),
   });
 }
