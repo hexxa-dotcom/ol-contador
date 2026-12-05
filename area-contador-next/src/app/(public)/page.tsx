@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { adminClient } from "@/lib/supabase/admin";
 import { HomePage, type HeroBannerConfig } from "./home-page";
+import { ServicosDaCapa } from "./servicos-da-capa";
 
 export const metadata: Metadata = {
   title: { absolute: "Olá, Contador — Contabilidade sob demanda para seu caso" },
@@ -82,7 +83,7 @@ export default async function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdServico(pf, pj)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD_FAQ) }} />
-      <HomePage precos={{ pf, pj, consulta }} heroConfig={heroConfig} />
+      <HomePage precos={{ pf, pj, consulta }} heroConfig={heroConfig} mapaServicos={<ServicosDaCapa />} />
     </>
   );
 }

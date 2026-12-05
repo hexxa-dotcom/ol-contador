@@ -1,0 +1,31 @@
+.secao { padding: 64px 0; scroll-margin-top: 72px; }
+.caixa { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.titulo { font-family: var(--font-sans), "Plus Jakarta Sans", var(--font-hanken), sans-serif; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.03em; text-align: center; color: var(--pub-ink, #22312f); margin: 0 0 10px; text-wrap: balance; }
+.sub { text-align: center; color: var(--pub-ink-soft, #5a6b69); margin: 0 auto 32px; max-width: 520px; line-height: 1.55; }
+.grupos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+.grupo { position: relative; background: #fff; border: 1px solid var(--pub-line, #e4ddd3); border-radius: 20px; padding: 18px 12px 12px; color: var(--pub-ink, #22312f); }
+.chave { display: none; }
+.cabeca { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.cabeca label { display: flex; align-items: center; gap: 12px; padding: 0 10px 10px; pointer-events: none; }
+.icone { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: var(--pub-green-mist, #e6efed); color: var(--pub-green, #0c5446); }
+.seta { display: none; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista a { display: block; padding: 8px 10px; border-radius: 10px; font-size: 0.93rem; line-height: 1.4; color: var(--pub-ink-soft, #5a6b69); text-decoration: none; transition: background 0.15s, color 0.15s; }
+.lista a:hover, .lista a:focus-visible { background: var(--pub-green-mist, #e6efed); color: var(--pub-green, #0c5446); }
+.todos { text-align: center; margin: 24px 0 0; }
+.todos a { display: inline-flex; align-items: center; gap: 6px; color: var(--pub-green, #0c5446); font-weight: 700; text-decoration: underline; }
+
+@media (max-width: 760px) {
+  .secao { padding: 48px 0; }
+  .caixa { padding: 0 16px; }
+  .grupos { grid-template-columns: 1fr; gap: 10px; }
+  .grupo { padding: 8px; }
+  .chave { display: block; position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .cabeca label { padding: 6px 8px; cursor: pointer; pointer-events: auto; border-radius: 14px; }
+  .chave:focus-visible + .cabeca label { outline: 2px solid var(--pub-green, #0c5446); }
+  .seta { display: block; margin-left: auto; color: var(--pub-green, #0c5446); transition: transform 0.2s; }
+  .lista { display: none; padding-top: 6px; }
+  .chave:checked ~ .lista { display: block; }
+  .chave:checked + .cabeca .seta { transform: rotate(180deg); }
+  .lista a { padding: 11px 10px; }
+}

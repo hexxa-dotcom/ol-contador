@@ -102,9 +102,11 @@ function formatHeadline(text: string) {
 export function HomePage({
   precos,
   heroConfig: serverHeroConfig,
+  mapaServicos,
 }: {
   precos: { pf: number; pj: number; consulta: number };
   heroConfig?: HeroBannerConfig | null;
+  mapaServicos?: ReactNode;
 }) {
   const currentConfig = { ...DEFAULT_HERO_CONFIG, ...(serverHeroConfig || {}) };
   const texture = currentConfig.texture;
@@ -413,6 +415,8 @@ export function HomePage({
           </Reveal>
         </div>
       </section>
+
+      {mapaServicos}
 
       {/* DÚVIDAS COMUNS */}
       <section id="duvidas" className={styles.section}>
