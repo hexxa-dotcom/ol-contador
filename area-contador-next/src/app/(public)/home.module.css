@@ -1697,3 +1697,113 @@
 @media (max-width: 760px) {
   .casesCard { padding: 48px 20px; border-radius: 24px; }
 }
+
+/* =========================================================================
+   Visual leve (12/2026): botões em pílula, cartões lisos com borda fina,
+   sem brilhos, degradês de texto nem sombras pesadas. Fica no fim do
+   arquivo de propósito, para valer sobre as regras antigas acima.
+   ========================================================================= */
+
+/* Títulos: cor lisa no lugar do degradê */
+.heroGradientCoral { background: none; -webkit-text-fill-color: currentColor; color: #ff9c7e; font-weight: inherit; }
+
+/* Botão principal: pílula coral lisa */
+.btnCoralGlow {
+  background: var(--pub-coral, #ee5f3a);
+  border-radius: 999px;
+  padding: 15px 26px;
+  font-weight: 700;
+  box-shadow: none;
+  transition: background-color .2s ease, transform .15s ease;
+}
+.btnCoralGlow:hover { background: #d9502d; transform: none; box-shadow: none; }
+.btnCoralGlow:active { transform: scale(.97); }
+.btnCoralGlow svg { transition: transform .2s ease; }
+.btnCoralGlow:hover svg { transform: translateX(3px); }
+
+/* Botão secundário em fundo escuro: pílula transparente de contorno fino */
+.btnGhostGlass {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 999px;
+  padding: 15px 24px;
+  font-weight: 600;
+  transition: border-color .2s ease, background-color .2s ease, transform .15s ease;
+}
+.btnGhostGlass:hover { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .55); transform: none; }
+.btnGhostGlass:active { transform: scale(.97); }
+
+/* Como funciona */
+/* (passos ficam no timeline-steps.module.css) */
+
+/* Preços: cartões lisos, selo dentro do cartão, botões em pílula */
+.pricingGrid { align-items: stretch; gap: 20px; }
+.priceCard { border: 1px solid var(--pub-line, #e4ddd3); box-shadow: none; padding: 28px 24px; transition: border-color .2s ease; }
+.priceCard:hover { transform: none; box-shadow: none; border-color: rgba(12, 84, 70, .35); }
+.priceCard.featured { border: 1.5px solid var(--pub-coral, #ee5f3a); transform: none; box-shadow: none; }
+.priceCard.featured:hover { transform: none; box-shadow: none; border-color: var(--pub-coral, #ee5f3a); }
+.featuredBadge {
+  position: static;
+  transform: none;
+  align-self: flex-start;
+  margin-bottom: 18px;
+  background: var(--pub-green-mist, #e6efed);
+  color: var(--pub-green, #0c5446);
+  font-size: .8rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  box-shadow: none;
+}
+.priceCard.featured .featuredBadge { background: rgba(238, 95, 58, .1); color: #c2461f; }
+.priceCard .btnPrimary { border-radius: 999px; padding: 14px 20px; text-decoration: none !important; transition: background-color .2s ease, border-color .2s ease, transform .15s ease; }
+.priceCard .btnPrimary:active { transform: scale(.97); }
+.priceCard.featured .btnPrimary:hover { background: #d9502d; }
+.priceCard:not(.featured) .btnPrimary { background: transparent; color: var(--pub-green, #0c5446); border: 1px solid rgba(12, 84, 70, .35); }
+.priceCard:not(.featured) .btnPrimary:hover { background: rgba(12, 84, 70, .05); border-color: var(--pub-green, #0c5446); }
+@media (max-width: 840px) { .priceCard.featured:hover { transform: none; } }
+
+/* Confiança: cartões lisos, ícones na mesma cor */
+.trustCard { background: #fff; border: 1px solid var(--pub-line, #e4ddd3); box-shadow: none; padding: 28px; border-radius: 24px; transition: border-color .2s ease; }
+.trustCard:hover { transform: none; box-shadow: none; border-color: rgba(12, 84, 70, .35); }
+.trustBlock { gap: 14px; padding-bottom: 24px; }
+.trustCard .check { background: var(--pub-green-mist, #e6efed) !important; color: var(--pub-green, #0c5446) !important; width: 40px; height: 40px; border-radius: 999px; }
+.trustCard h3 { font-size: 1.1rem; font-weight: 700; }
+@media (max-width: 840px) { .trustCard { flex: 0 0 82vw; padding: 24px; } }
+
+/* Números e parecer */
+.stat:hover { transform: none; }
+.reportPreview { background: #fff; border: 1px solid var(--pub-line, #e4ddd3); box-shadow: none; border-radius: 24px; padding: 28px; gap: 28px; }
+.reportDoc { box-shadow: 0 0 0 1px var(--pub-line, #e4ddd3); border-radius: 12px; background: #fcfaf6; }
+
+/* Dúvidas: uma lista só, com divisórias */
+.faqWrap { gap: 0; background: #fff; border: 1px solid var(--pub-line, #e4ddd3); border-radius: 24px; overflow: hidden; }
+.faqItem { background: transparent; border: 0; border-bottom: 1px solid var(--pub-line, #e4ddd3); border-radius: 0; box-shadow: none; padding: 0; transition: background-color .2s ease; }
+.faqItem:last-child { border-bottom: 0; }
+.faqItem:hover { box-shadow: none; border-color: var(--pub-line, #e4ddd3); }
+.faqOpen { box-shadow: none; border-color: var(--pub-line, #e4ddd3); background: #fcfaf6; }
+.faqButton { padding: 20px 24px; gap: 16px; }
+.faqTitle { font-size: 1.05rem; font-weight: 700; padding-right: 0; }
+.faqIcon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--pub-line, #e4ddd3); }
+.faqIcon svg { width: 18px; height: 18px; }
+.faqOpen .faqIcon { color: var(--pub-green, #0c5446); border-color: rgba(12, 84, 70, .35); }
+.faqContent { padding: 0 24px 22px; font-size: 1rem; }
+@media (max-width: 760px) {
+  .faqButton { padding: 18px 18px; }
+  .faqTitle { font-size: 1rem; }
+  .faqContent { padding: 0 18px 20px; }
+}
+
+/* Chamada final e casos: verde liso, sem brilhos */
+.bannerBold::before, .bannerBold::after { display: none; }
+.bannerBold { background: var(--pub-green-deep, #07322a); border: 0; box-shadow: none; border-radius: 28px; }
+.pfItem { border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); border-radius: 999px; padding: 9px 16px; text-align: left; font-size: .9rem; }
+@media (max-width: 760px) { .pricingFooter { flex-direction: column; gap: 10px; } }
+.finalCta, .casesCard { background: var(--pub-green-deep, #07322a); border: 0; box-shadow: none; border-radius: 28px; }
+.finalCta::before, .finalCta::after, .casesCard::before, .casesCard::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btnCoralGlow, .btnGhostGlass, .priceCard .btnPrimary, .btnCoralGlow svg { transition: none; }
+  .btnCoralGlow:active, .btnGhostGlass:active, .priceCard .btnPrimary:active { transform: none; }
+}

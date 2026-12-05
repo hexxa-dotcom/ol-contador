@@ -18,7 +18,7 @@ import {
   ArrowRight, 
   ChevronRight, 
   FileText, 
-  Sparkles,
+  Info,
   Lock,
   RefreshCcw,
   CalendarCheck,
@@ -221,7 +221,7 @@ export default async function ServicoDetailPage({ params }: Props) {
               {/* SEÇÃO 1: SOBRE O ATENDIMENTO */}
               <section className={styles.contentBlock}>
                 <h2 className={styles.sectionHeading}>
-                  <Sparkles size={20} style={{ color: "#EE5F3A" }} />
+                  <Info size={20} style={{ color: "#0c5446" }} />
                   Sobre este Atendimento
                 </h2>
                 <p className={styles.sectionParagraph}>{servico.description}</p>
@@ -238,7 +238,7 @@ export default async function ServicoDetailPage({ params }: Props) {
               {/* SEÇÃO 2: O QUE ESTÁ INCLUSO */}
               <section className={styles.contentBlock}>
                 <h2 className={styles.sectionHeading}>
-                  <CheckCircle2 size={20} style={{ color: "#10B981" }} />
+                  <CheckCircle2 size={20} style={{ color: "#0c5446" }} />
                   O que está incluso no serviço
                 </h2>
                 <div className={styles.inclusoBox}>
@@ -256,7 +256,7 @@ export default async function ServicoDetailPage({ params }: Props) {
               {/* SEÇÃO 3: DOCUMENTOS NECESSÁRIOS */}
               <section className={styles.contentBlock}>
                 <h2 className={styles.sectionHeading}>
-                  <FolderOpen size={20} style={{ color: "#D97706" }} />
+                  <FolderOpen size={20} style={{ color: "#0c5446" }} />
                   Documentos necessários
                 </h2>
                 <div className={styles.documentosBox}>
@@ -274,7 +274,7 @@ export default async function ServicoDetailPage({ params }: Props) {
               {/* SEÇÃO 4: PASSO A PASSO */}
               <section className={styles.contentBlock}>
                 <h2 className={styles.sectionHeading}>
-                  <Clock size={20} style={{ color: "#EE5F3A" }} />
+                  <Clock size={20} style={{ color: "#0c5446" }} />
                   Como funciona o atendimento
                 </h2>
                 <div className={styles.timelineWrapper}>

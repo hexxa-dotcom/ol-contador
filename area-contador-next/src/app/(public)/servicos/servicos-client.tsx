@@ -109,7 +109,7 @@ export function ServicosClient({ servicos }: ServicosClientProps) {
             className={`${styles.filterBtn} ${categoriaAtiva === "todos" ? styles.filterBtnActive : ""}`}
             onClick={() => setCategoriaAtiva("todos")}
           >
-            Todos os Serviços
+            Todos os serviços
             <span className={styles.filterCount}>{contagens.todos}</span>
           </button>
 

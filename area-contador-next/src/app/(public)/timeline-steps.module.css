@@ -125,3 +125,16 @@
     transform: scale(1.1);
   }
 }
+
+/* Visual leve (12/2026): cartões lisos, sem sombra nem deslocamento */
+.stepContent { border: 1px solid var(--pub-line, #e4ddd3); box-shadow: none; padding: 24px 28px; transition: border-color .25s ease; }
+.stepMarker { box-shadow: none; transition: border-color .25s ease, color .25s ease, background-color .25s ease; }
+.stepRow:hover .stepMarker,
+.stepRow.stepActive .stepMarker { transform: none; box-shadow: none; background: #fff; }
+.stepRow:hover .stepContent,
+.stepRow.stepActive .stepContent { transform: none; box-shadow: none; border-color: rgba(238, 95, 58, .45); }
+.stepContent h3 { font-size: 1.2rem; font-weight: 700; }
+@media (max-width: 760px) {
+  .stepContent { padding: 20px; }
+  .stepRow:active .stepMarker { transform: none; }
+}

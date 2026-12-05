@@ -14,7 +14,6 @@ import { CountUp } from "./count-up";
 import { ProtocolCard } from "./protocol-card";
 
 import { FaqAccordion } from "./faq-accordion";
-import { GlowCard } from "@/components/ui/glow-card";
 import {
   ShieldCheck,
   ArrowRight,
@@ -233,18 +232,18 @@ export function HomePage({
                 <div className={styles.modalities}>Atendimento Express</div>
                 <div className={styles.priceValue}>R$ {money(precos.pf)}</div>
                 <div className={styles.priceNote}>por atendimento Express — para regularizar CPF pendente, IRPF, malha fina e débitos individuais</div>
-                <Link className={styles.btnPrimary} href="/agendar?plano=pf">Quero Regularizar meu CPF</Link>
+                <Link className={styles.btnPrimary} href="/agendar?plano=pf">Quero regularizar meu CPF</Link>
               </div>
               <div className={styles.priceCard}>
-                <span className={styles.featuredBadge} style={{ background: "#093726", color: "#60E0B4" }}>MEI & Simples Nacional</span>
+                <span className={styles.featuredBadge}>MEI & Simples Nacional</span>
                 <h3>MEI e Simples</h3>
                 <div className={styles.modalities}>Atendimento Express</div>
                 <div className={styles.priceValue}>R$ {money(precos.pj)}</div>
                 <div className={styles.priceNote}>por atendimento Express — para parcelamentos de dívidas, guias DAS atrasadas e regularização de CNPJ</div>
-                <Link className={styles.btnPrimary} href="/agendar?plano=pj">Quero Regularizar meu CNPJ</Link>
+                <Link className={styles.btnPrimary} href="/agendar?plano=pj">Quero regularizar meu CNPJ</Link>
               </div>
               <div className={styles.priceCard}>
-                <span className={styles.featuredBadge} style={{ background: "#1F2937", color: "#F3F4F6" }}>Sob medida</span>
+                <span className={styles.featuredBadge}>Sob medida</span>
                 <h3>Empresas sob medida</h3>
                 <div className={styles.modalities}>Para demandas estruturais e empresas de qualquer porte</div>
                 <div className={styles.priceValue}>R$ {money(precos.consulta)}</div>
@@ -302,52 +301,52 @@ export function HomePage({
         <div className={styles.container}>
           <Reveal>
             <div className={styles.sectionHead}>
-              <span className={styles.sectionLabel}>Segurança & Agilidade</span>
+              <span className={styles.sectionLabel}>Segurança e agilidade</span>
               <h2 className={styles.sectionTitle}>O que garante a sua tranquilidade</h2>
               <p className={styles.sectionDesc}>Sem pegadinhas, sem burocracia. Entenda como cuidamos da sua situação do início ao fim.</p>
             </div>
           </Reveal>
           <Reveal>
             <div className={styles.trustBlock}>
-              <GlowCard className={styles.trustCard}>
+              <div className={styles.trustCard}>
                 <div className={styles.trustCardHead}>
-                  <div className={styles.check} style={{ background: "rgba(226, 91, 56, 0.12)", color: "#E25B38" }}>
+                  <div className={styles.check}>
                     <Zap size={18} />
                   </div>
                   <h3>Comece hoje, sem marcar horário</h3>
                 </div>
                 <p className={styles.body}>Envie o caso logo depois de contratar. O contador analisa a documentação e conclui dentro do prazo do serviço.</p>
-              </GlowCard>
+              </div>
 
-              <GlowCard className={styles.trustCard}>
+              <div className={styles.trustCard}>
                 <div className={styles.trustCardHead}>
-                  <div className={styles.check} style={{ background: "rgba(37, 99, 235, 0.12)", color: "#2563EB" }}>
+                  <div className={styles.check}>
                     <Smartphone size={18} />
                   </div>
                   <h3>100% no navegador, sem baixar nada</h3>
                 </div>
                 <p className={styles.body}>Zero aplicativos ocupando espaço. Acesse sua área protegida por um link simples no celular ou PC com 1 toque.</p>
-              </GlowCard>
+              </div>
 
-              <GlowCard className={styles.trustCard}>
+              <div className={styles.trustCard}>
                 <div className={styles.trustCardHead}>
-                  <div className={styles.check} style={{ background: "rgba(16, 185, 129, 0.12)", color: "#10B981" }}>
+                  <div className={styles.check}>
                     <Lock size={18} />
                   </div>
-                  <h3>Contadores Especialistas &amp; Senhas temporárias</h3>
+                  <h3>Contadores especialistas e senhas temporárias</h3>
                 </div>
                 <p className={styles.body}>Profissionais dedicados e habilitados para o seu caso. Seus acessos fiscais nunca ficam salvos.</p>
-              </GlowCard>
+              </div>
 
-              <GlowCard className={styles.trustCard}>
+              <div className={styles.trustCard}>
                 <div className={styles.trustCardHead}>
-                  <div className={styles.check} style={{ background: "rgba(245, 158, 11, 0.12)", color: "#D97706" }}>
+                  <div className={styles.check}>
                     <FileText size={18} />
                   </div>
-                  <h3>Parecer Técnico Documentado</h3>
+                  <h3>Parecer técnico documentado</h3>
                 </div>
                 <p className={styles.body}>Tudo o que é feito vira um relatório formal assinado, com validade jurídica e registro CRC.</p>
-              </GlowCard>
+              </div>
             </div>
           </Reveal>
         </div>

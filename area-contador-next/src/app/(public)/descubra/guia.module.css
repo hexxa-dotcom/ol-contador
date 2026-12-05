@@ -38,12 +38,27 @@
   .pagina { padding: 24px 16px 56px; }
   .resumo { grid-template-columns: 1fr; }
 }
-.agendar { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; border-radius: 22px; border: 1px solid rgba(12, 84, 70, 0.18); background: linear-gradient(135deg, #ffffff 0%, #e9f4f0 100%); box-shadow: 0 12px 28px -18px rgba(12, 84, 70, 0.55); color: var(--pub-ink, #22312f) !important; text-decoration: none; text-align: left; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s; }
-.agendar:hover, .agendar:focus-visible { transform: translateY(-2px); border-color: var(--pub-green, #0c5446); box-shadow: 0 18px 34px -18px rgba(12, 84, 70, 0.6); }
-.agendar > svg { flex: none; color: var(--pub-green, #0c5446); }
-.agendarIcone { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--pub-green, #0c5446); color: #fff; }
-.agendarTexto { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.3; }
-.agendarTexto b { font-size: 1rem; font-weight: 800; }
-.agendarTexto small { font-size: 0.82rem; color: var(--pub-ink-soft, #5a6b69); }
-.agendarPreco { flex: none; padding: 7px 12px; border-radius: 99px; background: #fff; border: 1px solid rgba(12, 84, 70, 0.2); font-size: 0.92rem; font-weight: 800; color: var(--pub-green, #0c5446); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .agendar:hover { transform: none; } }
+.agendar { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px 10px 18px; border-radius: 999px; border: 1px solid rgba(238, 95, 58, 0.55); background: transparent; color: #c2461f !important; text-decoration: none; text-align: left; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease; }
+.agendar:hover, .agendar:focus-visible { background: rgba(238, 95, 58, 0.06); border-color: var(--pub-coral, #ee5f3a); }
+.agendar:active { transform: scale(0.98); }
+.agendar > svg { flex: none; }
+.agendarIcone { flex: none; display: grid; place-items: center; color: var(--pub-coral, #ee5f3a); }
+.agendarTexto { flex: 1; min-width: 0; display: grid; gap: 1px; line-height: 1.25; }
+.agendarTexto b { font-size: 0.98rem; font-weight: 700; }
+.agendarTexto small { font-size: 0.8rem; color: var(--pub-ink-soft, #5a6b69); }
+.agendarPreco { flex: none; padding: 6px 12px; border-radius: 999px; background: rgba(238, 95, 58, 0.1); font-size: 0.9rem; font-weight: 700; color: #c2461f; white-space: nowrap; }
+.principal { transition: background-color 0.2s ease, transform 0.15s ease; }
+.principal:hover { background: #d9502d; }
+.principal:active, .secundario:active { transform: scale(0.98); }
+.principal svg { transition: transform 0.2s ease; }
+.principal:hover svg { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .agendar, .principal, .principal svg { transition: none; } .agendar:active, .principal:active, .secundario:active { transform: none; } }
+.opcao { transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease; }
+.opcao:hover, .opcao:focus-visible { box-shadow: none; transform: none; background: #fcfaf6; }
+.opcao:active { transform: scale(0.99); }
+.icone { border-radius: 999px; }
+.bloco summary { list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.bloco summary::-webkit-details-marker { display: none; }
+.bloco summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--pub-line, #e4ddd3); color: var(--pub-green, #0c5446); font-weight: 500; line-height: 1; transition: transform 0.2s ease; }
+.bloco details[open] summary::after { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .bloco summary::after { transition: none; } }

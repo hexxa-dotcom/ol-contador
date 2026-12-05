@@ -7,8 +7,7 @@ import {
   CreditCard, 
   FileUp, 
   FileCheck, 
-  ArrowRight,
-  Sparkles
+  ArrowRight
 } from "lucide-react";
 import styles from "./precos.module.css";
 
@@ -42,11 +41,10 @@ export function PassosComoFunciona() {
     <section className={styles.passosSection}>
       <div className={styles.passosHeaderWrapper}>
         <div className={styles.passosEyebrow}>
-          <Sparkles size={14} style={{ color: "#FF9C7E" }} />
-          <span>Fluxo Transparente e Sem Burocracia</span>
+          <span>Sem burocracia</span>
         </div>
         <h1 className={styles.passosMainTitle}>
-          Como funciona seu atendimento em <span style={{ color: "#FF9C7E" }}>4 passos simples</span>
+          Como funciona seu atendimento em <span style={{ color: "var(--pub-coral, #ee5f3a)" }}>4 passos simples</span>
         </h1>
       </div>
 

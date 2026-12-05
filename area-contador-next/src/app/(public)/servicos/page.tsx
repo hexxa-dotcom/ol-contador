@@ -6,7 +6,6 @@ import {
   ShieldCheck, 
   Clock, 
   FileCheck2, 
-  Sparkles, 
   RefreshCcw,
   CheckCircle2
 } from "lucide-react";
@@ -87,13 +86,12 @@ export default function ServicosIndexPage() {
           {/* HERO SECTION */}
           <section className={styles.heroSection}>
             <div className={styles.heroBadge}>
-              <Sparkles size={14} />
-              Catálogo Completo Sob Demanda
+              Catálogo completo sob demanda
             </div>
 
             <h1 className={styles.heroTitle}>
-              Serviços Contábeis Especializados com{" "}
-              <span className={styles.heroTitleHighlight}>Preço Fixo</span>
+              Serviços contábeis especializados com{" "}
+              <span className={styles.heroTitleHighlight}>preço fixo</span>
             </h1>
 
             <p className={styles.heroSubtitle}>
@@ -104,7 +102,7 @@ export default function ServicosIndexPage() {
             <div className={styles.trustBar}>
               <div className={styles.trustItem}>
                 <ShieldCheck size={18} className={styles.trustIcon} />
-                <span>Contadores com CRC Ativo</span>
+                <span>Contadores com CRC ativo</span>
               </div>
               <div className={styles.trustItem}>
                 <Clock size={18} className={styles.trustIcon} />
@@ -112,11 +110,11 @@ export default function ServicosIndexPage() {
               </div>
               <div className={styles.trustItem}>
                 <FileCheck2 size={18} className={styles.trustIcon} />
-                <span>Parecer Formal em PDF</span>
+                <span>Parecer formal em PDF</span>
               </div>
               <div className={styles.trustItem}>
                 <RefreshCcw size={18} className={styles.trustIcon} />
-                <span>Retorno Grátis em até 7 Dias</span>
+                <span>Retorno grátis em até 7 dias</span>
               </div>
             </div>
           </section>

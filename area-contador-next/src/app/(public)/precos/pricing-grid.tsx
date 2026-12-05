@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { 
   CheckCircle2, 
-  Sparkles, 
   ArrowRight, 
   User, 
   Building2, 
@@ -130,7 +129,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           )}
 
           <div className={styles.planoHeader}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#0C5446", marginBottom: 4, display: "block" }}>Pessoa Física</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#0C5446", marginBottom: 4, display: "block" }}>Pessoa física</span>
             <div className={styles.planoNomeFlex}>
               <span className={styles.planoTitulo}>Para Você</span>
               <div className={styles.planoIconBadge}>
@@ -234,7 +233,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
             href="/agendar?plano=pf"
             className={`${styles.btnCard} ${selectedPlan === "pf" ? styles.btnCardSelected : styles.btnCardSecondary}`}
           >
-            <span>Quero Regularizar meu CPF</span>
+            <span>Quero regularizar meu CPF</span>
             <ArrowRight size={18} />
           </Link>
         </div>
@@ -246,7 +245,6 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
         >
           {selectedPlan === "pj" ? (
             <div className={`${styles.badgeSelecionado} ${styles.badgeCoral}`}>
-              <Sparkles size={14} />
               <span>MEI & Simples Nacional</span>
             </div>
           ) : (
@@ -256,7 +254,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           )}
 
           <div className={styles.planoHeader}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#FF9C7E", marginBottom: 4, display: "block" }}>Para Sua Empresa · Micro e Pequenas</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#FF9C7E", marginBottom: 4, display: "block" }}>Para sua empresa · micro e pequenas</span>
             <div className={styles.planoNomeFlex}>
               <span className={`${styles.planoTitulo} ${styles.textLight}`}>MEI e Simples</span>
               <div className={`${styles.planoIconBadge} ${styles.iconDark}`}>
@@ -344,7 +342,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
             href="/agendar?plano=pj"
             className={`${styles.btnCard} ${styles.btnCardCoral}`}
           >
-            <span>Quero Regularizar meu CNPJ</span>
+            <span>Quero regularizar meu CNPJ</span>
             <ArrowRight size={18} />
           </Link>
         </div>
@@ -366,7 +364,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           )}
 
           <div className={styles.planoHeader}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#C23F1F", marginBottom: 4, display: "block" }}>Para Sua Empresa · Todo Tipo de Empresa</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#C23F1F", marginBottom: 4, display: "block" }}>Para sua empresa · todo tipo de empresa</span>
             <div className={styles.planoNomeFlex}>
               <span className={styles.planoTitulo}>Empresas sob medida</span>
               <div className={styles.planoIconBadge}>

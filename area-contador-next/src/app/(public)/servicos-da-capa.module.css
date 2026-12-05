@@ -7,7 +7,7 @@
 .chave { display: none; }
 .cabeca { margin: 0; font-size: 1.05rem; font-weight: 800; }
 .cabeca label { display: flex; align-items: center; gap: 12px; padding: 0 10px 10px; pointer-events: none; }
-.icone { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: var(--pub-green-mist, #e6efed); color: var(--pub-green, #0c5446); }
+.icone { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 999px; background: var(--pub-green-mist, #e6efed); color: var(--pub-green, #0c5446); }
 .seta { display: none; }
 .lista { list-style: none; margin: 0; padding: 0; }
 .lista a { display: block; padding: 8px 10px; border-radius: 10px; font-size: 0.93rem; line-height: 1.4; color: var(--pub-ink-soft, #5a6b69); text-decoration: none; transition: background 0.15s, color 0.15s; }
