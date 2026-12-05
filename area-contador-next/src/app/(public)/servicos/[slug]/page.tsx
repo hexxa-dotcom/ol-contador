@@ -225,6 +225,11 @@ export default async function ServicoDetailPage({ params }: Props) {
                   Sobre este Atendimento
                 </h2>
                 <p className={styles.sectionParagraph}>{servico.description}</p>
+                {servico.guia && (
+                  <p className={styles.sectionParagraph}>
+                    <Link href={servico.guia.href} style={{ color: "#0c5446", fontWeight: 700, textDecoration: "underline" }}>{servico.guia.label} →</Link>
+                  </p>
+                )}
                 <div style={{ background: "#F1F5F9", padding: "14px 18px", borderRadius: "12px", fontSize: "14px", color: "#334155" }}>
                   <strong>Indicado para:</strong> {servico.publicoAlvo}
                 </div>

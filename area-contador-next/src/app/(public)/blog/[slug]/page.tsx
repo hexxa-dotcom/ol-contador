@@ -316,6 +316,12 @@ export default async function BlogPostPage({ params }: Props) {
                     </table>
                   </div>
                 )}
+
+                {section.links?.map((l) => (
+                  <p key={l.href} className={styles.articleParagraph}>
+                    <Link href={l.href} className={styles.linkNoTexto}>{l.label} →</Link>
+                  </p>
+                ))}
               </section>
             ))}
 

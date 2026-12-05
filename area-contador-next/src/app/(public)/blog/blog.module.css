@@ -806,3 +806,10 @@
     padding: 20px 18px;
   }
 }
+
+.linkNoTexto { color: #0c5446; font-weight: 700; text-decoration: underline; }
+
+/* O estilo global das tabelas do painel impede quebra de linha. */
+.articleTable th, .articleTable td { white-space: normal; }
+.articleTable td:last-child { min-width: 96px; }
+@media (max-width: 560px) { .articleTable th, .articleTable td { padding: 11px 12px; } }

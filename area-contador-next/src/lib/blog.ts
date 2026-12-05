@@ -28,6 +28,7 @@ export interface BlogSection {
   bullets?: string[];
   callout?: BlogCallout;
   table?: BlogTable;
+  links?: { href: string; label: string }[];
 }
 
 export interface BlogPost {
@@ -609,110 +610,200 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "como-calcular-ganho-de-capital-venda-imovel-gcap",
-    title: "Ganho de Capital na Venda de Imóveis: Como Calcular no GCAP, Prazos e Regras de Isenção",
+    title: "Ganho de Capital na Venda de Imóvel: Como Calcular, Isenções e DARF",
     seoTitle: "Ganho de capital na venda de imóvel: como calcular",
-    subtitle: "Entenda as alíquotas do imposto de renda sobre lucro imobiliário, a regra dos 180 dias e como emitir o DARF sem multas.",
-    excerpt: "Vendeu um imóvel e teve lucro? Saiba como apurar o Ganho de Capital no programa GCAP da Receita Federal, as hipóteses legais de isenção e os prazos fatais para pagamento do imposto.",
-    description: "Guia completo sobre Ganho de Capital na alienação de imóveis: como funciona o GCAP, prazos do DARF, fatores de redução da Lei 11.196/2005 e isenção de 180 dias.",
+    subtitle: "A conta passo a passo, com exemplo em reais, o que reduz o imposto, quem é isento e como pagar pelo programa GCAP.",
+    excerpt: "Vendeu um imóvel com lucro? Veja como calcular o ganho de capital com um exemplo em reais, quais despesas reduzem o imposto, quem tem isenção e até quando pagar.",
+    description: "Como calcular o ganho de capital na venda de imóvel: exemplo em reais, alíquotas, despesas que reduzem o imposto, isenções, GCAP e prazo do DARF.",
     category: "Imposto de Renda",
     categorySlug: "imposto-de-renda",
     publishedAt: "2026-09-05T09:00:00-03:00",
-    updatedAt: "2026-09-05T09:00:00-03:00",
-    readTime: "7 min de leitura",
+    updatedAt: "2026-12-05T12:00:00-03:00",
+    readTime: "9 min de leitura",
     author: {
       name: "Equipe Técnica Olá, Contador",
       role: "Contadores Certificados com CRC Ativo",
       crc: "CRC/SC 042819/O",
       bio: "Especialistas em tributação sobre patrimônio imobiliário e apuração de ganho de capital para pessoas físicas.",
     },
-    tags: ["ganho de capital", "gcap", "venda de imovel", "darf ganho de capital", "isencao 180 dias", "irpf"],
+    tags: ["ganho de capital", "ganho de capital venda de imovel", "gcap", "darf ganho de capital", "isencao ganho de capital", "fator de reducao", "irpf"],
     keyTakeaways: [
-      "O imposto sobre o lucro imobiliário NÃO é pago na declaração anual do ano seguinte, mas até o último dia útil do mês subsequente à venda.",
-      "A alíquota inicial é de 15% sobre o ganho de capital líquido para lucros de até R$ 5 milhões.",
-      "Quem vende imóvel residencial e compra outro residencial no Brasil em até 180 dias tem isenção total ou proporcional do IR.",
-      "Imóveis adquiridos até 1969 são totalmente isentos de ganho de capital, e imóveis comprados entre 1969 e 1988 possuem percentuais crescentes de redução.",
-      "Custos de corretagem, ITBI, reformas comprovadas com notas fiscais e juros de financiamento podem ser incorporados ao custo de aquisição para reduzir o imposto."
+      "A conta é: valor da venda (sem a corretagem paga por quem vendeu) menos o custo de aquisição.",
+      "O imposto vence no último dia útil do mês seguinte ao recebimento. Não espere a declaração anual.",
+      "As alíquotas começam em 15% (ganho de até R$ 5 milhões) e vão até 22,5%.",
+      "Há isenção para o único imóvel vendido por até R$ 440 mil e para quem usa o dinheiro em outro imóvel residencial em até 180 dias, cumpridas as condições.",
+      "Reformas, ITBI, escritura, registro e juros do financiamento podem reduzir o imposto, se comprovados."
     ],
     content: [
       {
         id: "o-que-e-ganho-de-capital",
-        heading: "1. O que é o Ganho de Capital e quando ele incide?",
+        heading: "1. O que é ganho de capital e quando pagar",
         paragraphs: [
-          "O Ganho de Capital é a diferença positiva entre o valor de alienação (venda) de um bem ou direito e o seu respectivo custo de aquisição (valor histórico declarado no IRPF).",
-          "Se você comprou um apartamento por R$ 300.000 e vendeu por R$ 500.000, o seu ganho de capital bruto é de R$ 200.000. Sobre essa parcela incide o Imposto de Renda da Pessoa Física (IRPF), apurado por meio do software oficial da Receita Federal: o GCAP (Programa de Ganhos de Capital)."
+          "Ganho de capital é o lucro na venda de um bem: a diferença positiva entre o valor da venda e o custo de aquisição. Na venda de imóvel por pessoa física, o Imposto de Renda é calculado sobre esse lucro, separado da declaração anual.",
+          "Este guia trata de pessoa física residente no Brasil. Empresas seguem regras próprias."
         ],
         callout: {
           type: "warning",
-          title: "Atenção ao Prazo Fatal do DARF",
-          text: "Muitos contribuintes erram achando que só pagarão o imposto na declaração de ajuste anual do ano seguinte. O imposto de ganho de capital deve ser pago até o último dia útil do mês seguinte ao do recebimento da venda. Atrasos geram multa diária de 0,33% até 20% mais juros pela taxa SELIC."
+          title: "Prazo para pagar",
+          text: "O imposto vence no último dia útil do mês seguinte ao recebimento. Em atraso, há multa de 0,33% por dia, limitada a 20%, mais juros."
+        }
+      },
+      {
+        id: "como-calcular",
+        heading: "2. Como calcular o ganho de capital na venda de imóvel",
+        paragraphs: [
+          "São quatro passos: some o custo de aquisição; tire do preço de venda a corretagem paga por você; subtraia o custo para achar o ganho; aplique os fatores de redução e a alíquota.",
+          "Exemplo: um apartamento comprado em março de 2016 e vendido em março de 2026, sem direito a isenção."
+        ],
+        table: {
+          headers: ["Etapa", "Valor"],
+          rows: [
+            ["Preço de compra", "R$ 300.000"],
+            ["ITBI, escritura e registro pagos na compra", "R$ 14.000"],
+            ["Reforma comprovada e declarada", "R$ 26.000"],
+            ["Custo de aquisição", "R$ 340.000"],
+            ["Preço de venda", "R$ 520.000"],
+            ["Menos a corretagem paga por quem vendeu", "R$ 30.000"],
+            ["Valor da venda para o cálculo", "R$ 490.000"],
+            ["Ganho de capital (490.000 menos 340.000)", "R$ 150.000"],
+            ["Fator de redução (FR2, 120 meses)", "≈ 0,6575"],
+            ["Base do imposto", "≈ R$ 98.629"],
+            ["Imposto de 15%", "≈ R$ 14.794"]
+          ]
+        },
+        callout: {
+          type: "info",
+          title: "Exemplo ilustrativo",
+          text: "No exemplo abaixo, o fator de redução baixa o imposto de R$ 22.500 para cerca de R$ 14.794. Os valores estão arredondados; o programa GCAP faz a conta exata com as datas reais."
+        }
+      },
+      {
+        id: "o-que-reduz-o-imposto",
+        heading: "3. Despesas que reduzem o imposto",
+        paragraphs: [
+          "Quando comprovados com documentos, estes gastos podem entrar no custo de aquisição do imóvel:"
+        ],
+        bullets: [
+          "Construção, ampliação e reforma com projeto aprovado pela prefeitura.",
+          "Pequenas obras, como pintura, reparos em pisos, azulejos, paredes e encanamentos.",
+          "ITBI, escritura e registro pagos por você na compra.",
+          "Corretagem da compra, se foi você quem pagou.",
+          "Juros e acréscimos pagos para adquirir o imóvel, como os do financiamento.",
+          "Obras públicas que beneficiaram o imóvel (calçamento, esgoto, rede elétrica) e contribuição de melhoria."
+        ],
+        callout: {
+          type: "tip",
+          title: "Declare no ano em que gastar",
+          text: "As despesas precisam de documento e devem aparecer na declaração de bens do ano em que foram feitas. A corretagem da venda, paga por você, é descontada direto do valor da venda."
         }
       },
       {
         id: "tabela-aliquotas-progressivas",
-        heading: "2. Tabela de Alíquotas do Ganho de Capital",
+        heading: "4. Alíquotas do imposto sobre ganho de capital",
         paragraphs: [
-          "Desde a edição da Lei nº 13.259/2016, as alíquotas de ganho de capital para pessoas físicas são progressivas de acordo com o montante do lucro apurado:"
+          "As alíquotas são progressivas: cada percentual vale para a parcela do ganho dentro da faixa (Lei 13.259/2016)."
         ],
         table: {
-          headers: ["Faixa de Ganho de Capital", "Alíquota do IRPF"],
+          headers: ["Parcela do ganho", "Alíquota"],
           rows: [
-            ["Até R$ 5.000.000,00", "15%"],
-            ["De R$ 5.000.000,01 até R$ 10.000.000,00", "17,5%"],
-            ["De R$ 10.000.000,01 até R$ 30.000.000,00", "20%"],
-            ["Acima de R$ 30.000.000,00", "22,5%"]
+            ["Até R$ 5 milhões", "15%"],
+            ["De R$ 5 milhões a R$ 10 milhões", "17,5%"],
+            ["De R$ 10 milhões a R$ 30 milhões", "20%"],
+            ["Acima de R$ 30 milhões", "22,5%"]
           ]
         }
       },
       {
-        id: "hipoteses-de-isencao-legal",
-        heading: "3. Principais hipóteses de isenção de imposto na venda",
+        id: "fatores-de-reducao",
+        heading: "5. Fatores de redução: o tempo diminui o imposto",
         paragraphs: [
-          "A legislação prevê situações específicas em que o contribuinte é dispensado do recolhimento de imposto de renda sobre o ganho imobiliário:",
-          "Conhecer essas exceções pode representar uma economia de dezenas de milhares de reais."
+          "A lei reduz o ganho tributável conforme a data da compra. As reduções se aplicam uma depois da outra, quando couberem:"
         ],
         bullets: [
-          "Regra dos 180 dias (Art. 39 da Lei 11.196/2005): Isenção total ou proporcional para quem vende imóvel residencial e utiliza todo o produto da venda na aquisição de outro imóvel residencial no Brasil dentro do prazo improrrogável de 180 dias. Esse benefício só pode ser usufruído uma vez a cada 5 anos.",
-          "Venda de único imóvel até R$ 440.000: Isento se o valor de venda for igual ou inferior a R$ 440 mil, desde que o contribuinte não tenha realizado outra alienação de imóvel nos últimos 5 anos.",
-          "Bens de pequeno valor: Vendas de bens e direitos cujo valor total seja igual ou inferior a R$ 35.000 no mês são isentas.",
-          "Imóveis adquiridos até 1969: Totalmente isentos por lei.",
-          "Fatores de redução (FR1 e FR2): Imóveis adquiridos entre 1969 e 1988, ou entre 1988 e 2005, contam com coeficientes de redução que diminuem expressivamente a base de cálculo."
+          "Imóvel adquirido até 1969: redução de 100%.",
+          "Adquirido de 1970 a 1988: redução de 95% (1970) até 5% (1988), caindo 5 pontos por ano.",
+          "FR1 = 1 / 1,0060 elevado aos meses entre janeiro de 1996 (ou a compra, se posterior) e novembro de 2005, para imóveis adquiridos até essa data.",
+          "FR2 = 1 / 1,0035 elevado aos meses entre dezembro de 2005 (ou a compra, se posterior) e a venda."
+        ]
+      },
+      {
+        id: "hipoteses-de-isencao-legal",
+        heading: "6. Isenção de ganho de capital na venda de imóvel",
+        paragraphs: [
+          "As situações mais comuns em que não há imposto, ou ele é menor:"
+        ],
+        bullets: [
+          "Único imóvel vendido por até R$ 440 mil, desde que não tenha havido outra venda de imóvel nos últimos 5 anos. Em copropriedade, o limite considera a parte de cada um; em bens comuns do casal, o imóvel inteiro.",
+          "Uso do dinheiro da venda de imóvel residencial em outro imóvel residencial no Brasil em até 180 dias (detalhes abaixo).",
+          "Bem de pequeno valor: vendas de até R$ 35 mil no mês, somando os bens da mesma natureza vendidos no mesmo mês.",
+          "Imóvel adquirido até 1969."
+        ]
+      },
+      {
+        id: "regra-dos-180-dias",
+        heading: "7. Regra dos 180 dias: o que vale e o que não vale",
+        paragraphs: [
+          "O prazo conta da data do contrato de venda. Se usar só parte do dinheiro, o imposto incide proporcionalmente sobre o que não foi aplicado. O benefício pode ser usado uma vez a cada 5 anos."
+        ],
+        bullets: [
+          "Vale: comprar imóvel residencial pronto, em construção ou na planta, no Brasil.",
+          "Vale: quitar, no todo ou em parte, a dívida da compra a prazo de um imóvel residencial no Brasil que você já tem.",
+          "Não vale: comprar terreno, ou só vaga de garagem.",
+          "Não vale: construir, reformar ou fazer benfeitorias em imóvel seu.",
+          "Não vale: quitar empréstimo separado da compra, como o feito com um parente.",
+          "A corretagem paga por você não precisa ser reaplicada: ela não faz parte do produto da venda."
         ],
         callout: {
-          type: "tip",
-          title: "Despesas que Reduzem o Imposto",
-          text: "Você tem o direito legal de abater da base de cálculo: a comissão de corretagem imobiliária comprovada, o imposto ITBI pago na compra, custos com escritura e registro de imóveis, e benfeitorias/reformas comprovadas com notas fiscais desde que incorporadas à declaração de bens."
+          type: "warning",
+          title: "Se o prazo passar",
+          text: "O imposto é cobrado com juros contados a partir do 2º mês depois do recebimento. A multa também retroage se o pagamento não for feito em até 210 dias contados do contrato de venda."
         }
       },
       {
         id: "passo-a-passo-apuracao-gcap",
-        heading: "4. Passo a passo para apurar no programa GCAP",
+        heading: "8. GCAP: como apurar, pagar o DARF e declarar",
         paragraphs: [
-          "O preenchimento do GCAP exige atenção aos detalhes para não cair na malha fina nem pagar tributo a mais:",
-          "1. Faça o download do programa GCAP correspondente ao ano-calendário da alienação.",
-          "2. Cadastre a operação na aba 'Bens Imóveis', informando dados da matrícula, cartório, data de aquisição e custo original.",
-          "3. Informe se houve parcelamento ou pagamento à vista.",
-          "4. Se for utilizar a isenção dos 180 dias, assinale o campo específico informando a intenção de compra do novo imóvel.",
-          "5. O programa calculará o imposto devido e emitirá o DARF com código de receita 4600.",
-          "6. Na declaração anual de ajuste seguinte, basta importar o arquivo gerado pelo GCAP direto no programa do IRPF."
+          "O GCAP é o programa gratuito da Receita Federal para apurar o ganho de capital. Use a versão do ano em que a venda aconteceu."
+        ],
+        bullets: [
+          "Baixe o programa no site da Receita Federal.",
+          "Cadastre o imóvel, as datas, o custo de aquisição, o valor da venda e a corretagem.",
+          "Informe se o recebimento foi à vista ou parcelado.",
+          "Se for usar a regra dos 180 dias, marque a opção no próprio demonstrativo. Ela não pode ser desfeita.",
+          "Emita o DARF (código 4600) e pague até o vencimento.",
+          "Na declaração do ano seguinte, importe os dados do GCAP para o programa do Imposto de Renda."
+        ],
+        links: [
+          { href: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/pgd/gcap", label: "Baixar o GCAP no site da Receita Federal" },
+          { href: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf", label: "Fonte: Perguntas e Respostas do IRPF 2026 (Receita Federal)" },
+          { href: "/servicos/ganho-de-capital-gcap-imoveis", label: "Quer que um contador faça a apuração? Veja o serviço" }
         ]
       }
     ],
     faqs: [
       {
-        question: "Vendi meu imóvel parcelado, quando pago o DARF?",
-        answer: "No caso de venda a prazo ou em parcelas, o ganho de capital é tributado proporcionalmente a cada mês em que a parcela for recebida pelo vendedor."
+        question: "Até quando pago o imposto sobre a venda do imóvel?",
+        answer: "Até o último dia útil do mês seguinte ao recebimento, com DARF no código 4600. O imposto não é deixado para a declaração anual."
       },
       {
-        question: "Posso usar a isenção dos 180 dias para quitar financiamento de imóvel existente?",
-        answer: "Sim, a Receita Federal alterou seu entendimento recente (Instrução Normativa RFB nº 2.070/2022) permitindo que o valor da venda seja utilizado na quitação total ou amortização de financiamento imobiliário residencial pré-existente no prazo de 180 dias."
+        question: "Vendi meu imóvel parcelado, quando pago?",
+        answer: "Na venda a prazo, o ganho é tributado na proporção das parcelas recebidas em cada mês."
       },
       {
-        question: "E se eu não conseguir comprar o novo imóvel dentro dos 180 dias?",
-        answer: "Se o prazo expirar sem a compra, o imposto se torna exigível retroativamente à data original da venda, incidindo multa de mora e juros SELIC acumulados desde o mês subsequente à alienação."
+        question: "Posso usar a isenção dos 180 dias para quitar um financiamento?",
+        answer: "Sim, para quitar no todo ou em parte a dívida da compra a prazo de um imóvel residencial no Brasil que você já possui, dentro dos 180 dias. Empréstimo separado da compra não conta."
       },
       {
-        question: "Como um contador pode me ajudar no ganho de capital?",
-        answer: "O contador analisa sua escritura, contratos e comprovantes de reforma para maximizar todas as deduções legais possíveis e aplicar corretamente os fatores de redução, evitando que você pague imposto indevido ou seja autuado pela Receita."
+        question: "E se eu não usar o dinheiro dentro dos 180 dias?",
+        answer: "O imposto passa a ser cobrado com juros a partir do 2º mês depois do recebimento. A multa também é contada de lá se o pagamento não for feito em até 210 dias do contrato de venda."
+      },
+      {
+        question: "Quem vende o único imóvel precisa pagar?",
+        answer: "Não, se o valor da venda for de até R$ 440 mil e não tiver havido outra venda de imóvel nos últimos 5 anos."
+      },
+      {
+        question: "Como um contador pode ajudar no ganho de capital?",
+        answer: "Ele confere escrituras, contratos e comprovantes, verifica as despesas e reduções que cabem no seu caso, preenche o GCAP e entrega o DARF."
       }
     ],
     relatedSlugs: [
@@ -723,9 +814,9 @@ export const BLOG_POSTS: BlogPost[] = [
     cta: {
       badge: "Apuração de Ganho de Capital",
       title: "Vendeu um imóvel ou está planejando vender?",
-      description: "Nossa equipe calcula seu GCAP com parecer técnico assinado, aplica todas as deduções e isenções legais e emite sua memória de cálculo.",
+      description: "Nossa equipe calcula seu ganho de capital no GCAP, verifica as deduções e isenções que cabem no seu caso e entrega o DARF com a memória de cálculo.",
       buttonText: "Apurar meu ganho de capital (R$ 199)",
-      buttonHref: "/precos?servico=irpf"
+      buttonHref: "/servicos/ganho-de-capital-gcap-imoveis"
     }
   },
   {

@@ -29,6 +29,7 @@ export interface ServicoItem {
   }[];
   faqs: ServicoFaq[];
   serviceParam: string; // Parâmetro para enviar para /agendar ou /checkout
+  guia?: { href: string; label: string }; // artigo do blog sobre o tema
 }
 
 export const SERVICOS: ServicoItem[] = [
@@ -180,6 +181,7 @@ export const SERVICOS: ServicoItem[] = [
   },
   {
     slug: "ganho-de-capital-gcap-imoveis",
+    guia: { href: "/blog/como-calcular-ganho-de-capital-venda-imovel-gcap", label: "Leia o guia: como calcular o ganho de capital, com exemplo" },
     title: "Apuração de Ganho de Capital (GCAP) na Venda de Imóveis e Bens",
     shortTitle: "Ganho de Capital (GCAP)",
     subtitle: "Cálculo do imposto sobre lucro imobiliário, aplicação das isenções de 180 dias, fatores de redução e emissão do DARF.",
