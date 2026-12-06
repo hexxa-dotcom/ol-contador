@@ -1134,6 +1134,7 @@ export function AtendimentoView({
   const [notaRascunho, setNotaRascunho] = useState("");
   const [notasMapa, setNotasMapa] = useState<Record<string, string>>({});
   const [salvandoNota, setSalvandoNota] = useState(false);
+  const [excluidosFila, setExcluidosFila] = useState<string[]>([]);
   useEffect(() => {
     const guardado = window.localStorage.getItem("chat-lateral");
     setLateralAberta(guardado ? guardado === "1" : window.innerWidth >= 1320);
@@ -1169,6 +1170,8 @@ export function AtendimentoView({
     }).catch(() => null);
     if (resposta?.ok) {
       setMessages((itens) => itens.filter((item) => !(item.cliente_id === cliente.id && (canal === "whatsapp" ? item.canal === "whatsapp" : item.canal !== "whatsapp"))));
+      if (canal === "chat") setExcluidosFila((ids) => [...ids, cliente.id]);
+      setSelectedClientId(null);
       feedback("Conversa excluída.");
     } else {
       feedback("Não foi possível excluir a conversa.");
@@ -1273,6 +1276,7 @@ export function AtendimentoView({
   const [isSending, startSending] = useTransition();
   const chatClients = clientsData.clients
     .filter((client) => !client.arquivado_em)
+    .filter((client) => !excluidosFila.includes(client.id))
     .filter(
       (client) =>
         messages.some((message) => message.cliente_id === client.id) ||

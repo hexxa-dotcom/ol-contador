@@ -60,6 +60,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "delete_failed" }, { status: 400 });
       }
       apagadas = count ?? 0;
+      // Sem mensagens, o cliente ainda aparecia na fila pelo status: tira da fila.
+      if (canal === "chat") await admin.from("clientes").update({ status: "inativo" }).eq("id", clienteId).in("status", ["active", "pending", "waiting", "locked"]);
     } else {
       const assunto = typeof body?.assunto === "string" ? body.assunto : null;
       let consulta = admin.from("caixa_postal").delete({ count: "exact" }).eq("cliente_ref", clienteId);
