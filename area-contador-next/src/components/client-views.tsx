@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BadgeCheck, CalendarCheck, CalendarClock, CalendarPlus, Camera, Check, CheckCheck,
-  CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, Copy, CreditCard, Download, Eye, EyeOff, FileCheck2, FileDown, FilePlus2,
+  CheckCircle2, Smartphone, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, Copy, CreditCard, Download, Eye, EyeOff, FileCheck2, FileDown, FilePlus2,
   FileText, HelpCircle, History as HistoryIcon, Inbox, KeyRound, Landmark, ListChecks, Lock, Mail, MapPin, MessageCircle, Mic, Phone, Play, QrCode, Search, Send, ShieldAlert, ShieldCheck, Sparkles, Square, Star, Trash2, Upload, UserRound, Volume2, X, Zap,
 } from "lucide-react";
 import { Badge, Button, Card, EmptyState, Input } from "@/components/ui/primitives";
@@ -15,6 +15,7 @@ import { attachTriagemAudio, avisarDocumentoEnviado, getDocumentDownloadUrl, mar
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { EnderecoNota } from "@/components/endereco-nota";
+import { GuiaInstalacao, useAppInstalado } from "@/components/instalar-app";
 import { enderecoCompleto, type Endereco } from "@/lib/endereco";
 import { documentoOpcional } from "@/lib/triagemServicos";
 import { acharAssunto, completude, type TriagemAssunto, type TriagemPergunta, type TriagemRegras } from "@/lib/triagemCatalogo";
@@ -410,6 +411,51 @@ function PortalAgendaFiscalCard({ obrigacoes }: { obrigacoes: PortalObrigacao[] 
   );
 }
 
+// Etapa "instale o app": só no celular, some se o app já estiver instalado e
+// pode ser pulada ou marcada como feita (guardado por aparelho, não é grave
+// repetir em outro).
+function PortalInstalarAppCard({ clientId }: { clientId: string }) {
+  const storageKey = `oc_app_instalado_${clientId}`;
+  const instalado = useAppInstalado();
+  const [resolvido, setResolvido] = useState<boolean | null>(null);
+  const [celular, setCelular] = useState(false);
+  const [guia, setGuia] = useState(false);
+
+  useEffect(() => {
+    setResolvido(window.localStorage.getItem(storageKey) === "true");
+    setCelular(window.matchMedia("(pointer: coarse), (max-width: 820px)").matches);
+  }, [storageKey]);
+
+  if (instalado !== false || resolvido !== false || !celular) return null;
+
+  function resolver() {
+    window.localStorage.setItem(storageKey, "true");
+    setResolvido(true);
+  }
+
+  return (
+    <>
+      <Card className="portal-tile criar-senha-card instalar-app-card">
+        <div className="card-heading">
+          <div>
+            <Smartphone size={18} />
+            <strong>Instale o app no seu celular</strong>
+          </div>
+          <button type="button" className="icon-dismiss" aria-label="Agora não" onClick={resolver}>
+            <X size={15} />
+          </button>
+        </div>
+        <p>Acompanhe o atendimento e converse com o contador com um toque, direto da tela inicial. Leva menos de um minuto.</p>
+        <div className="instalar-app-acoes">
+          <Button onClick={() => setGuia(true)}>Ver como instalar</Button>
+          <button type="button" className="instalar-app-link" onClick={resolver}>Já instalei</button>
+        </div>
+      </Card>
+      {guia && <GuiaInstalacao onFechar={() => setGuia(false)} onInstalado={resolver} />}
+    </>
+  );
+}
+
 // Card dispensável "criar senha". `senhaDefinida` vem do banco
 // (clientes.senha_definida) — fonte de verdade real, não mais só um flag no
 // localStorage: assim, uma vez criada a senha, o card some pra sempre, em
@@ -636,6 +682,9 @@ export function PortalDashboardView({ data, onNavigate }: { data: PortalData; on
 
       {/* CARD DE CRIAR SENHA (DISPENSÁVEL) */}
       <PortalCriarSenhaCard clientId={data.client.id} senhaDefinida={data.client.senhaDefinida} />
+
+      {/* ETAPA: INSTALAR O APP (CELULAR, PODE PULAR) */}
+      <PortalInstalarAppCard clientId={data.client.id} />
 
       {/* LINHA DO TEMPO DO ATENDIMENTO */}
       <PortalTimelineCard data={data} />

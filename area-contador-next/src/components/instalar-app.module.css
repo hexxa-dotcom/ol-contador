@@ -48,29 +48,107 @@
 }
 
 .folha h2 {
-  margin: 0 40px 6px 0;
+  margin: 0 40px 12px 0;
   font-size: 20px;
   font-weight: 800;
   color: #22312f;
 }
 
-.folha p {
-  margin: 0 0 14px;
+.folha h3 {
+  margin: 16px 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #093726;
+}
+
+.motivos {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.motivos li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   font-size: 14px;
-  color: #5a6b69;
+  line-height: 1.45;
+  color: #3b4b49;
 }
 
-.folha ol {
+.motivoIcone {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #e6f3ee;
+  color: #0c5446;
+}
+
+.passos {
   margin: 0 0 18px;
-  padding-left: 20px;
-  list-style: decimal;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
 }
 
-.folha li {
-  margin-bottom: 10px;
+.passos li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
   font-size: 15px;
   line-height: 1.5;
   color: #22312f;
+}
+
+.numero {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #093726;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.icone {
+  display: inline-flex;
+  vertical-align: middle;
+  padding: 3px 5px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background: #f1f4f3;
+  color: #093726;
+}
+
+.nota {
+  margin: 10px 0 0;
+  font-size: 13px;
+  text-align: center;
+  color: #5a6b69;
+}
+
+.secundario {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  color: #0c5446;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .fechar {
@@ -90,6 +168,11 @@
 }
 
 .ok {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
   width: 100%;
   min-height: 48px;
   border: 0;
