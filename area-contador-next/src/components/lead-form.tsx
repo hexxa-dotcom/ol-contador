@@ -65,7 +65,7 @@ export function LeadForm({
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "14px 16px", borderRadius: 12, border: `1px solid ${corBorda}`, color: corTexto }}>
         <CheckCircle2 size={18} color="#34D399" />
-        <span style={{ fontSize: 13, fontWeight: 600 }}>Recebemos seu pedido! Vamos entrar em contato em breve.</span>
+        <span style={{ fontSize: 13, fontWeight: 600 }}>Recebemos seu pedido! Você será respondido em até 48 horas, por e-mail ou WhatsApp.</span>
       </div>
     );
   }

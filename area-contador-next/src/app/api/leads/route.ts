@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import * as notify from "@/lib/notify";
 import { adminClient } from "@/lib/supabase/admin";
 import { alertarEquipe } from "@/lib/alertas";
 import { checarRateLimit } from "@/lib/rateLimit";
@@ -60,6 +61,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "nao_foi_possivel_enviar" }, { status: 502 });
   }
 
+  if (email.includes("@")) await notify.confirmarContatoRecebido(email, nome).catch(() => null);
   await alertarEquipe(admin, `Contato novo no site: ${nome}`, [`WhatsApp: ${telefone || "—"}`, `E-mail: ${email || "—"}`, mensagem.slice(0, 300)]);
 
   return NextResponse.json({ ok: true, id: data.id });

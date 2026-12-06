@@ -10200,3 +10200,240 @@ details.public-cobre summary span { font-size: 13px; text-decoration: underline;
 .chat-sem-reuniao-acoes { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
 .chat-sem-reuniao-acoes button { width: 100%; justify-content: center; gap: 8px; border-radius: 999px !important; background: #0C5446 !important; color: #fff !important; min-height: 48px; }
 .chat-sem-reuniao-link { text-align: center; font-size: 14.5px; font-weight: 600; color: #0C5446; text-decoration: underline; text-underline-offset: 3px; }
+/* Chat do contador: fila com hora e etiqueta, separador de dia */
+.queue-real-list .queue-linha-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.queue-real-list .queue-linha-topo strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-real-list .queue-quando { flex-shrink: 0; font-size: 11px; color: #8a9593; font-weight: 500; }
+.queue-real-list .queue-tag { display: inline-block; margin-top: 3px; font-style: normal; font-size: 10.5px; font-weight: 600; color: #0C5446; background: #E3EEEA; border-radius: 999px; padding: 1px 8px; width: fit-content; }
+.chat-dia-separador { display: flex; justify-content: center; margin: 14px 0 6px; }
+.chat-dia-separador span { font-size: 11.5px; font-weight: 600; color: #5A6B69; background: rgba(255,255,255,.85); border: 1px solid #E4DDD3; border-radius: 999px; padding: 3px 12px; }
+.chat-message.seguida { margin-top: -6px; }
+.chat-sem-reuniao-tag { margin-left: 10px; font-size: 11px; font-weight: 600; color: #0C5446; background: #E3EEEA; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.queue-real-list > button > span.attention { flex: 0 0 auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #EE5F3A; color: #fff; border: 0; font-size: 11px; font-weight: 700; }
+/* Caixa do cliente: confirmação de mensagem recebida */
+.caixa-recebida { display: flex; gap: 10px; align-items: flex-start; margin: 10px auto 4px; max-width: 520px; padding: 12px 14px; border-radius: 16px; background: #E3EEEA; color: #0C5446; font-size: 13.5px; line-height: 1.45; }
+.caixa-recebida svg { flex-shrink: 0; margin-top: 2px; }
+.caixa-recebida strong { font-weight: 700; }
+
+/* ==========================================================
+   Painel do contador: tema leve da marca (papel, verde e coral)
+   Só no modo claro; o modo escuro continua como estava.
+   ========================================================== */
+.app-shell:not(.portal-shell):not(.dark-mode) {
+  --background: #FAF7F2;
+  --bg-app: #FAF7F2;
+  --bg-surface-subtle: #F4F0E9;
+  --bg-surface-hover: #F1ECE4;
+  --pine-soft: #F4F0E9;
+  --muted: #EFEAE2;
+  --pill-track: #EFEAE2;
+  --border: #ECE6DC;
+  --card-border: #ECE6DC;
+  --glass-border: #ECE6DC;
+  --border-subtle: #ECE6DC;
+  --border-default: #E4DDD3;
+  --border-strong: #D8D0C4;
+  --chat-line: #ECE6DC;
+  --foreground: #22312F;
+  --text-primary: #22312F;
+  --text-secondary: #3E4E4C;
+  --text-muted: #6B7A78;
+  --muted-foreground: #6B7A78;
+  --primary: #0C5446;
+  --primary-hover: #07322A;
+  --pine: #0C5446;
+  --dark-accent: #0C5446;
+  --dark-gradient: linear-gradient(135deg, #0C5446 0%, #07322A 100%);
+  --radius-card: 22px;
+  --radius-panel: 26px;
+  --radius-soft: 16px;
+  --shadow: 0 1px 2px rgba(34, 49, 47, 0.04), 0 8px 24px rgba(34, 49, 47, 0.04);
+  background: #FAF7F2;
+}
+.app-shell:not(.portal-shell):not(.dark-mode) .workspace,
+.app-shell:not(.portal-shell):not(.dark-mode) .topbar { background: #FAF7F2; }
+/* Menu lateral: item ativo em pílula verde clara */
+.app-shell:not(.portal-shell):not(.dark-mode) .sidebar { background: #FAF7F2; border-right-color: #ECE6DC; }
+.app-shell:not(.portal-shell):not(.dark-mode) .sidebar nav button { border-radius: 999px; color: #5A6B69; }
+.app-shell:not(.portal-shell):not(.dark-mode) .sidebar nav button:hover { background: #F1ECE4; color: #22312F; }
+.app-shell:not(.portal-shell):not(.dark-mode) .sidebar nav button.active { background: #E3EEEA; color: #0C5446; border-color: transparent; box-shadow: none; }
+.app-shell:not(.portal-shell):not(.dark-mode) .sidebar nav button.active svg { color: #0C5446; }
+.app-shell:not(.portal-shell):not(.dark-mode) .nav-group-label { color: #9AA5A3; font-weight: 600; }
+/* Cartões e botões */
+.app-shell:not(.portal-shell):not(.dark-mode) .card { border-radius: 22px; border-color: #ECE6DC; box-shadow: 0 1px 2px rgba(34, 49, 47, 0.04); }
+.app-shell:not(.portal-shell):not(.dark-mode) .button,
+.app-shell:not(.portal-shell):not(.dark-mode) button.button { border-radius: 999px; }
+/* Botão principal: contorno verde, texto verde (legível; o preenchido fica para ações de destaque). */
+.app-shell:not(.portal-shell):not(.dark-mode) .button:not(.secondary):not(.ghost):not(.icon):not(.danger):not(.coral):not(.cta):not(.orange-action):not(.floating-notification) { background: #fff; border-color: #0C5446; color: #0C5446; }
+.app-shell:not(.portal-shell):not(.dark-mode) .button:not(.secondary):not(.ghost):not(.icon):not(.danger):not(.coral):not(.cta):not(.orange-action):not(.floating-notification):hover:not(:disabled) { background: #E3EEEA; border-color: #07322A; color: #07322A; }
+.app-shell:not(.portal-shell):not(.dark-mode) .avatar { background: #0C5446; color: #fff; }
+.app-shell:not(.portal-shell):not(.dark-mode) .input,
+.app-shell:not(.portal-shell):not(.dark-mode) input.input,
+.app-shell:not(.portal-shell):not(.dark-mode) select.input { border-radius: 14px; border-color: #E4DDD3; }
+.app-shell:not(.portal-shell):not(.dark-mode) .search-field { border-radius: 999px; }
+/* Chat */
+.app-shell:not(.portal-shell):not(.dark-mode) .chat-layout { border-radius: 26px; border-color: #ECE6DC; }
+.app-shell:not(.portal-shell):not(.dark-mode) .chat-messages { background: #F7F3ED; }
+.app-shell:not(.portal-shell):not(.dark-mode) .chat-message > div { border-radius: 18px; }
+.app-shell:not(.portal-shell):not(.dark-mode) .chat-message.agent > div { background: #0C5446; }
+.app-shell:not(.portal-shell):not(.dark-mode) .chat-message.client > div { background: #fff; border-color: #ECE6DC; }
+.app-shell:not(.portal-shell):not(.dark-mode) .chat-tool-rail button.active { background: #E3EEEA; color: #0C5446; }
+.app-shell:not(.portal-shell):not(.dark-mode) .queue-real-list > button.selected { background: #F4F0E9; box-shadow: inset 3px 0 0 #0C5446; }
+.app-shell:not(.portal-shell):not(.dark-mode) .chat-shortcuts button { border-radius: 999px; background: #fff; border-color: #E4DDD3; color: #3E4E4C; }
+.app-shell:not(.portal-shell):not(.dark-mode) .composer .input,
+.app-shell:not(.portal-shell):not(.dark-mode) .composer input { border-radius: 999px; }
+.chat-tool-rail button { position: relative; }
+.chat-tool-badge { position: absolute; top: 4px; right: 8px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #EE5F3A; color: #fff; font-size: 10px; font-weight: 700; font-style: normal; display: inline-flex; align-items: center; justify-content: center; }
+/* Caixa e Site abertos dentro de Mensagens */
+.chat-embed { flex: 1; min-width: 0; overflow: auto; padding: 20px 22px; background: #FAF7F2; }
+.chat-embed > .view-stack { gap: 16px; }
+.chat-layout > .chat-embed { grid-column: 2 / -1; height: 100%; }
+
+/* ==========================================================
+   Ficha do processo (estilo Trello): painel que desliza da direita,
+   conteúdo à esquerda e andamento/mensagens/anotações à direita.
+   ========================================================== */
+.dialog-backdrop:has(> .tarefa-dialog) { justify-content: flex-end; align-items: stretch; padding: 12px; background: rgba(34, 49, 47, 0.28); backdrop-filter: blur(2px); }
+.tarefa-dialog.fila-detalhes-dialog { width: min(1180px, 94vw); max-height: none; height: 100%; border-radius: 26px; background: #FAF7F2; border: 1px solid #ECE6DC; padding: 22px 24px; animation: tarefa-entra .34s cubic-bezier(.16, 1, .3, 1); }
+@keyframes tarefa-entra { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tarefa-dialog .dialog-head h2 { font-size: 22px; letter-spacing: -0.01em; color: #22312F; }
+.tarefa-colunas { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
+.tarefa-colunas > .tarefa-body { overflow-y: auto; padding-right: 4px; grid-template-columns: 1fr 1fr; }
+.tarefa-dialog .tarefa-secao { background: #fff; border-color: #ECE6DC; border-radius: 20px; }
+.tarefa-dialog .tarefa-secao h3, .tarefa-bloco h3 { font-size: 13px; font-weight: 700; color: #22312F; margin: 0 0 10px; }
+.tarefa-atividade { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
+.tarefa-bloco { background: #fff; border: 1px solid #ECE6DC; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.tarefa-bloco textarea.input { width: 100%; resize: vertical; min-height: 64px; border-radius: 14px; padding: 10px 12px; font: inherit; font-size: 13.5px; }
+.tarefa-bloco .button { align-self: flex-end; border-radius: 999px; }
+.tarefa-etapas { display: flex; flex-direction: column; gap: 4px; }
+.tarefa-etapas button { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-radius: 999px; background: transparent; color: #5A6B69; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; transition: background .2s ease, color .2s ease; }
+.tarefa-etapas button:hover { background: #F4F0E9; color: #22312F; }
+.tarefa-etapas button.atual { background: #E3EEEA; color: #0C5446; }
+.tarefa-etapas button.feita { color: #0C5446; }
+.tarefa-etapa-bolinha { width: 10px; height: 10px; border-radius: 999px; border: 2px solid #D8D0C4; flex-shrink: 0; transition: all .2s ease; }
+.tarefa-etapas button.feita .tarefa-etapa-bolinha { background: #0C5446; border-color: #0C5446; }
+.tarefa-etapas button.atual .tarefa-etapa-bolinha { background: #EE5F3A; border-color: #EE5F3A; box-shadow: 0 0 0 4px rgba(238, 95, 58, 0.16); }
+.tarefa-canal { display: flex; gap: 4px; padding: 4px; background: #F4F0E9; border-radius: 999px; }
+.tarefa-canal button { flex: 1; border: 0; background: transparent; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 600; color: #5A6B69; cursor: pointer; transition: background .2s ease; }
+.tarefa-canal button.ativo { background: #fff; color: #0C5446; box-shadow: 0 1px 3px rgba(34, 49, 47, 0.08); }
+.tarefa-conversa { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tarefa-conversa li { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
+.tarefa-conversa li.do-cliente { background: #F4F0E9; color: #22312F; margin-right: 24px; }
+.tarefa-conversa li.da-equipe { background: #E3EEEA; color: #0C5446; margin-left: 24px; }
+.tarefa-conversa small { font-size: 11px; color: #7A8886; }
+.tarefa-link { align-self: flex-start; border: 0; background: none; padding: 0; color: #0C5446; font-weight: 600; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tarefa-notas { margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 1.5; color: #3E4E4C; max-height: 220px; overflow-y: auto; }
+.tarefa-vazio { color: #8A9593; font-size: 12.5px; }
+@media (max-width: 960px) {
+  .tarefa-colunas { grid-template-columns: 1fr; overflow-y: auto; }
+  .tarefa-colunas > .tarefa-body { overflow: visible; grid-template-columns: 1fr; }
+  .dialog-backdrop:has(> .tarefa-dialog) { padding: 0; }
+  .tarefa-dialog.fila-detalhes-dialog { width: 100%; border-radius: 0; }
+}
+
+/* Kanban mais leve: coluna se acende ao arrastar, card some suave */
+.app-shell:not(.dark-mode) .kanban-column { background: #F4F0E9; border-color: #ECE6DC; border-radius: 22px; transition: background .25s ease, box-shadow .25s ease; }
+.kanban-column.is-alvo { background: #E3EEEA !important; box-shadow: inset 0 0 0 2px rgba(12, 84, 70, 0.35); }
+.kanban-items { min-height: 120px; }
+.kanban-item { border-radius: 18px; transition: box-shadow .2s ease, opacity .2s ease, transform .2s ease; will-change: transform; }
+.kanban-item:hover { box-shadow: 0 6px 18px rgba(34, 49, 47, 0.08); }
+.kanban-item.is-arrastando { opacity: .45; }
+.kanban-item:active { cursor: grabbing; }
+/* Sublinhado do menu: mais lento e macio (antes .28s) */
+.sidebar:not(.collapsed) nav button > span:not(.badge)::after { transition: transform .6s cubic-bezier(0.22, 1, 0.36, 1) !important; }
+
+/* Início: "Para fazer agora" em fichas compactas */
+.inicio-agora { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.inicio-agora-item { display: flex; align-items: center; gap: 14px; padding: 18px; border: 1px solid #ECE6DC; border-radius: 22px; background: #fff; text-align: left; cursor: pointer; transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease, border-color .25s ease; }
+.inicio-agora-item:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(34, 49, 47, 0.07); border-color: #E4DDD3; }
+.inicio-agora-icone { width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #F4F0E9; color: #5A6B69; flex-shrink: 0; }
+.inicio-agora-item.tem .inicio-agora-icone { background: #FDE9E2; color: #D9532F; }
+.inicio-agora-texto { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.inicio-agora-texto strong { font-size: 24px; line-height: 1.1; font-weight: 800; color: #22312F; }
+.inicio-agora-item:not(.tem) .inicio-agora-texto strong { color: #B8C0BE; }
+.inicio-agora-texto > span { font-size: 13.5px; font-weight: 600; color: #3E4E4C; }
+.inicio-agora-texto small { font-size: 12px; color: #8A9593; }
+.inicio-agora-item.tem .inicio-agora-texto small { color: #0C5446; font-weight: 600; }
+.tasks-dashboard-layout { grid-template-columns: 1fr !important; }
+@media (max-width: 1100px) { .inicio-agora { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .inicio-agora { grid-template-columns: 1fr; } }
+
+/* ===== Atendimentos: fila com prévia, concluídos e quadro limpo ===== */
+.fila-atendimento-list:has(.fila-cartoes){background:transparent;border:0;box-shadow:none;padding:0}
+.fila-cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.fila-cartao{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid #ECE6DC;border-radius:20px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(34,49,47,.04);transition:box-shadow .25s ease,transform .25s ease}
+.fila-cartao:hover{box-shadow:0 10px 28px -14px rgba(12,84,70,.28);transform:translateY(-1px)}
+.fila-cartao-topo{display:flex;align-items:center;gap:8px}
+.fila-cartao-topo small{margin-left:auto;color:#5A6B69;font-size:12px}
+.fila-cartao-pos{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;background:#F3EFE8;color:#22312F;font-size:12px;font-weight:700}
+.fila-cartao-servico{margin:0;font-size:16px;line-height:1.3;color:#22312F;font-weight:700}
+.fila-cartao-cliente{display:flex;align-items:center;gap:10px}
+.fila-cartao-cliente div{display:flex;flex-direction:column;min-width:0}
+.fila-cartao-cliente strong{font-size:14px;color:#22312F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fila-cartao-cliente small{font-size:12px;color:#5A6B69}
+.fila-cartao-avatar{flex:0 0 auto;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:999px;background:#E3EEEA;color:#0C5446;font-size:12px;font-weight:700}
+.fila-cartao-pedido{margin:0;padding:10px 12px;border-radius:14px;background:#FAF7F2;color:#22312F;font-size:13px;line-height:1.5}
+.fila-cartao-pedido.vazio{color:#8A9694;font-style:italic}
+.fila-cartao-dados{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+.fila-cartao-dados div{min-width:0}
+.fila-cartao-dados dt{font-size:11.5px;color:#8A9694;margin-bottom:2px}
+.fila-cartao-dados dd{margin:0;font-size:13px;color:#22312F;font-weight:600}
+.fila-cartao-situacao{align-self:flex-start;font-size:12px;padding:4px 10px;border-radius:999px;background:#FDF1E6;color:#A4501F}
+.fila-cartao-situacao.pronto{background:#E3EEEA;color:#0C5446}
+.fila-cartao-acoes{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.fila-cartao-acoes > *{flex:1;justify-content:center}
+.concluidos-lista{display:flex;flex-direction:column;gap:4px}
+.concluidos-filtros{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.concluidos-filtros input{flex:1;min-width:220px}
+.concluidos-filtros select{width:auto;min-width:180px}
+.concluidos-total{color:#5A6B69;font-size:13px;margin-left:auto}
+.concluidos-linha{display:grid;grid-template-columns:34px minmax(0,1.6fr) 110px 200px 100px auto;align-items:center;gap:14px;padding:12px 10px;border-radius:14px;transition:background .2s ease}
+.concluidos-linha:hover{background:#FAF7F2}
+.concluidos-quem{display:flex;flex-direction:column;min-width:0}
+.concluidos-quem strong{font-size:14px;color:#22312F}
+.concluidos-quem span{font-size:12.5px;color:#5A6B69;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concluidos-linha small{color:#5A6B69;font-size:12.5px}
+@media (max-width:900px){.concluidos-linha{grid-template-columns:34px 1fr auto}.concluidos-linha small{display:none}}
+.kanban-responsavel{display:inline-flex;align-self:flex-start;font-size:12px;padding:3px 10px;border-radius:999px;background:#E3EEEA;color:#0C5446}
+.kanban-responsavel.vazio{background:#F3EFE8;color:#8A9694}
+.tarefa-cancelar{margin-top:10px;background:none;border:0;padding:0;color:#B4462A;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tarefa-cancelar:disabled{opacity:.5}
+
+/* Item selecionado sem sublinhado: o fundo já mostra onde você está. O sublinhado fica só no passar do mouse. */
+.sidebar:not(.collapsed) nav button.active > span:not(.badge)::after { transform: scaleX(0) !important; }
+.tabs-underline { display: none !important; }
+.agenda-day-title-row h3 { text-transform: none !important; }
+.calendar-month-nav strong::first-letter { text-transform: uppercase; }
+.calendar-month-nav strong { text-transform: none !important; }
+
+/* Agenda: cores da marca, cantos arredondados e dia de hoje em verde */
+.app-shell:not(.dark-mode) .record-date,
+.app-shell:not(.dark-mode) .appointment-card-row .record-date { background: #E3EEEA; color: #0C5446; box-shadow: none; border-radius: 14px; }
+.app-shell:not(.dark-mode) .record-date strong { font-size: 13px; color: #0C5446; }
+.app-shell:not(.dark-mode) .record-date small { color: #5A6B69; font-size: 10px; }
+.app-shell:not(.dark-mode) .calendar-weekdays { border-radius: 18px 18px 0 0; background: #FAF7F2; border-color: #ECE6DC; }
+.app-shell:not(.dark-mode) .calendar-month-grid { border-radius: 0 0 18px 18px; border-color: #ECE6DC; background: #ECE6DC; }
+.app-shell:not(.dark-mode) .calendar-month-grid > button:hover { background: #FAF7F2; }
+.app-shell:not(.dark-mode) .calendar-month-grid > button.selected { background: #F4F8F6; box-shadow: inset 0 0 0 2px #0C5446; }
+.app-shell:not(.dark-mode) .calendar-month-grid > button.outside { background: #FAF7F2; }
+.app-shell:not(.dark-mode) .cal-items-list small { background: #E3EEEA; color: #0C5446; border-radius: 999px; padding: 2px 7px; }
+.appointment-actions-wrap { display: flex; align-items: center; gap: 8px; }
+.agenda-config-card .form-grid { max-width: none; margin: 0; width: 100%; }
+.agenda-config-card .form-grid label { display: flex; flex-direction: column; gap: 6px; }
+.agenda-config-card .form-grid input, .agenda-config-card .form-grid select { width: 100%; }
+.agenda-config-card .button { white-space: nowrap; }
+
+/* Ficha do cliente: menu de abas como pílula do tamanho do conteúdo, nas cores da marca */
+.client-dossier .dossier-tabs { align-self: flex-start; width: max-content; max-width: calc(100% - 48px); background: #F3EFE8; border-color: #ECE6DC; box-shadow: none; }
+.client-dossier .dossier-tabs button { color: #5A6B69; font-weight: 600; }
+.client-dossier .dossier-tabs button:hover { background: rgba(255,255,255,.7); color: #22312F; }
+.client-dossier .dossier-tabs button.active { color: #0C5446; background: #fff; box-shadow: 0 1px 4px rgba(34,49,47,.08); font-weight: 700; }
+.app-shell:not(.dark-mode) .client-dossier .dossier-body { background: #FAF7F2 !important; }
+.app-shell:not(.dark-mode) .client-dossier .dossier-body > section,
+.app-shell:not(.dark-mode) .client-dossier .dossier-body .card { border-radius: 20px; border-color: #ECE6DC; }
+/* Formulários ocupam a largura do cartão (antes ficavam espremidos no meio) */
+.app-shell:not(.portal-shell) .form-grid { max-width: none; margin: 0; width: 100%; }
+.app-shell:not(.portal-shell) .form-grid > label { display: flex; flex-direction: column; gap: 6px; }
+.app-shell:not(.portal-shell) .form-grid > label > input, .app-shell:not(.portal-shell) .form-grid > label > select { width: 100%; }
+.kanban.integral-kanban { grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 16px; }
+.integral-kanban .kanban-column { border-radius: 22px; }

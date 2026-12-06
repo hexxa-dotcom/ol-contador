@@ -94,6 +94,19 @@ async function enviarRespostaContato(to: string, nome: string, resposta: string)
   return sendEmail(to, "Sua dúvida no Olá, Contador", html, OLA_EMAIL);
 }
 
+// Confirmação automática para quem escreveu pelo site: ninguém fica no vácuo.
+async function confirmarContatoRecebido(to: string, nome: string) {
+  const seguro = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = buildEmailHtml({
+    greeting: `Olá, ${seguro(nome.split(" ")[0] || "tudo bem")}!`,
+    bodyHtml: `<p>Recebemos sua mensagem. Um contador da nossa equipe vai responder em até <strong>48 horas</strong>, por este e-mail ou pelo WhatsApp que você informou.</p><p>Se quiser adiantar, é só responder este e-mail com mais detalhes ou documentos.</p>`,
+    ctaLabel: "Ver preços e contratar",
+    ctaUrl: "https://www.olacontador.com.br/precos",
+    preContratacao: true,
+  });
+  return sendEmail(to, "Recebemos sua mensagem · Olá, Contador", html, OLA_EMAIL);
+}
+
 async function sendWhatsApp(toPhone: string, body: string, options: { subject?: string } = {}) {
   if (!whatsappOutboundConfigured() || !toPhone) return { skipped: true };
   const result = await sendWhatsAppTemplate(toPhone, { subject: options.subject, body });
@@ -175,6 +188,7 @@ export {
   anyConfigured,
   sendEmail,
   enviarRespostaContato,
+  confirmarContatoRecebido,
   sendWhatsApp,
   notifyCliente,
   notifyAdminNovaSolicitacao,

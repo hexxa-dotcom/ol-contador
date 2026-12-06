@@ -941,7 +941,7 @@ export function PortalAtendimentoView({
         const result = await sendPortalMailMessage({ assunto: "", mensagem: value });
         if (result.ok) {
           setText("");
-          feedback("Mensagem enviada. Ela está na área Mensagens e a resposta vem em até 1 dia útil.");
+          feedback("Mensagem enviada. Ela está na área Mensagens e a resposta vem em até 48 horas.");
         } else {
           feedback(result.message);
         }
@@ -1100,7 +1100,7 @@ export function PortalAtendimentoView({
             <strong>O chat ao vivo é do atendimento com reunião</strong>
             <p>
               No serviço que você contratou, o contador resolve seu caso pelos documentos e informações enviados, sem conversa ao vivo.
-              Se precisar falar com a equipe, escreva em Mensagens: a resposta vem em até 1 dia útil.
+              Se precisar falar com a equipe, escreva em Mensagens: a resposta vem em até 48 horas.
             </p>
             <div className="chat-sem-reuniao-acoes">
               {onNavigate && (
@@ -1133,7 +1133,7 @@ export function PortalAtendimentoView({
                 <div>
                   <strong>Seu atendimento ainda não começou</strong>
                   <p>
-                    O chat ao vivo abre no horário marcado. Se escrever agora, sua mensagem vai para a área Mensagens (resposta em até 1 dia útil).
+                    O chat ao vivo abre no horário marcado. Se escrever agora, sua mensagem vai para a área Mensagens (resposta em até 48 horas).
                     {lock.proximo?.date && lock.proximo?.time && (
                       <> Marcado para {formatDate(lock.proximo.date)} às {lock.proximo.time}.</>
                     )}
@@ -1150,7 +1150,7 @@ export function PortalAtendimentoView({
                 <Inbox size={18} />
                 <div>
                   <strong>Respondemos pela área Mensagens</strong>
-                  <p>Pode escrever aqui: sua mensagem vai para lá e a resposta vem em até 1 dia útil.</p>
+                  <p>Pode escrever aqui: sua mensagem vai para lá e a resposta vem em até 48 horas.</p>
                 </div>
               </>
             )}
@@ -3530,6 +3530,7 @@ export function PortalCaixaPostalView({ clientId, mailbox: initialMailbox }: { c
         setTexto("");
         setThreadAtiva(assunto);
         setModo("thread");
+        feedback("Recebemos sua mensagem! Você será respondido em até 48 horas.");
       } else {
         feedback(result.message);
       }
@@ -3548,7 +3549,7 @@ export function PortalCaixaPostalView({ clientId, mailbox: initialMailbox }: { c
               <span className={`portal-tile-badge ${threadEncerrada ? "ok" : "pending"}`}>{threadEncerrada ? "Encerrado" : "Em aberto"}</span>
             ) : undefined
           }
-          description="Comunicação com o escritório contábil — resposta em até 1 dia útil."
+          description="Comunicação com o escritório contábil — resposta em até 48 horas."
           action={
             <button type="button" className="portal-back-btn" onClick={() => setModo("inbox")}>
               <ArrowLeft size={16} />
@@ -3567,6 +3568,16 @@ export function PortalCaixaPostalView({ clientId, mailbox: initialMailbox }: { c
                   </div>
                 </div>
               ))}
+              {/* Confirmação automática: enquanto a última mensagem for do
+                  cliente, ele vê que foi recebida e o prazo da resposta. */}
+              {!threadEncerrada && mensagensDaThread[mensagensDaThread.length - 1]?.remetente === "cliente" && (
+                <div className="caixa-recebida" role="status">
+                  <CheckCheck size={16} aria-hidden="true" />
+                  <span>
+                    <strong>Mensagem recebida.</strong> Nossa equipe responde em até 48 horas. Você recebe um aviso aqui e no e-mail quando a resposta chegar.
+                  </span>
+                </div>
+              )}
             </div>
           )}
           {modo === "compose" && (
@@ -3627,7 +3638,7 @@ export function PortalCaixaPostalView({ clientId, mailbox: initialMailbox }: { c
     <div className="view-stack">
       <PageTitle
         title="Mensagens"
-        description="Avisos oficiais do escritório e mensagens enviadas fora do horário ao vivo (resposta em até 1 dia útil)."
+        description="Avisos oficiais do escritório e mensagens enviadas fora do horário ao vivo (resposta em até 48 horas)."
         action={
           <Button
             className="portal-agenda-confirm-btn"

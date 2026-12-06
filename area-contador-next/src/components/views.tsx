@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   useCallback,
   useEffect,
+  Fragment,
   useMemo,
   useRef,
   useState,
@@ -37,7 +38,9 @@ import {
   FileText,
   Filter,
   FolderOpen,
+  Globe,
   Image as ImageIcon,
+  Inbox,
   Landmark,
   Layers,
   Link as LinkIcon,
@@ -87,6 +90,7 @@ import { validarCpfCnpj, mascaraCpfCnpj, validarTelefone, mascaraTelefone } from
 import { baixarRelatorioPdf } from "@/lib/reportPdf";
 import { CATALOGO_PADRAO, acharAssunto, mesclarCatalogoServicos, type TriagemAssunto } from "@/lib/triagemCatalogo";
 import { protocoloAtendimento } from "@/lib/protocolo";
+import { ContatosView } from "@/components/contatos-view";
 import {
   emptyClientsData,
   type ClientMessage,
@@ -262,7 +266,7 @@ const tabsByView: Record<string, string[]> = {
     "Calendário Geral & Lista",
     "Disponibilidade & Atendimento Manual",
   ],
-  acompanhamento: ["Fila de Atendimento", "Em Atendimento"],
+  acompanhamento: ["Aguardando início", "Em andamento", "Concluídos"],
   clientes: ["Visão Geral", "Clientes Recorrentes"],
   relatorios: [
     "Aguardando Relatório",
@@ -324,6 +328,26 @@ export function PageTitle({
   );
 }
 
+// Nome curto e sem maiúsculas no meio para as abas (a chave interna continua a mesma).
+const ROTULO_ABA: Record<string, string> = {
+  "Agenda do Dia": "Dia",
+  "Calendário Geral & Lista": "Calendário",
+  "Disponibilidade & Atendimento Manual": "Horários e agendamento manual",
+  "Creditos de Atendimento": "Créditos de atendimento",
+  "Integracoes": "Integrações",
+  "Banner da Hero": "Banner da página inicial",
+  "Inteligência Artificial (AIA)": "Inteligência artificial",
+  "Geral & Notificações": "Geral e notificações",
+  "Planos & Links de Pagamento": "Planos e links de pagamento",
+};
+function rotuloAba(aba: string) {
+  if (ROTULO_ABA[aba]) return ROTULO_ABA[aba];
+  return aba
+    .split(" ")
+    .map((palavra, i) => (i === 0 || /^[A-Z0-9&]{2,}$/.test(palavra) ? palavra : palavra.toLowerCase()))
+    .join(" ");
+}
+
 function Tabs({
   view,
   active,
@@ -343,7 +367,7 @@ function Tabs({
           className={active === tab ? "active" : ""}
           onClick={() => onChange(tab)}
         >
-          {tab}
+          {rotuloAba(tab)}
           {active === tab && (
             <motion.span
               className="tabs-underline"
@@ -588,47 +612,14 @@ export function DashboardView({
       style: "currency",
       currency: "BRL",
     }).format(cents / 100);
+  // "Para fazer agora": um número por pendência, cada um leva direto à tela
+  // em que se resolve. Substitui os cinco cartões grandes que repetiam o
+  // mesmo dado do painel de prazos.
   const operation = [
-    {
-      Icon: CalendarDays,
-      title: "Agenda do Dia",
-      count: data.appointments.today,
-      empty: "Nenhum agendamento para hoje.",
-      label: "agendamentos para hoje",
-      destination: "agendamentos",
-    },
-    {
-      Icon: CalendarDays,
-      title: "Agenda da Semana",
-      count: data.appointments.week,
-      empty: "Nenhum agendamento futuro na semana.",
-      label: "agendamentos na semana",
-      destination: "agendamentos",
-    },
-    {
-      Icon: Zap,
-      title: "Atendimentos Express",
-      count: data.expressPending,
-      empty: "Fila livre. Nenhum serviço express pendente.",
-      label: "serviços aguardando",
-      destination: "acompanhamento",
-    },
-    {
-      Icon: MessageCircle,
-      title: "Mensagens de Processos em Aberto",
-      count: data.unreadMessages,
-      empty: "Nenhuma mensagem pendente.",
-      label: "mensagens não lidas",
-      destination: "atendimento",
-    },
-    {
-      Icon: FileCheck2,
-      title: "Tarefas Pendentes",
-      count: data.pendingTasks,
-      empty: "Nenhuma tarefa pendente.",
-      label: "tarefas pendentes",
-      destination: "acompanhamento",
-    },
+    { Icon: MessageCircle, title: "Mensagens sem resposta", count: data.unreadMessages, empty: "Nenhuma esperando", destination: "atendimento" },
+    { Icon: Zap, title: "Atendimentos para iniciar", count: data.expressPending, empty: "Fila em dia", destination: "acompanhamento" },
+    { Icon: CalendarDays, title: "Reuniões hoje", count: data.appointments.today, empty: data.appointments.week ? `${data.appointments.week} na semana` : "Agenda livre", destination: "agendamentos" },
+    { Icon: FileCheck2, title: "Tarefas pendentes", count: data.pendingTasks, empty: "Nada pendente", destination: "tarefas" },
   ];
   function addTask() {
     const texto = taskForm.texto.trim();
@@ -692,14 +683,17 @@ export function DashboardView({
   return (
     <div className="view-stack">
       <PageTitle
-        title="Dashboard"
-        badge={<span className="topbar-portal-badge">Área Profissional</span>}
+        title="Início"
+        description={(() => {
+          const total = data.unreadMessages + data.expressPending + data.pendingTasks + data.appointments.today;
+          return total ? `Você tem ${total} ${total === 1 ? "coisa" : "coisas"} para resolver hoje.` : "Tudo em dia por aqui.";
+        })()}
       />
       {/* 1. FATURAMENTO */}
       <section className="billing-accordion-section">
         <div className="billing-header-row">
           <div className="section-label" style={{ marginBottom: 0 }}>
-            Faturamento, operação do dia, tarefas e guias mensais — nesta ordem.
+            Faturamento
           </div>
           <button
             type="button"
@@ -757,45 +751,37 @@ export function DashboardView({
         </AnimatePresence>
       </section>
 
-      {/* 2. OPERAÇÃO DO DIA */}
+      {/* 2. PARA FAZER AGORA */}
       <section>
-        <div className="section-label">Operação do dia</div>
-        <div className="operation-grid">
-          {operation.map(
-            ({ Icon, title, count, empty, label, destination }) => (
-              <button
-                className="card operation-card dashboard-link-card"
-                key={title}
-                onClick={() => onNavigate?.(destination)}
-                type="button"
-              >
-              <div className="card-heading">
-                <div>
-                  <Icon size={18} />
-                  <strong>{title}</strong>
-                </div>
-                <Badge className={count ? "attention" : ""}>
-                  {count} pendente{count === 1 ? "" : "s"}
-                </Badge>
-              </div>
-              {count ? (
-                <div className="operation-summary">
-                  <strong>{count}</strong>
-                  <span>{label}</span>
-                  <small>Abrir módulo operacional</small>
-                </div>
-              ) : (
-                <EmptyState>{empty}</EmptyState>
-              )}
-              </button>
-            ),
-          )}
+        <div className="section-label">Para fazer agora</div>
+        <div className="inicio-agora">
+          {operation.map(({ Icon, title, count, empty, destination }) => (
+            <button
+              type="button"
+              key={title}
+              className={`inicio-agora-item ${count ? "tem" : ""}`}
+              onClick={() => {
+                if (destination === "tarefas") {
+                  document.querySelector(".dashboard-tasks-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  return;
+                }
+                onNavigate?.(destination);
+              }}
+            >
+              <span className="inicio-agora-icone" aria-hidden="true"><Icon size={18} /></span>
+              <span className="inicio-agora-texto">
+                <strong>{count || "—"}</strong>
+                <span>{title}</span>
+                <small>{count ? "Abrir" : empty}</small>
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 
       {/* 3. TAREFAS E GESTÃO DE PROCESSOS */}
       <section className="dashboard-tasks-section">
-        <div className="section-label">Tarefas e Gestão de Processos</div>
+        <div className="section-label">Tarefas da equipe</div>
         <div className="tasks-dashboard-layout">
           {/* Card Principal: Gestão de Tarefas */}
           <Card className="task-manager-card">
@@ -925,64 +911,6 @@ export function DashboardView({
             </div>
           </Card>
 
-          {/* Card Lateral: Painel de Controle de Prazos & Processos */}
-          <Card className="tasks-process-summary-card">
-            <div className="card-heading">
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <div className="task-heading-icon orange">
-                  <Clock3 size={18} />
-                </div>
-                <div>
-                  <strong>Painel de Prazos do Processo</strong>
-                  <span className="task-heading-sub">Indicadores de cumprimento e entregas</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="process-metrics-grid">
-              <div className="process-metric-box">
-                <span className="process-metric-label">Atendimentos Express</span>
-                <strong className="process-metric-val">{data.expressPending}</strong>
-                <small className="process-metric-hint">Aguardando execução</small>
-              </div>
-              <div className="process-metric-box">
-                <span className="process-metric-label">Guias do Mês</span>
-                <strong className="process-metric-val">
-                  {monthlyGuides.filter((g) => g.status !== "gerada").length}
-                </strong>
-                <small className="process-metric-hint">Pendentes de emissão</small>
-              </div>
-              <div className="process-metric-box">
-                <span className="process-metric-label">Mensagens de Clientes</span>
-                <strong className="process-metric-val">{data.unreadMessages}</strong>
-                <small className="process-metric-hint">Dúvidas sem resposta</small>
-              </div>
-              <div className="process-metric-box">
-                <span className="process-metric-label">Eficiência de Prazos</span>
-                <strong className="process-metric-val">
-                  {tasks.length > 0 ? `${progressPercent}%` : "100%"}
-                </strong>
-                <small className="process-metric-hint">Tarefas concluídas</small>
-              </div>
-            </div>
-
-            <div className="process-guidance-box">
-              <div className="process-guidance-title">
-                <Sparkles size={15} />
-                <span>Gestão de Prazos e Entregas</span>
-              </div>
-              <p>
-                Acompanhe as datas finais dos processos para assegurar que relatórios, guias e consultorias sejam entregues dentro do prazo acordado com seus clientes.
-              </p>
-            </div>
-
-            <Button
-              className="secondary full process-shortcut-btn"
-              onClick={() => onNavigate?.("acompanhamento")}
-            >
-              Abrir Esteira de Processos <ArrowUpRight size={15} />
-            </Button>
-          </Card>
         </div>
       </section>
 
@@ -1097,21 +1025,66 @@ export function DashboardView({
   );
 }
 
+const ROTULOS_ATALHO: Record<string, string> = {
+  "/boasvindas": "Boas-vindas",
+  "/doc-malha": "Documentos da malha",
+  "/honorarios": "Honorários",
+};
+
+function iniciaisDoNome(nome: string) {
+  return nome.split(/\s+/).filter(Boolean).slice(0, 2).map((parte) => parte[0]).join("").toUpperCase() || "?";
+}
+
+const FUSO = "America/Sao_Paulo";
+function chaveDia(data: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(data);
+}
+
+// "Hoje", "Ontem" ou a data, para separar a conversa por dia.
+function diaDaMensagem(iso?: string | null) {
+  if (!iso) return "";
+  const data = new Date(iso);
+  const hoje = new Date();
+  const ontem = new Date(hoje.getTime() - 86400000);
+  if (chaveDia(data) === chaveDia(hoje)) return "Hoje";
+  if (chaveDia(data) === chaveDia(ontem)) return "Ontem";
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "2-digit", month: "long" }).format(data);
+}
+
+// Hora para hoje, "Ontem" ou dia/mês: o mesmo jeito do WhatsApp.
+function quandoCurto(iso: string) {
+  const data = new Date(iso);
+  const dia = diaDaMensagem(iso);
+  if (dia === "Hoje") return new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" }).format(data);
+  if (dia === "Ontem") return "Ontem";
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "2-digit", month: "2-digit" }).format(data);
+}
+
 export function AtendimentoView({
   clientsData = emptyClientsData,
   operationsData = emptyOperationsData,
   currentStaffId,
   filaRestrita = false,
   onNavigate,
+  podeVerSite = true,
 }: {
   clientsData?: ClientsData;
   operationsData?: OperationsData;
   currentStaffId?: string;
   filaRestrita?: boolean;
   onNavigate?: (tab: any) => void;
+  /** Parceiros não veem os contatos do site. */
+  podeVerSite?: boolean;
 }) {
   const [queue, setQueue] = useState<"Chats" | "Agenda do dia">("Chats");
-  const [tool, setTool] = useState<"fila" | "copilot" | "whatsapp" | "instagram">("fila");
+  // Tudo que é conversa fica aqui: chat ao vivo, Mensagens da área do
+  // cliente, contatos do site, WhatsApp e Instagram.
+  const [tool, setTool] = useState<"fila" | "copilot" | "whatsapp" | "instagram" | "mensagens" | "site">(() => {
+    if (typeof window === "undefined") return "fila";
+    const pedida = window.sessionStorage.getItem("contador-ferramenta");
+    if (pedida) window.sessionStorage.removeItem("contador-ferramenta");
+    return pedida === "mensagens" || (pedida === "site" && podeVerSite) ? pedida : "fila";
+  });
   const [mobileChatView, setMobileChatView] = useState<"queue" | "chat" | "copilot">("queue");
   const [mobileActionsOpen, setMobileActionsOpen] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
@@ -1200,16 +1173,16 @@ export function AtendimentoView({
   };
   const shortcutValue = operationsData.settings.find((item) => item.chave === "chat_shortcuts")?.valor;
   const defaultChatShortcuts = [
-    { id: "1", action: "reply", text: "/boasvindas", label: "/boasvindas" },
-    { id: "2", action: "reply", text: "/doc-malha", label: "/doc-malha" },
-    { id: "3", action: "reply", text: "/honorarios", label: "/honorarios" },
+    { id: "1", action: "reply", text: "/boasvindas", label: "Boas-vindas" },
+    { id: "2", action: "reply", text: "/doc-malha", label: "Documentos da malha" },
+    { id: "3", action: "reply", text: "/honorarios", label: "Honorários" },
     { id: "4", action: "doc", text: "CPF e RG", label: "Pedir CPF/RG" },
     { id: "5", action: "doc", text: "Notificação da Receita", label: "Pedir Notificação" },
   ];
   const rawChatShortcuts: unknown[] = Array.isArray(shortcutValue) && shortcutValue.length ? shortcutValue : defaultChatShortcuts;
   const chatShortcuts = rawChatShortcuts
     .filter((item) => Boolean(item && typeof item === "object" && !Array.isArray(item)))
-    .map((item, index) => { const value=item as Record<string,unknown>; return { id: String(value.id || index), action: String(value.action || "reply"), text: String(value.text || ""), label: String(value.label || value.text || "Atalho") }; });
+    .map((item, index) => { const value=item as Record<string,unknown>; const rotulo = String(value.label || value.text || "Atalho"); return { id: String(value.id || index), action: String(value.action || "reply"), text: String(value.text || ""), label: ROTULOS_ATALHO[rotulo] || rotulo }; });
   const copilotShortcutValue = operationsData.settings.find((item) => item.chave === "copilot_shortcuts")?.valor;
   const rawCopilotShortcuts: unknown[] = Array.isArray(copilotShortcutValue) && copilotShortcutValue.length ? copilotShortcutValue : [
     { id: "cp-1", label: "Ganho Capital", prompt: "Analise se este cliente tem direito à isenção de Ganho de Capital no caso relatado.", enabled: true },
@@ -1275,6 +1248,12 @@ export function AtendimentoView({
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
   }).format(new Date());
+  // Conversas da Caixa (Mensagens da área do cliente) esperando resposta.
+  const mensagensAbertas = new Set(
+    operationsData.mail
+      .filter((item) => item.remetente === "cliente" && item.status !== "encerrado" && !item.lida)
+      .map((item) => item.cliente_ref),
+  ).size;
   const todayAppointments = operationsData.appointments.filter(
     (item) => item.date === today && item.status !== "done",
   );
@@ -1297,7 +1276,16 @@ export function AtendimentoView({
     selectedTriage?.assunto ||
     selectedClient?.treatment ||
     selectedClient?.diagnosis ||
+    operationsData.express.find((item) => item.cliente_ref === selectedClientId && item.status !== "cancelado")?.assunto ||
     "Atendimento Geral";
+  // Protocolo igual ao que o cliente vê (OC-E000013 / OC-AG000020).
+  const expressDoCliente = operationsData.express.find((item) => item.cliente_ref === selectedClientId && item.status !== "cancelado");
+  const agendamentoDoCliente = operationsData.appointments.find((item) => item.cliente_ref === selectedClientId && item.status !== "cancelled");
+  const protocoloReal = expressDoCliente
+    ? protocoloAtendimento("express", expressDoCliente.id)
+    : agendamentoDoCliente
+      ? protocoloAtendimento("agendado", agendamentoDoCliente.id)
+      : null;
   const selectedProtocolo =
     selectedTriage?.id
       ? String(selectedTriage.id).padStart(4, "0")
@@ -1485,6 +1473,7 @@ export function AtendimentoView({
     );
     if (
       !requestedClient ||
+      tool === "mensagens" ||
       !clientsData.clients.some((client) => client.id === requestedClient)
     )
       return;
@@ -1616,7 +1605,7 @@ export function AtendimentoView({
       return;
     }
     const canned: Record<string,string> = {
-      "/boasvindas": "Olá! Seja muito bem-vindo ao Olá, Contador. Meu nome é Felipe e serei o profissional responsável pelo seu atendimento hoje. Como posso ajudar você?",
+      "/boasvindas": `Olá${selectedClient?.name ? `, ${selectedClient.name.split(/\s+/)[0]}` : ""}! Seja bem-vindo ao Olá, Contador. Sou o contador responsável pelo seu atendimento. Como posso ajudar?`,
       "/doc-malha": "Para analisar a pendência de malha fina, envie CPF e RG, extrato completo da pendência no e-CAC e informes de rendimentos do ano em questão.",
       "/honorarios": `Para a análise e regularização do seu caso, os honorários profissionais avulsos são de R$ ${Number(selectedClient?.honorarios || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}. Posso preparar a sua ficha e proposta?`,
     };
@@ -1844,7 +1833,7 @@ export function AtendimentoView({
     }
   }
 
-  function selectTool(nextTool: "fila" | "copilot" | "whatsapp" | "instagram") {
+  function selectTool(nextTool: "fila" | "copilot" | "whatsapp" | "instagram" | "mensagens" | "site") {
     if (tool === nextTool) {
       setPanelCollapsed((value) => !value);
       return;
@@ -1873,12 +1862,33 @@ export function AtendimentoView({
         <button
           className={tool === "fila" && !panelCollapsed ? "active" : ""}
           onClick={() => selectTool("fila")}
-          aria-label="Fila de atendimento"
-          data-tooltip="Fila de atendimento"
+          aria-label="Conversas"
+          data-tooltip="Conversas"
         >
           <MessageCircle size={20} />
           <span>Fila</span>
         </button>
+        <button
+          className={tool === "mensagens" ? "active" : ""}
+          onClick={() => selectTool("mensagens")}
+          aria-label="Mensagens da área do cliente"
+          data-tooltip="Mensagens da área do cliente (resposta em até 1 dia útil)"
+        >
+          <Inbox size={20} />
+          {mensagensAbertas > 0 && <em className="chat-tool-badge">{mensagensAbertas}</em>}
+          <span>Caixa</span>
+        </button>
+        {podeVerSite && (
+          <button
+            className={tool === "site" ? "active" : ""}
+            onClick={() => selectTool("site")}
+            aria-label="Contatos do site"
+            data-tooltip="Contatos e dúvidas que chegaram pelo site"
+          >
+            <Globe size={20} />
+            <span>Site</span>
+          </button>
+        )}
         <button
           className={tool === "whatsapp" && !panelCollapsed ? "active" : ""}
           onClick={() => selectTool("whatsapp")}
@@ -1928,11 +1938,19 @@ export function AtendimentoView({
 
       {tool === "instagram" ? (
         <InstagramPanel clientsData={clientsData} />
+      ) : tool === "mensagens" ? (
+        <div className="chat-embed">
+          <NotificacoesIntegralView data={operationsData} clientsData={clientsData} onNavigate={onNavigate} modo="mensagens" />
+        </div>
+      ) : tool === "site" ? (
+        <div className="chat-embed">
+          <ContatosView />
+        </div>
       ) : (
         <>
       <aside
         className={`chat-side-panel ${tool === "copilot" ? "copilot-panel" : "queue-panel"}`}
-        aria-label={tool === "fila" ? "Fila de atendimento" : tool === "whatsapp" ? "WhatsApp" : "Copiloto IA"}
+        aria-label={tool === "fila" ? "Conversas" : tool === "whatsapp" ? "WhatsApp" : "Copiloto IA"}
       >
         {tool === "whatsapp" ? (
           <>
@@ -1969,7 +1987,7 @@ export function AtendimentoView({
           <>
             <div className="side-panel-heading">
               <div>
-                <strong>Fila de atendimento</strong>
+                <strong>Conversas</strong>
                 <small>Conversas e agenda do dia</small>
               </div>
               <Badge className={queueCount ? "attention" : ""}>
@@ -2028,6 +2046,9 @@ export function AtendimentoView({
                           message.sender === "client" &&
                           !message.read_at,
                       ).length;
+                      const ultima = messages
+                        .filter((message) => message.cliente_id === client.id && message.canal !== "whatsapp")
+                        .reduce<ClientMessage | null>((maisNova, message) => (!maisNova || message.seq > maisNova.seq ? message : maisNova), null);
                       return <button
                         className={
                           selectedClientId === client.id ? "selected" : ""
@@ -2036,15 +2057,17 @@ export function AtendimentoView({
                         onClick={() => openClient(client.id)}
                       >
                         <div className="avatar small">
-                          {client.name.slice(0, 2).toUpperCase()}
+                          {iniciaisDoNome(client.name)}
                         </div>
                         <span>
-                          <strong>{client.name}</strong>
+                          <span className="queue-linha-topo">
+                            <strong>{client.name}</strong>
+                            {ultima?.created_at && <time className="queue-quando" dateTime={ultima.created_at}>{quandoCurto(ultima.created_at)}</time>}
+                          </span>
                           <small>
-                            {messages.find(
-                              (message) => message.cliente_id === client.id,
-                            )?.text || "Nova mensagem"}
+                            {ultima ? `${ultima.sender === "client" ? "" : "Você: "}${ultima.text || (ultima.type === "audio" ? "Áudio" : ultima.type === "document" ? "Documento" : "Mensagem")}` : "Sem mensagens ainda"}
                           </small>
+                          {client.atendimento_modalidade === "sem_agendamento" && <em className="queue-tag">Sem reunião</em>}
                         </span>
                         {unread > 0 && <Badge className="attention">{unread}</Badge>}
                       </button>;
@@ -2236,8 +2259,8 @@ export function AtendimentoView({
             title={selectedClient ? "Clique para ver a ficha completa do cliente" : undefined}
           >
             {selectedClient
-              ? selectedClient.name.slice(0, 2).toUpperCase()
-              : "AS"}
+              ? iniciaisDoNome(selectedClient.name)
+              : <MessageCircle size={16} />}
           </div>
           <div className="chat-client-copy">
             <div className="chat-client-title-row">
@@ -2246,7 +2269,7 @@ export function AtendimentoView({
                 style={{ cursor: selectedClient ? "pointer" : "default" }}
                 title={selectedClient ? "Clique para ver a ficha do cliente" : undefined}
               >
-                {selectedClient?.name || "Selecione um atendimento"}
+                {selectedClient?.name || "Nenhuma conversa aberta"}
               </strong>
               {selectedClient && (
                 <button
@@ -2263,13 +2286,13 @@ export function AtendimentoView({
             </div>
             <small>
               {selectedClient?.cpf
-                ? `CPF/CNPJ: ${selectedClient.cpf}`
-                : selectedClient?.email || "Atendimento ativo"}
+                ? `${selectedClient.cpf.replace(/\D/g, "").length > 11 ? "CNPJ" : "CPF"}: ${mascaraCpfCnpj(selectedClient.cpf.replace(/\D/g, ""))}`
+                : selectedClient?.email || (selectedClient ? "Atendimento ativo" : "Escolha um cliente na fila")}
             </small>
           </div>
 
           {/* Ações Mobile: Timer compacto + Menu 3 pontinhos */}
-          {tool !== "whatsapp" && <div className="chat-actions-mobile">
+          {tool !== "whatsapp" && selectedClient && <div className="chat-actions-mobile">
             <div className={`timer-capsule compact ${timerRunning ? "running" : ""}`}>
               <Clock3 size={13} />
               <strong>{formattedElapsed}</strong>
@@ -2391,7 +2414,7 @@ export function AtendimentoView({
           </div>}
 
           {/* Ações Desktop (barra completa tradicional) */}
-          {tool !== "whatsapp" && <div className="chat-actions chat-actions-desktop">
+          {tool !== "whatsapp" && selectedClient && <div className="chat-actions chat-actions-desktop">
             <div className={`timer-capsule ${timerRunning ? "running" : ""}`}>
               <Clock3 size={14} />
               <strong>{formattedElapsed}</strong>
@@ -2456,12 +2479,19 @@ export function AtendimentoView({
               </strong>
             </div>
             <span className="chat-assunto-sep">·</span>
-            <span className="chat-assunto-protocolo">Protocolo: #OC-{selectedProtocolo}</span>
+            <span className="chat-assunto-protocolo">Protocolo: {protocoloReal || `#OC-${selectedProtocolo}`}</span>
+            {selectedClient.atendimento_modalidade === "sem_agendamento" && (
+              <span className="chat-sem-reuniao-tag" title="O cliente contratou sem reunião: ele lê suas respostas, mas responde pela área Mensagens.">Sem reunião · cliente responde por Mensagens</span>
+            )}
           </div>
         )}
         {selectedClient ? (
           <div className="chat-messages" aria-live="polite">
-            {selectedMessages.map((item) => {
+            {selectedMessages.map((item, indice) => {
+              const anterior = selectedMessages[indice - 1];
+              const dia = diaDaMensagem(item.created_at);
+              const novoDia = dia && dia !== diaDaMensagem(anterior?.created_at);
+              const mesmoAutor = !novoDia && anterior && anterior.sender === item.sender;
               const document =
                 item.type === "document" || item.type === "audio"
                   ? chatDocuments.find(
@@ -2471,11 +2501,15 @@ export function AtendimentoView({
                     )
                   : undefined;
               return (
-              <article className={`chat-message ${item.sender}`} key={item.id}>
+              <Fragment key={item.id}>
+              {novoDia && <div className="chat-dia-separador"><span>{dia}</span></div>}
+              <article className={`chat-message ${item.sender} ${mesmoAutor ? "seguida" : ""}`}>
                 <div>
-                  <strong>
-                    {item.sender === "client" ? selectedClient.name : "Equipe"}
-                  </strong>
+                  {!mesmoAutor && item.sender !== "system" && (
+                    <strong>
+                      {item.sender === "client" ? selectedClient.name : "Equipe"}
+                    </strong>
+                  )}
                   <p>{item.text || item.type || "Mensagem"}</p>
                   {item.type === "document" && document && (
                     <a
@@ -2499,6 +2533,7 @@ export function AtendimentoView({
                   <small>{item.time || ""}</small>
                 </div>
               </article>
+              </Fragment>
               );
             })}
             {!selectedMessages.length && (
@@ -2520,6 +2555,7 @@ export function AtendimentoView({
             </p>
           </div>
         )}
+        {selectedClient && (
         <footer className="composer">
           {tool !== "whatsapp" && <div className="chat-shortcuts" aria-label="Atalhos de mensagem">
             {chatShortcuts.map((shortcut) => (
@@ -2636,7 +2672,7 @@ export function AtendimentoView({
           >
             <Send size={17} />
           </Button>
-        </footer>
+        </footer>)}
       </main>
         </>
       )}
@@ -4504,11 +4540,11 @@ export function ClientesIntegralView({
                       <strong>{client.name}</strong>
                     </div>
                   </td>
-                  <td>{client.cpf || "—"}</td>
+                  <td>{client.cpf ? mascaraCpfCnpj(client.cpf) : "—"}</td>
                   <td>
                     <div className="table-person-copy">
                       <span>{client.email || "Sem e-mail"}</span>
-                      <small>{client.phone || "Sem telefone"}</small>
+                      <small>{client.phone ? mascaraTelefone(client.phone) : "Sem telefone"}</small>
                     </div>
                   </td>
                   <td>
@@ -4526,7 +4562,9 @@ export function ClientesIntegralView({
                     </div>
                   </td>
                   <td>
-                    <Badge>{client.status || "waiting"}</Badge>
+                    <Badge className={client.status === "active" ? "success" : client.status === "docs" ? "attention" : ""}>
+                      {({ waiting: "Aguardando", active: "Ativo", docs: "Aguardando documentos", locked: "Chat bloqueado", done: "Concluído" } as Record<string, string>)[client.status || "waiting"] || client.status}
+                    </Badge>
                   </td>
                   <td>
                     <Button
@@ -4579,7 +4617,7 @@ export function ClientesIntegralView({
                       <Badge className="attention">Parcelamento Manual</Badge>
                     )}
                   </div>
-                  <p>{selected.cpf ? `CPF/CNPJ: ${selected.cpf}` : selected.email || "Cadastro interno"}</p>
+                  <p>{selected.cpf ? `CPF/CNPJ: ${mascaraCpfCnpj(selected.cpf)}` : selected.email || "Cadastro interno"}</p>
                 </div>
               </div>
               <div className="dialog-head-actions">
@@ -6518,7 +6556,7 @@ export function InsightsView({
   return (
     <div className="view-stack">
       <PageTitle
-        title="Insights"
+        title="Resultados"
         description="Números do seu negócio: volume, tempo de atendimento, rentabilidade e perfil dos clientes."
       />
       <Card className="insights-filter">
@@ -6653,20 +6691,27 @@ export function InsightsView({
 
 const MAIL_ASSUNTO_SEM_CATEGORIA = "Outro assunto";
 
+// Lista vazia fixa: um "[]" novo a cada render disparava o efeito que copia
+// as notificações e travava a tela em loop.
+const SEM_NOTIFICACOES: NotificationItem[] = [];
+
 export function NotificacoesIntegralView({
-  notifications = [],
+  notifications = SEM_NOTIFICACOES,
   data = emptyOperationsData,
   clientsData = emptyClientsData,
   onNotificationsChanged,
   onNavigate,
+  modo = "avisos",
 }: {
   notifications?: NotificationItem[];
   data?: OperationsData;
   clientsData?: ClientsData;
   onNotificationsChanged?: (items: NotificationItem[]) => void;
   onNavigate?: (section: string, clientId?: string | null) => void;
+  /** "avisos": só os avisos do sistema (menu Notificações). "mensagens": só as conversas com a área do cliente, dentro de Mensagens. */
+  modo?: "avisos" | "mensagens";
 }) {
-  const [tab, setTab] = useState(tabsByView.notificacoes[0]);
+  const [tab, setTab] = useState(modo === "mensagens" ? "Mensagens" : tabsByView.notificacoes[0]);
   const [notices, setNotices] = useState(notifications);
   const [mail, setMail] = useState(data.mail);
   const [selected, setSelected] = useState<string | null>(null);
@@ -6839,9 +6884,9 @@ export function NotificacoesIntegralView({
   }
   return (
     <div className="view-stack">
-      <PageTitle
-        title="Caixa Postal"
-        description="Avisos internos e comunicação assíncrona com a área do cliente."
+      {modo === "avisos" && <PageTitle
+        title="Notificações"
+        description="Avisos do sistema: pedidos, pagamentos, documentos e erros."
         action={
           tab === "Avisos do Sistema" ? (
             <div className="page-title-actions">
@@ -6862,8 +6907,7 @@ export function NotificacoesIntegralView({
             </div>
           ) : undefined
         }
-      />
-      <Tabs view="notificacoes" active={tab} onChange={setTab} />
+      />}
       {tab === "Avisos do Sistema" ? (
         <Card className="notification-page-list">
           {notices.map((item) => (
@@ -7620,7 +7664,7 @@ export function ConfiguracoesIntegralView({
   return (
     <div className="view-stack">
       <PageTitle
-        title="Configurações do Sistema"
+        title="Configurações"
         description="Operação, portal, integrações, equipe, IA e aparência em dados reais."
       />
       <div className="settings-layout">
@@ -8238,7 +8282,7 @@ export function ConfiguracoesIntegralView({
                     />
                     <span>
                       <strong>{client.name}</strong>
-                      <small>{client.cpf || "Sem documento"}</small>
+                      <small>{client.cpf ? mascaraCpfCnpj(client.cpf) : "Sem documento"}</small>
                     </span>
                   </label>
                 ))}
@@ -9848,11 +9892,21 @@ const integralStages = [
 // Recorrentes", não a este quadro operacional). integralStages continua
 // intacto (com os dois) pra não tirar opção nenhuma dos selects.
 const kanbanStages = [
-  { label: "Em Execução", expressMatch: ["em_analise", "em_execucao", "processing"], expressTarget: "em_execucao", legacy: "active" },
-  { label: "Aguardando Docs", expressMatch: ["aguardando_documentos"], expressTarget: "aguardando_documentos", legacy: "docs" },
-  { label: "Pronto para Envio", expressMatch: ["pronto_envio"], expressTarget: "pronto_envio", legacy: "ready" },
-  { label: "Concluído", expressMatch: ["concluido"], expressTarget: "concluido", legacy: "done" },
+  { label: "Em execução", expressMatch: ["em_analise", "em_execucao", "processing"], expressTarget: "em_execucao", legacy: "active" },
+  { label: "Aguardando documentos", expressMatch: ["aguardando_documentos"], expressTarget: "aguardando_documentos", legacy: "docs" },
+  { label: "Pronto para envio", expressMatch: ["pronto_envio"], expressTarget: "pronto_envio", legacy: "ready" },
 ] as const;
+// Etapas que aparecem na ficha do atendimento (a análise fiscal conta como execução).
+const fichaEtapas = [
+  { label: "Aguardando início", express: "aguardando_triagem" },
+  { label: "Em execução", express: "em_execucao" },
+  { label: "Aguardando documentos", express: "aguardando_documentos" },
+  { label: "Pronto para envio", express: "pronto_envio" },
+  { label: "Concluído", express: "concluido" },
+] as const;
+function etapaDaFicha(status: string) {
+  return status === "em_analise" || status === "processing" ? "em_execucao" : status;
+}
 function tempoDesde(iso: string): string {
   const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
   if (min < 1) return "agora mesmo";
@@ -9862,8 +9916,28 @@ function tempoDesde(iso: string): string {
   const dias = Math.floor(horas / 24);
   return `há ${dias} dia${dias > 1 ? "s" : ""}`;
 }
-function formatDataHora(iso: string): string {
-  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso));
+// Data vazia ou inválida mostra "—" em vez de derrubar a tela inteira.
+function formatDataHora(iso: string | null | undefined): string {
+  const data = iso ? new Date(iso) : null;
+  if (!data || Number.isNaN(data.getTime())) return "—";
+  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(data);
+}
+
+// Notas do cliente são HTML (editor da ficha). Aqui viram texto simples.
+function notasEmTexto(html: string | null | undefined) {
+  return (html || "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+function escaparHtmlNota(texto: string) {
+  return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 // Processo (checklist) padrão por tipo de serviço — cadastrado pelo próprio
@@ -10030,6 +10104,19 @@ export function AcompanhamentoIntegralView({
   const [taskDeliverForm, setTaskDeliverForm] = useState({ title: "", note: "" });
   const [taskDeliverFile, setTaskDeliverFile] = useState<File | null>(null);
   const [taskDeliverPending, setTaskDeliverPending] = useState(false);
+  // Ficha do processo (estilo Trello): mensagem ao cliente e anotações sem sair dela.
+  const [fichaMensagem, setFichaMensagem] = useState("");
+  const [fichaCanal, setFichaCanal] = useState<"caixa" | "chat">("caixa");
+  const [fichaNota, setFichaNota] = useState("");
+  const [fichaNotas, setFichaNotas] = useState<Record<string, string>>({});
+  const [fichaEnviados, setFichaEnviados] = useState<ClientMessage[]>([]);
+  const [fichaPending, startFichaTransition] = useTransition();
+  // Kanban: arrastar com destaque da coluna e movimento imediato.
+  const [arrastando, setArrastando] = useState<number | null>(null);
+  const [colunaAlvo, setColunaAlvo] = useState<string | null>(null);
+  // Concluídos: lista à parte, filtrada por mês, pra não inchar o quadro.
+  const [mesConcluidos, setMesConcluidos] = useState("todos");
+  const [buscaConcluidos, setBuscaConcluidos] = useState("");
   const processosServicos = (data.settings.find((item) => item.chave === "processos_servicos")?.valor as ProcessoServico[] | undefined) || [];
   const triagemCatalogoPainel = mesclarCatalogoServicos(CATALOGO_PADRAO);
   useEffect(() => {
@@ -10038,8 +10125,46 @@ export function AcompanhamentoIntegralView({
     setTaskChecklist((cliente?.checklist as Record<string, boolean>) || {});
     setTaskDeliverForm({ title: "", note: "" });
     setTaskDeliverFile(null);
+    setFichaMensagem("");
+    setFichaNota("");
+    setFichaCanal(cliente?.atendimento_modalidade === "sem_agendamento" ? "caixa" : "chat");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detalhes?.id]);
+  function enviarMensagemDaFicha() {
+    if (!detalhes) return;
+    const texto = fichaMensagem.trim();
+    if (!texto) return;
+    const clientId = detalhes.cliente_ref;
+    startFichaTransition(async () => {
+      if (fichaCanal === "chat") {
+        const result = await sendMessage({ clientId, text: texto });
+        if (!result.ok) return feedback(result.message);
+        setFichaEnviados((itens) => [...itens, result.data as unknown as ClientMessage]);
+        feedback("Mensagem enviada no chat do cliente.");
+      } else {
+        const result = await sendMailMessage({ clientId, subject: detalhes.assunto || "Seu atendimento", message: texto });
+        if (!result.ok) return feedback(result.message);
+        feedback("Mensagem enviada. O cliente recebe aviso por e-mail e WhatsApp.");
+      }
+      setFichaMensagem("");
+    });
+  }
+  function salvarNotaDaFicha() {
+    if (!detalhes) return;
+    const texto = fichaNota.trim();
+    if (!texto) return;
+    const clientId = detalhes.cliente_ref;
+    const atual = fichaNotas[clientId] ?? clientsData.clients.find((item) => item.id === clientId)?.notas ?? "";
+    const quando = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date());
+    const nova = `<p><strong>${quando}</strong> · ${escaparHtmlNota(texto).replace(/\n/g, "<br>")}</p>${atual || ""}`;
+    startFichaTransition(async () => {
+      const result = await persistClientNotes({ clientId, notas: nova });
+      if (!result.ok) return feedback(result.message || "Não foi possível salvar a anotação.");
+      setFichaNotas((mapa) => ({ ...mapa, [clientId]: nova }));
+      setFichaNota("");
+      feedback("Anotação salva.");
+    });
+  }
   function toggleTaskChecklistItem(label: string) {
     if (!detalhes) return;
     const next = { ...taskChecklist, [label]: !taskChecklist[label] };
@@ -10174,6 +10299,11 @@ export function AcompanhamentoIntegralView({
       .catch(() => setAssignees([]));
   }, []);
   async function moveExpress(id: number, status: string) {
+    // Move na hora (sem esperar o servidor) e desfaz se der erro: é o que
+    // tira a sensação de quadro travado.
+    const anterior = express.find((item) => item.id === id)?.status;
+    if (anterior === status) return true;
+    setExpress((items) => items.map((item) => (item.id === id ? { ...item, status } : item)));
     setMoving(`e-${id}`);
     const response = await fetch("/api/operations", {
       method: "POST",
@@ -10185,6 +10315,7 @@ export function AcompanhamentoIntegralView({
       .catch(() => ({ error: "invalid_response" }));
     setMoving(null);
     if (!response.ok) {
+      if (anterior) setExpress((items) => items.map((item) => (item.id === id ? { ...item, status: anterior } : item)));
       feedback(
         result.error === "resultado_ainda_nao_entregue"
           ? "Entregue o relatório antes de concluir o caso."
@@ -10192,9 +10323,6 @@ export function AcompanhamentoIntegralView({
       );
       return false;
     }
-    setExpress((items) =>
-      items.map((item) => (item.id === id ? { ...item, status } : item)),
-    );
     feedback("Etapa atualizada e cliente notificado.");
     return true;
   }
@@ -10279,14 +10407,16 @@ export function AcompanhamentoIntegralView({
   return (
     <div className="view-stack">
       <PageTitle
-        title={tab === "Fila de Atendimento" ? "Fila de Atendimento" : "Esteira de Acompanhamento"}
+        title="Atendimentos"
         description={
-          tab === "Fila de Atendimento"
-            ? "Casos já contratados que ainda não começaram a ser trabalhados, em ordem de chegada. Inicie para mover para a esteira."
-            : "Movimente casos, atribua execução e acompanhe os prazos de entrega até a conclusão."
+          tab === "Aguardando início"
+            ? "Contratados que ainda não começaram, em ordem de chegada."
+            : tab === "Em andamento"
+              ? "Arraste os cartões entre as etapas ou abra o atendimento para trabalhar nele."
+              : "Atendimentos entregues, por mês."
         }
         action={
-          tab === "Fila de Atendimento" ? (
+          tab === "Aguardando início" ? (
             <div className="inline-actions">
               <Button className="secondary" onClick={() => setNovoModal(true)}>
                 <Plus size={16} /> Novo Atendimento
@@ -10295,10 +10425,12 @@ export function AcompanhamentoIntegralView({
                 {filaUnificada.length + filaLegacy.length} na fila
               </Badge>
             </div>
-          ) : (
+          ) : tab === "Em andamento" ? (
             <Badge className="success">
-              {express.length + Object.keys(legacyMap).length} processos
+              {express.filter((item) => (kanbanStages as readonly { expressMatch: readonly string[] }[]).some((stage) => stage.expressMatch.includes(item.status))).length} em andamento
             </Badge>
+          ) : (
+            <Badge className="success">{express.filter((item) => item.status === "concluido").length} concluídos</Badge>
           )
         }
       />
@@ -10375,54 +10507,96 @@ export function AcompanhamentoIntegralView({
         </div>
       )}
       <Tabs view="acompanhamento" active={tab} onChange={setTab} />
-      {tab === "Fila de Atendimento" ? (
+      {tab === "Aguardando início" ? (
         <Card className="fila-atendimento-list">
-          {filaUnificada.map((entry, index) =>
-            entry.kind === "express" ? (
-              <div className="fila-atendimento-row" key={`e-${entry.item.id}`}>
-                <span className="fila-atendimento-posicao">{index + 1}</span>
-                <div className="fila-atendimento-corpo">
-                  <strong>{clientName(entry.item.cliente_ref)}</strong>
-                  <span>{entry.item.assunto || entry.item.servico_id || `Express #${entry.item.id}`}</span>
-                  <small>
-                    <Badge className="attention">Express</Badge> aguardando desde {tempoDesde(entry.item.contratado_em)}
-                  </small>
-                  <small className="fila-atendimento-prazos">
-                    Contratado em {formatDataHora(entry.item.contratado_em)} · {entry.item.status === "aguardando_triagem" ? "Prazo começa no envio do cliente" : `Prazo final ${formatDataHora(entry.item.prazo_conclusao_em)}`}
-                  </small>
-                </div>
-                <div className="fila-atendimento-acoes">
-                  <Button className="secondary" onClick={() => setDetalhes(entry.item)}>
-                    <ArrowUpRight size={14} />
-                    <span>Ver detalhes</span>
-                  </Button>
-                  <Button className="orange-action" disabled={moving === `e-${entry.item.id}`} onClick={() => iniciarExpress(entry.item)}>
-                    <Play size={14} />
-                    <span>Iniciar atendimento</span>
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="fila-atendimento-row" key={`a-${entry.item.id}`}>
-                <span className="fila-atendimento-posicao">{index + 1}</span>
-                <div className="fila-atendimento-corpo">
-                  <strong>{entry.item.cliente_ref ? clientName(entry.item.cliente_ref) : entry.item.client_name}</strong>
-                  <span>{entry.item.tax_type || `Agendamento #${entry.item.id}`}</span>
-                  <small>
-                    <Badge>Agendado</Badge> {entry.item.date ? `marcado para ${entry.item.date}${entry.item.time ? ` às ${entry.item.time}` : ""}` : "sem data marcada"}
-                  </small>
-                  <small className="fila-atendimento-prazos">
-                    Status: {entry.item.status === "confirmed" ? "confirmado" : "aguardando confirmação"}
-                  </small>
-                </div>
-                <div className="fila-atendimento-acoes">
-                  <Button className="orange-action" onClick={() => iniciarAgendado(entry.item)}>
-                    <Play size={14} />
-                    <span>Iniciar atendimento</span>
-                  </Button>
-                </div>
-              </div>
-            ),
+          {filaUnificada.length > 0 && (
+            <div className="fila-cartoes">
+              {filaUnificada.map((entry, index) => {
+                if (entry.kind === "express") {
+                  const item = entry.item;
+                  const cliente = clientsData.clients.find((c) => c.id === item.cliente_ref);
+                  const servico = data.services.find((s) => s.id === item.servico_id);
+                  const triagem = clientsData.triages
+                    .filter((t) => t.cliente_ref === item.cliente_ref)
+                    .sort((x, y) => (y.created_at || "").localeCompare(x.created_at || ""))[0];
+                  const cobranca = item.cobranca_id ? data.charges.find((c) => c.id === item.cobranca_id) : null;
+                  const docs = data.documents.filter((d) => d.cliente_ref === item.cliente_ref).length;
+                  const prazoValido = item.prazo_conclusao_em && !Number.isNaN(new Date(item.prazo_conclusao_em).getTime());
+                  const diasUteis = (servico as { prazo_express_dias_uteis?: number | null } | undefined)?.prazo_express_dias_uteis || 2;
+                  const pedidoEnviado = Boolean(triagem && triagem.status !== "rascunho");
+                  return (
+                    <article className="fila-cartao" key={`e-${item.id}`}>
+                      <header className="fila-cartao-topo">
+                        <span className="fila-cartao-pos">{index + 1}</span>
+                        <Badge className="attention">Express</Badge>
+                        <small>chegou {tempoDesde(item.contratado_em)}</small>
+                      </header>
+                      <h3 className="fila-cartao-servico">{servico?.name || item.assunto || `Express #${item.id}`}</h3>
+                      <div className="fila-cartao-cliente">
+                        <span className="fila-cartao-avatar" aria-hidden="true">{iniciaisDoNome(clientName(item.cliente_ref))}</span>
+                        <div>
+                          <strong>{clientName(item.cliente_ref)}</strong>
+                          <small>{cliente?.cpf ? mascaraCpfCnpj(cliente.cpf) : protocoloAtendimento("express", item.id)}</small>
+                        </div>
+                      </div>
+                      {triagem?.descricao ? (
+                        <p className="fila-cartao-pedido">{triagem.descricao.length > 140 ? `${triagem.descricao.slice(0, 140).trim()}…` : triagem.descricao}</p>
+                      ) : (
+                        <p className="fila-cartao-pedido vazio">O cliente ainda não descreveu o pedido.</p>
+                      )}
+                      <dl className="fila-cartao-dados">
+                        <div><dt>Contratado</dt><dd>{formatDataHora(item.contratado_em)}</dd></div>
+                        <div><dt>Entrega prevista</dt><dd>{prazoValido ? formatDataHora(item.prazo_conclusao_em) : `${diasUteis} dias úteis após o envio`}</dd></div>
+                        <div><dt>Valor</dt><dd>{cobranca ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cobranca.valor_cents || 0) / 100) : "—"}</dd></div>
+                        <div><dt>Documentos</dt><dd>{docs ? `${docs} enviado${docs > 1 ? "s" : ""}` : "nenhum ainda"}</dd></div>
+                      </dl>
+                      <span className={`fila-cartao-situacao ${pedidoEnviado ? "pronto" : ""}`}>
+                        {pedidoEnviado ? "Pedido enviado, pode começar" : "Esperando o cliente enviar o pedido"}
+                      </span>
+                      <footer className="fila-cartao-acoes">
+                        <Button className="secondary" onClick={() => setDetalhes(item)}>
+                          <ArrowUpRight size={14} />
+                          <span>Ver tudo</span>
+                        </Button>
+                        <Button className="orange-action" disabled={moving === `e-${item.id}`} onClick={() => iniciarExpress(item)}>
+                          <Play size={14} />
+                          <span>Iniciar</span>
+                        </Button>
+                      </footer>
+                    </article>
+                  );
+                }
+                const item = entry.item;
+                const nome = item.cliente_ref ? clientName(item.cliente_ref) : item.client_name || "Cliente";
+                return (
+                  <article className="fila-cartao" key={`a-${item.id}`}>
+                    <header className="fila-cartao-topo">
+                      <span className="fila-cartao-pos">{index + 1}</span>
+                      <Badge>Agendado</Badge>
+                      <small>{item.status === "confirmed" ? "confirmado" : "aguardando confirmação"}</small>
+                    </header>
+                    <h3 className="fila-cartao-servico">{item.tax_type || `Agendamento #${item.id}`}</h3>
+                    <div className="fila-cartao-cliente">
+                      <span className="fila-cartao-avatar" aria-hidden="true">{iniciaisDoNome(nome)}</span>
+                      <div>
+                        <strong>{nome}</strong>
+                        <small>{protocoloAtendimento("agendado", item.id)}</small>
+                      </div>
+                    </div>
+                    <dl className="fila-cartao-dados">
+                      <div><dt>Reunião</dt><dd>{item.date ? `${item.date.split("-").reverse().join("/")}${item.time ? ` às ${item.time.slice(0, 5)}` : ""}` : "sem data"}</dd></div>
+                      <div><dt>Contratado</dt><dd>{formatDataHora(item.created_at)}</dd></div>
+                    </dl>
+                    <footer className="fila-cartao-acoes">
+                      <Button className="orange-action" onClick={() => iniciarAgendado(item)}>
+                        <Play size={14} />
+                        <span>Iniciar</span>
+                      </Button>
+                    </footer>
+                  </article>
+                );
+              })}
+            </div>
           )}
           {filaLegacy.map(([clientId]) => (
             <div className="fila-atendimento-row" key={`l-${clientId}`}>
@@ -10441,7 +10615,7 @@ export function AcompanhamentoIntegralView({
             <EmptyState>Fila vazia. Nenhum caso aguardando início.</EmptyState>
           )}
         </Card>
-      ) : (
+      ) : tab === "Em andamento" ? (
       <div className="kanban integral-kanban">
         {kanbanStages.map((stage, index) => {
           const expressItems = express.filter((item) =>
@@ -10451,7 +10625,7 @@ export function AcompanhamentoIntegralView({
             ([, status]) => status === stage.legacy,
           );
           return (
-            <div className="kanban-column" key={stage.label}>
+            <div className={`kanban-column ${colunaAlvo === stage.label ? "is-alvo" : ""}`} key={stage.label}>
               <div className="kanban-title">
                 <span className={`stage-dot s${index % 5}`} />
                 <strong>{stage.label}</strong>
@@ -10465,9 +10639,17 @@ export function AcompanhamentoIntegralView({
               </div>
               <div
                 className="kanban-items"
-                onDragOver={(event) => event.preventDefault()}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  if (colunaAlvo !== stage.label) setColunaAlvo(stage.label);
+                }}
+                onDragLeave={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node)) setColunaAlvo((atual) => (atual === stage.label ? null : atual));
+                }}
                 onDrop={(event) => {
                   event.preventDefault();
+                  setColunaAlvo(null);
+                  setArrastando(null);
                   let payload: { kind?: string; id?: number; clientId?: string };
                   try {
                     payload = JSON.parse(
@@ -10484,18 +10666,26 @@ export function AcompanhamentoIntegralView({
               >
                 {expressItems.map((item) => (
                   <motion.div
-                    layout
-                    layoutId={`kanban-item-e-${item.id}`}
-                    transition={{ type: "spring", duration: 0.5, bounce: 0.2 }}
-                    className="card kanban-item"
+                    layout="position"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.7 }}
+                    className={`card kanban-item ${arrastando === item.id ? "is-arrastando" : ""}`}
                     key={`e-${item.id}`}
                     draggable
-                    onDragStartCapture={(event: React.DragEvent<HTMLDivElement>) =>
+                    onDragStartCapture={(event: React.DragEvent<HTMLDivElement>) => {
+                      event.dataTransfer.effectAllowed = "move";
                       event.dataTransfer.setData(
                         "text/plain",
                         JSON.stringify({ kind: "express", id: item.id }),
-                      )
-                    }
+                      );
+                      setArrastando(item.id);
+                    }}
+                    onDragEndCapture={() => {
+                      setArrastando(null);
+                      setColunaAlvo(null);
+                    }}
+                    onDoubleClick={() => setDetalhes(item)}
                   >
                     <div className="kanban-item-head">
                       <strong>{clientName(item.cliente_ref)}</strong>
@@ -10508,7 +10698,7 @@ export function AcompanhamentoIntegralView({
                     <small>
                       {item.status === "aguardando_triagem"
                         ? "Prazo começa no envio do cliente"
-                        : `Prazo ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(item.prazo_conclusao_em))}`}
+                        : `Prazo ${formatDataHora(item.prazo_conclusao_em)}`}
                     </small>
                     <button
                       type="button"
@@ -10521,40 +10711,9 @@ export function AcompanhamentoIntegralView({
                     >
                       <ArrowUpRight size={13} /> Abrir atendimento
                     </button>
-                    <label className="kanban-assignee">
-                      <span>Responsável</span>
-                      <select
-                        aria-label={`Responsável por ${item.assunto || `Express ${item.id}`}`}
-                        disabled={moving === `a-${item.id}`}
-                        value={item.responsavel_id || ""}
-                        onChange={(event) => void assignExpress(item.id, event.target.value)}
-                      >
-                        <option value="">Sem responsável</option>
-                        {item.responsavel_id && !assignees.some((member) => member.id === item.responsavel_id) && (
-                          <option value={item.responsavel_id}>{item.responsavel_nome || "Responsável atual"}</option>
-                        )}
-                        {assignees.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
-                      </select>
-                    </label>
-                    <select
-                      disabled={moving === `e-${item.id}`}
-                      value={item.status}
-                      onChange={(event) =>
-                        void moveExpress(item.id, event.target.value)
-                      }
-                    >
-                      {integralStages
-                        .filter(
-                          (option): option is typeof option & { express: string } =>
-                            Boolean(option.express),
-                        )
-                        .map((option) => (
-                          <option key={option.express} value={option.express}>
-                            {option.label}
-                          </option>
-                        ))}
-                      <option value="cancelado">Cancelado</option>
-                    </select>
+                    <small className={`kanban-responsavel ${item.responsavel_nome ? "" : "vazio"}`}>
+                      {item.responsavel_nome ? `Com ${item.responsavel_nome}` : "Sem responsável"}
+                    </small>
                   </motion.div>
                 ))}
                 {legacyItems.map(([clientId]) => (
@@ -10606,7 +10765,58 @@ export function AcompanhamentoIntegralView({
           );
         })}
       </div>
-      )}
+      ) : (() => {
+        const lista = express
+          .filter((item) => item.status === "concluido")
+          .map((item) => ({ item, quando: item.concluido_em || item.updated_at || item.contratado_em }))
+          .sort((x, y) => (y.quando || "").localeCompare(x.quando || ""));
+        const meses = Array.from(new Set(lista.map((row) => (row.quando || "").slice(0, 7)).filter(Boolean)));
+        const nomeMes = (chave: string) => {
+          const [ano, mes] = chave.split("-").map(Number);
+          const texto = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date(ano, mes - 1, 1));
+          return texto.charAt(0).toUpperCase() + texto.slice(1);
+        };
+        const termo = buscaConcluidos.trim().toLowerCase();
+        const filtrada = lista.filter(({ item, quando }) => {
+          if (mesConcluidos !== "todos" && !(quando || "").startsWith(mesConcluidos)) return false;
+          if (!termo) return true;
+          const servico = data.services.find((s) => s.id === item.servico_id)?.name || item.assunto || "";
+          return `${clientName(item.cliente_ref)} ${servico} ${protocoloAtendimento("express", item.id)}`.toLowerCase().includes(termo);
+        });
+        return (
+          <Card className="concluidos-lista">
+            <div className="concluidos-filtros">
+              <Input placeholder="Buscar por cliente, serviço ou protocolo" value={buscaConcluidos} onChange={(event) => setBuscaConcluidos(event.target.value)} />
+              <select value={mesConcluidos} onChange={(event) => setMesConcluidos(event.target.value)} aria-label="Mês">
+                <option value="todos">Todos os meses</option>
+                {meses.map((mes) => <option key={mes} value={mes}>{nomeMes(mes)}</option>)}
+              </select>
+              <span className="concluidos-total">{filtrada.length} {filtrada.length === 1 ? "atendimento" : "atendimentos"}</span>
+            </div>
+            {filtrada.map(({ item, quando }) => {
+              const servico = data.services.find((s) => s.id === item.servico_id)?.name || item.assunto || `Express #${item.id}`;
+              const dias = Math.max(0, Math.round((new Date(quando).getTime() - new Date(item.contratado_em).getTime()) / 86400000));
+              return (
+                <div className="concluidos-linha" key={item.id}>
+                  <span className="fila-cartao-avatar" aria-hidden="true">{iniciaisDoNome(clientName(item.cliente_ref))}</span>
+                  <div className="concluidos-quem">
+                    <strong>{clientName(item.cliente_ref)}</strong>
+                    <span>{servico}</span>
+                  </div>
+                  <small>{protocoloAtendimento("express", item.id)}</small>
+                  <small>Entregue em {formatDataHora(quando)}</small>
+                  <small>{Number.isFinite(dias) ? (dias === 0 ? "no mesmo dia" : `em ${dias} dia${dias > 1 ? "s" : ""}`) : ""}</small>
+                  <Button className="secondary" onClick={() => setDetalhes(item)}>
+                    <ArrowUpRight size={14} />
+                    <span>Abrir</span>
+                  </Button>
+                </div>
+              );
+            })}
+            {!filtrada.length && <EmptyState>{lista.length ? "Nada encontrado com esse filtro." : "Nenhum atendimento concluído ainda."}</EmptyState>}
+          </Card>
+        );
+      })()}
       {detalhes && (() => {
         const clienteAtual = clientsData.clients.find((item) => item.id === detalhes.cliente_ref);
         const triagemAtual = clientsData.triages
@@ -10665,10 +10875,11 @@ export function AcompanhamentoIntegralView({
                   <X size={18} />
                 </Button>
               </div>
+              <div className="tarefa-colunas">
               <div className="dossier-body tarefa-body">
                 <div className="team-profile-stats">
                   <div>
-                    <strong>{integralStages.find((stage) => stage.express === detalhes.status)?.label || detalhes.status}</strong>
+                    <strong>{detalhes.status === "cancelado" ? "Cancelado" : fichaEtapas.find((stage) => stage.express === etapaDaFicha(detalhes.status))?.label || detalhes.status}</strong>
                     <small>Status atual</small>
                   </div>
                   <div>
@@ -10702,55 +10913,11 @@ export function AcompanhamentoIntegralView({
                 />
 
                 <div className="tarefa-secao">
-                  <h3>Etapa &amp; responsável</h3>
-                  <label className="tarefa-campo-label">
-                    Etapa
-                    <select
-                      disabled={moving === `e-${detalhes.id}`}
-                      value={detalhes.status}
-                      onChange={(event) => {
-                        const nextStatus = event.target.value;
-                        void moveExpress(detalhes.id, nextStatus).then((ok) => {
-                          if (ok) setDetalhes((value) => (value ? { ...value, status: nextStatus } : value));
-                        });
-                      }}
-                    >
-                      {integralStages
-                        .filter((option): option is typeof option & { express: string } => Boolean(option.express))
-                        .map((option) => (
-                          <option key={option.express} value={option.express}>
-                            {option.label}
-                          </option>
-                        ))}
-                      <option value="cancelado">Cancelado</option>
-                    </select>
-                  </label>
-                  <label className="tarefa-campo-label">
-                    Responsável
-                    <select
-                      disabled={moving === `a-${detalhes.id}`}
-                      value={detalhes.responsavel_id || ""}
-                      onChange={(event) => void assignExpress(detalhes.id, event.target.value)}
-                    >
-                      <option value="">Sem responsável</option>
-                      {detalhes.responsavel_id && !assignees.some((member) => member.id === detalhes.responsavel_id) && (
-                        <option value={detalhes.responsavel_id}>{detalhes.responsavel_nome || "Responsável atual"}</option>
-                      )}
-                      {assignees.map((member) => (
-                        <option key={member.id} value={member.id}>
-                          {member.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-
-                <div className="tarefa-secao">
                   <h3>Perfil do cliente</h3>
                   <div className="tarefa-perfil-grid">
                     <span>{clienteAtual?.email || "sem e-mail cadastrado"}</span>
                     <span>{clienteAtual?.phone || "sem telefone cadastrado"}</span>
-                    <span>{clienteAtual?.cpf || "sem CPF/CNPJ cadastrado"}</span>
+                    <span>{clienteAtual?.cpf ? mascaraCpfCnpj(clienteAtual.cpf) : "sem CPF/CNPJ cadastrado"}</span>
                     <span>{endereco || "sem endereço cadastrado"}</span>
                     {clienteAtual?.regime_tributario && <span>Regime: {clienteAtual.regime_tributario}</span>}
                   </div>
@@ -10920,6 +11087,142 @@ export function AcompanhamentoIntegralView({
                     </Button>
                   )}
                 </div>
+              </div>
+              <aside className="tarefa-atividade" aria-label="Andamento, mensagens e anotações">
+                <div className="tarefa-bloco">
+                  <h3>Etapa</h3>
+                  <div className="tarefa-etapas" role="radiogroup" aria-label="Etapa do processo">
+                    {fichaEtapas
+                      .map((option) => {
+                        const ordem = fichaEtapas.findIndex((etapa) => etapa.express === etapaDaFicha(detalhes.status));
+                        const minha = fichaEtapas.findIndex((etapa) => etapa.express === option.express);
+                        return (
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={etapaDaFicha(detalhes.status) === option.express}
+                            key={option.express}
+                            className={etapaDaFicha(detalhes.status) === option.express ? "atual" : minha < ordem ? "feita" : ""}
+                            disabled={moving === `e-${detalhes.id}`}
+                            onClick={() => {
+                              const nextStatus = option.express;
+                              void moveExpress(detalhes.id, nextStatus).then((ok) => {
+                                if (ok) setDetalhes((value) => (value ? { ...value, status: nextStatus } : value));
+                              });
+                            }}
+                          >
+                            <span className="tarefa-etapa-bolinha" aria-hidden="true" />
+                            {option.label}
+                          </button>
+                        );
+                      })}
+                  </div>
+                  <label className="tarefa-campo-label">
+                    Responsável
+                    <select
+                      disabled={moving === `a-${detalhes.id}`}
+                      value={detalhes.responsavel_id || ""}
+                      onChange={(event) => void assignExpress(detalhes.id, event.target.value)}
+                    >
+                      <option value="">Sem responsável</option>
+                      {detalhes.responsavel_id && !assignees.some((member) => member.id === detalhes.responsavel_id) && (
+                        <option value={detalhes.responsavel_id}>{detalhes.responsavel_nome || "Responsável atual"}</option>
+                      )}
+                      {assignees.map((member) => (
+                        <option key={member.id} value={member.id}>
+                          {member.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {detalhes.status !== "concluido" && detalhes.status !== "cancelado" && (
+                    <button
+                      type="button"
+                      className="tarefa-cancelar"
+                      disabled={moving === `e-${detalhes.id}`}
+                      onClick={() => {
+                        if (!window.confirm("Cancelar este atendimento? Ele sai do quadro.")) return;
+                        void moveExpress(detalhes.id, "cancelado").then((ok) => {
+                          if (ok) setDetalhes(null);
+                        });
+                      }}
+                    >
+                      Cancelar atendimento
+                    </button>
+                  )}
+                </div>
+
+                <div className="tarefa-bloco">
+                  <h3>Mensagem para o cliente</h3>
+                  <div className="tarefa-canal" role="radiogroup" aria-label="Por onde enviar">
+                    <button type="button" role="radio" aria-checked={fichaCanal === "caixa"} className={fichaCanal === "caixa" ? "ativo" : ""} onClick={() => setFichaCanal("caixa")}>
+                      Caixa
+                    </button>
+                    <button type="button" role="radio" aria-checked={fichaCanal === "chat"} className={fichaCanal === "chat" ? "ativo" : ""} onClick={() => setFichaCanal("chat")}>
+                      Chat
+                    </button>
+                  </div>
+                  <textarea
+                    className="input"
+                    rows={3}
+                    value={fichaMensagem}
+                    onChange={(event) => setFichaMensagem(event.target.value)}
+                    placeholder={fichaCanal === "caixa" ? "Ex.: Recebi seus documentos, falta o informe do banco." : "Escreva no chat do cliente…"}
+                    disabled={fichaPending}
+                  />
+                  <Button className="compact" disabled={fichaPending || !fichaMensagem.trim()} onClick={enviarMensagemDaFicha}>
+                    <Send size={14} />
+                    <span>{fichaPending ? "Enviando…" : "Enviar"}</span>
+                  </Button>
+                  {(() => {
+                    const conversa = [...clientsData.messages, ...fichaEnviados]
+                      .filter((m) => m.cliente_id === detalhes.cliente_ref && m.canal !== "whatsapp" && m.sender !== "system")
+                      .sort((a, b) => (a.created_at || "").localeCompare(b.created_at || ""))
+                      .slice(-4);
+                    return conversa.length ? (
+                      <ul className="tarefa-conversa">
+                        {conversa.map((m) => (
+                          <li key={m.id} className={m.sender === "client" ? "do-cliente" : "da-equipe"}>
+                            <small>{m.sender === "client" ? "Cliente" : "Equipe"} · {formatDataHora(m.created_at)}</small>
+                            <span>{m.text || (m.type === "audio" ? "Áudio" : "Documento")}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null;
+                  })()}
+                  <button
+                    type="button"
+                    className="tarefa-link"
+                    onClick={() => {
+                      const clienteRef = detalhes.cliente_ref;
+                      setDetalhes(null);
+                      onNavigate?.("atendimento", clienteRef);
+                    }}
+                  >
+                    Abrir conversa completa
+                  </button>
+                </div>
+
+                <div className="tarefa-bloco">
+                  <h3>Anotações internas</h3>
+                  <textarea
+                    className="input"
+                    rows={2}
+                    value={fichaNota}
+                    onChange={(event) => setFichaNota(event.target.value)}
+                    placeholder="Só a equipe vê. Ex.: cliente pediu retorno à tarde."
+                    disabled={fichaPending}
+                  />
+                  <Button className="secondary compact" disabled={fichaPending || !fichaNota.trim()} onClick={salvarNotaDaFicha}>
+                    <Plus size={14} />
+                    <span>Salvar anotação</span>
+                  </Button>
+                  {(() => {
+                    const texto = notasEmTexto(fichaNotas[detalhes.cliente_ref] ?? clienteAtual?.notas);
+                    return texto ? <p className="tarefa-notas">{texto}</p> : <small className="tarefa-vazio">Nenhuma anotação ainda.</small>;
+                  })()}
+                </div>
+              </aside>
               </div>
               <div className="dialog-actions">
                 <Button className="secondary" onClick={() => setDetalhes(null)}>
@@ -11475,7 +11778,7 @@ export function RelatoriosIntegralView({
   return (
     <div className="view-stack">
       <PageTitle
-        title="Relatórios de Atendimento"
+        title="Relatórios"
         description="Rascunho, validação, entrega transacional, histórico e PDF."
         action={
           <div className="inline-actions">
@@ -11524,7 +11827,7 @@ export function RelatoriosIntegralView({
                   <option value="">Selecione</option>
                   {data.radarClients.map((client) => (
                     <option value={client.id} key={client.id}>
-                      {client.name} · {client.cpf || "sem documento"}
+                      {client.name} · {client.cpf ? mascaraCpfCnpj(client.cpf) : "sem documento"}
                     </option>
                   ))}
                 </select>
@@ -11639,7 +11942,7 @@ export function RelatoriosIntegralView({
                 <option value="">Selecione</option>
                 {data.radarClients.map((client) => (
                   <option value={client.id} key={client.id}>
-                    {client.name} · {client.cpf || "sem documento"}
+                    {client.name} · {client.cpf ? mascaraCpfCnpj(client.cpf) : "sem documento"}
                   </option>
                 ))}
               </select>
@@ -12071,9 +12374,9 @@ export function RelatoriosIntegralView({
                   </div>
                   <div>
                     <strong>{data.radarClients.find((c) => c.id === item.cliente_ref)?.name || item.cliente_ref}</strong>
-                    <span>{nomeServico(item.servico_id)}</span>
+                    <span>{item.servico_id ? nomeServico(item.servico_id) : item.assunto || nomeServico(item.servico_id)}</span>
                   </div>
-                  <Badge className="attention">pronto p/ envio</Badge>
+                  <Badge className="attention">Pronto para envio</Badge>
                   <div className="table-actions">
                     <Button
                       onClick={() => {
@@ -12198,8 +12501,10 @@ export function RelatoriosIntegralView({
 
 export function AgendaIntegralView({
   data = emptyOperationsData,
+  onNavigate,
 }: {
   data?: OperationsData;
+  onNavigate?: (id: string, clientId?: string | null) => void;
 }) {
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
@@ -12281,7 +12586,7 @@ export function AgendaIntegralView({
       month: "long",
       year: "numeric",
     }).format(dateObj);
-    return isToday ? `Hoje, ${formatted}` : formatted;
+    return isToday ? `Hoje, ${formatted}` : formatted.charAt(0).toUpperCase() + formatted.slice(1);
   }
 
   function saveAvailability() {
@@ -12350,7 +12655,7 @@ export function AgendaIntegralView({
   return (
     <div className="view-stack">
       <PageTitle
-        title="Agenda Operacional"
+        title="Agenda"
         description="Gestão diária de atendimentos, calendário geral, horários públicos e bloqueios."
         action={
           <Badge className="success">
@@ -12415,7 +12720,7 @@ export function AgendaIntegralView({
                   className="primary"
                   onClick={() => setSubTab("disponibilidade")}
                 >
-                  <Plus size={16} /> Novo Atendimento Manual
+                  <Plus size={16} /> Novo agendamento
                 </Button>
               </div>
             </div>
@@ -12451,13 +12756,14 @@ export function AgendaIntegralView({
             <div className="card-heading">
               <div>
                 <ListChecks size={18} />
-                <strong>Compromissos Agendados</strong>
+                <strong>Compromissos do dia</strong>
               </div>
               <Badge>{dayItems.length} {dayItems.length === 1 ? "atendimento" : "atendimentos"}</Badge>
             </div>
 
             <AppointmentList
               items={dayItems}
+              onOpen={onNavigate ? (clientId) => onNavigate("atendimento", clientId) : undefined}
               pending={pending}
               setStatus={setStatus}
               remove={removeAppointment}
@@ -12584,6 +12890,7 @@ export function AgendaIntegralView({
                     </div>
                     <AppointmentList
                       items={dayItems}
+                      onOpen={onNavigate ? (clientId) => onNavigate("atendimento", clientId) : undefined}
                       pending={pending}
                       setStatus={setStatus}
                       remove={removeAppointment}
@@ -12615,6 +12922,7 @@ export function AgendaIntegralView({
                 </div>
                 <AppointmentList
                   items={list}
+                  onOpen={onNavigate ? (clientId) => onNavigate("atendimento", clientId) : undefined}
                   pending={pending}
                   setStatus={setStatus}
                   remove={removeAppointment}
@@ -12713,7 +13021,7 @@ export function AgendaIntegralView({
             <div className="card-heading">
               <div>
                 <Plus size={18} />
-                <strong>Novo Atendimento Manual</strong>
+                <strong>Novo agendamento manual</strong>
               </div>
             </div>
             <div className="profile-form">
@@ -12822,8 +13130,10 @@ export function AppointmentList({
   pending,
   setStatus,
   remove,
+  onOpen,
 }: {
   items: OperationsData["appointments"];
+  onOpen?: (clientId: string) => void;
   pending: boolean;
   setStatus: (
     id: number,
@@ -12836,15 +13146,12 @@ export function AppointmentList({
       {items.map((item) => (
         <article key={item.id} className="appointment-card-row">
           <div className="record-date">
-            <strong>
+            <strong>{item.time ? item.time.slice(0, 5) : "—"}</strong>
+            <small>
               {item.date
-                ? new Intl.DateTimeFormat("pt-BR", {
-                    day: "2-digit",
-                    month: "short",
-                  }).format(new Date(`${item.date}T12:00:00`))
-                : "—"}
-            </strong>
-            <small>{item.time || "A definir"}</small>
+                ? new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" }).format(new Date(`${item.date}T12:00:00`)).replace(".", "")
+                : "sem data"}
+            </small>
           </div>
           <div className="appointment-details">
             <div className="appointment-title-row">
@@ -12860,20 +13167,16 @@ export function AppointmentList({
               </span>
             </div>
             <div className="appointment-meta-row">
-              <span>{item.tax_type || "Atendimento Geral"}</span>
-              {item.date && (
-                <small>
-                  •{" "}
-                  {new Intl.DateTimeFormat("pt-BR", {
-                    weekday: "short",
-                    day: "2-digit",
-                    month: "long",
-                  }).format(new Date(`${item.date}T12:00:00`))}
-                </small>
-              )}
+              <span>{item.tax_type || "Atendimento geral"}</span>
             </div>
           </div>
           <div className="appointment-actions-wrap">
+            {onOpen && item.cliente_ref && (
+              <Button className="secondary compact" onClick={() => onOpen(item.cliente_ref as string)}>
+                <MessageCircle size={14} />
+                <span>Abrir conversa</span>
+              </Button>
+            )}
             <select
               className="appointment-status-select"
               disabled={pending}
@@ -13235,7 +13538,7 @@ export function FinanceiroIntegralView({
   return (
     <div className="view-stack">
       <PageTitle
-        title="Painel Financeiro (Asaas)"
+        title="Financeiro"
         description="Faturamento, cobranças em aberto, planos, links de pagamento e créditos."
         action={
           <Button

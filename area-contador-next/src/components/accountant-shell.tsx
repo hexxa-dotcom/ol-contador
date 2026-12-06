@@ -49,29 +49,29 @@ type NavGroup = {
 
 const navGroups: NavGroup[] = [
   {
-    groupLabel: "Operacional",
+    groupLabel: "Dia a dia",
     items: [
-      { id: "dashboard", label: "Dashboard", icon: House },
-      { id: "atendimento", label: "Chats", icon: MessageCircle, badge: 0 },
-      { id: "contatos", label: "Mensagens do site", icon: Inbox },
+      { id: "dashboard", label: "Início", icon: House },
+      // Um lugar só para conversar: chat, Caixa da área do cliente, site,
+      // WhatsApp e Instagram ficam juntos em "Mensagens".
+      { id: "atendimento", label: "Mensagens", icon: MessageCircle, badge: 0 },
       { id: "clientes", label: "Clientes", icon: Users },
-      { id: "acompanhamento", label: "Atendimento", icon: ClipboardList },
-      { id: "agendamentos", label: "Agendamentos", icon: CalendarDays },
+      { id: "acompanhamento", label: "Atendimentos", icon: ClipboardList },
+      { id: "agendamentos", label: "Agenda", icon: CalendarDays },
     ],
   },
   {
-    groupLabel: "Gestão & Análise",
+    groupLabel: "Gestão",
     items: [
-      { id: "relatorios", label: "Relatórios & Pareceres", icon: FileText },
+      { id: "relatorios", label: "Relatórios", icon: FileText },
       { id: "financeiro", label: "Financeiro", icon: CircleDollarSign },
       { id: "radar", label: "Radar Fiscal", icon: Landmark },
-      { id: "insights", label: "Insights & Funil", icon: BarChart3 },
+      { id: "insights", label: "Resultados", icon: BarChart3 },
     ],
   },
   {
     groupLabel: "Sistema",
     items: [
-      { id: "notificacoes", label: "Notificações", icon: Bell },
       { id: "equipe", label: "Equipe", icon: Users2 },
       { id: "configuracoes", label: "Configurações", icon: Settings },
     ],
@@ -83,6 +83,8 @@ const allNavItems = navGroups.flatMap((g) => g.items);
 const allowedSections = new Set([
   ...allNavItems.map((item) => item.id),
   "perfil",
+  // Notificações saiu do menu: abre pelo sino do topo ("Ver todas").
+  "notificacoes",
 ]);
 
 // RBAC: seções restritas para o papel "parceiro" (paridade com app.js:175-182 legado).
@@ -191,7 +193,12 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
     // hash certinho, mas nada reagia ao voltar: a tela ficava presa na
     // última seção até o histórico esgotar e sair do app de vez.
     function syncFromHash() {
-      const section = window.location.hash.replace("#", "");
+      let section = window.location.hash.replace("#", "");
+      // Link antigo de "Mensagens do site": abre a aba Site dentro de Mensagens.
+      if (section === "contatos") {
+        window.sessionStorage.setItem("contador-ferramenta", "site");
+        section = "atendimento";
+      }
       setActive(allowedSections.has(section) && !isSectionRestricted(section) ? section : "dashboard");
     }
     syncFromHash();
@@ -349,6 +356,11 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
   }, []);
 
   function navigate(id: string, clientId?: string | null) {
+    // Caixa da área do cliente e contatos do site agora moram em Mensagens.
+    if ((id === "notificacoes" && clientId) || id === "contatos") {
+      window.sessionStorage.setItem("contador-ferramenta", id === "contatos" ? "site" : "mensagens");
+      id = "atendimento";
+    }
     if (isSectionRestricted(id)) return;
     if (clientId) window.sessionStorage.setItem("contador-open-client", clientId);
     setActive(id);
@@ -581,13 +593,13 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
             ) : active === "contatos" ? (
               isSectionRestricted("contatos") ? <DashboardView data={dashboardData} onNavigate={navigate} /> : <ContatosView />
             ) : active === "atendimento" ? (
-              <AtendimentoView clientsData={clientsData} operationsData={operationsData} currentStaffId={currentUser.id} filaRestrita={currentUser.filaRestrita} onNavigate={navigate} />
+              <AtendimentoView clientsData={clientsData} operationsData={operationsData} currentStaffId={currentUser.id} filaRestrita={currentUser.filaRestrita} onNavigate={navigate} podeVerSite={!isSectionRestricted("contatos")} />
             ) : active === "acompanhamento" ? (
               <AcompanhamentoView data={operationsData} clientsData={clientsData} onNavigate={navigate} />
             ) : active === "relatorios" ? (
               isSectionRestricted("relatorios") ? <DashboardView data={dashboardData} onNavigate={navigate} /> : <RelatoriosView data={operationsData} />
             ) : active === "agendamentos" ? (
-              <AgendamentosView data={operationsData} />
+              <AgendamentosView data={operationsData} onNavigate={navigate} />
             ) : active === "financeiro" ? (
               isSectionRestricted("financeiro") ? <DashboardView data={dashboardData} onNavigate={navigate} /> : <FinanceiroView data={operationsData} />
             ) : active === "radar" ? (
@@ -599,7 +611,7 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
             ) : active === "perfil" ? (
               <PerfilView user={currentUser} data={operationsData} clientsData={clientsData} onUpdated={(name) => setCurrentUser((value) => ({ ...value, name }))} />
             ) : active === "notificacoes" ? (
-              <NotificacoesView notifications={currentNotifications} data={operationsData} clientsData={clientsData} onNotificationsChanged={setCurrentNotifications} onNavigate={navigate} />
+              <NotificacoesView notifications={currentNotifications} data={operationsData} clientsData={clientsData} onNotificationsChanged={setCurrentNotifications} onNavigate={navigate} modo="avisos" />
             ) : active === "equipe" ? (
               isSectionRestricted("equipe") ? <DashboardView data={dashboardData} onNavigate={navigate} /> : <EquipeView currentStaffId={currentUser.id} />
             ) : (
@@ -626,7 +638,7 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
           onClick={() => navigate("acompanhamento")}
         >
           <Zap size={20} />
-          <span>Processos</span>
+          <span>Atendimentos</span>
           {dashboardData.expressPending > 0 && (
             <span className="bottom-nav-badge">
               {dashboardData.expressPending > 9 ? "9+" : dashboardData.expressPending}
@@ -640,7 +652,7 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
           onClick={() => navigate("atendimento")}
         >
           <MessageCircle size={20} />
-          <span>Chat</span>
+          <span>Mensagens</span>
           {dashboardData.unreadMessages > 0 && (
             <span className="bottom-nav-badge">
               {dashboardData.unreadMessages > 9 ? "9+" : dashboardData.unreadMessages}
