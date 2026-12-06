@@ -16,6 +16,8 @@ export type Database = {
     Tables: {
       agendamentos: {
         Row: {
+          motivo_recusa: string | null
+          recusado_em: string | null
           client_name: string
           cliente_ref: string | null
           cobranca_id: number | null
@@ -27,6 +29,8 @@ export type Database = {
           time: string | null
         }
         Insert: {
+          motivo_recusa?: string | null
+          recusado_em?: string | null
           client_name: string
           cliente_ref?: string | null
           cobranca_id?: number | null
@@ -38,6 +42,8 @@ export type Database = {
           time?: string | null
         }
         Update: {
+          motivo_recusa?: string | null
+          recusado_em?: string | null
           client_name?: string
           cliente_ref?: string | null
           cobranca_id?: number | null
@@ -162,6 +168,8 @@ export type Database = {
       }
       atendimentos_express: {
         Row: {
+          motivo_recusa: string | null
+          recusado_em: string | null
           alerta_sla_em: string | null
           assunto: string | null
           cliente_ref: string
@@ -179,6 +187,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          motivo_recusa?: string | null
+          recusado_em?: string | null
           alerta_sla_em?: string | null
           assunto?: string | null
           cliente_ref: string
@@ -196,6 +206,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          motivo_recusa?: string | null
+          recusado_em?: string | null
           alerta_sla_em?: string | null
           assunto?: string | null
           cliente_ref?: string

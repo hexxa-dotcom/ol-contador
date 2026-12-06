@@ -458,7 +458,7 @@ export async function sincronizarCobrancaAsaas(admin: Admin, cob: Cobranca) {
   }
 
   if (["refunded", "cancelled", "disputed"].includes(status)) {
-    await admin.from("atendimentos_express").update({ status: "cancelado", updated_at: new Date().toISOString() }).eq("cobranca_id", cob.id).not("status", "in", "(concluido,cancelado)");
+    await admin.from("atendimentos_express").update({ status: "cancelado", updated_at: new Date().toISOString() }).eq("cobranca_id", cob.id).not("status", "in", "(concluido,cancelado,recusado)");
     if (cob.appointment_id) {
       await admin.from("agendamentos").update({ status: "cancelled" }).eq("id", cob.appointment_id).neq("status", "done");
     }

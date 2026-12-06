@@ -43,6 +43,75 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const action = typeof body?.action === "string" ? body.action : "";
 
+  // Recusar (a equipe não consegue realizar) devolvendo o pagamento, ou excluir de vez.
+  if (action === "recusar" || action === "excluir") {
+    const alvo = body?.alvo === "agendamento" ? "agendamentos" : body?.alvo === "express" ? "atendimentos_express" : "";
+    const id = Number(body?.id);
+    if (!alvo || !Number.isInteger(id) || id <= 0) return NextResponse.json({ error: "invalid_case" }, { status: 400 });
+    const admin = adminClient();
+    if (!admin) return NextResponse.json({ error: "service_unavailable" }, { status: 503 });
+    if (action === "excluir") {
+      if (staff.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      if (alvo === "atendimentos_express") await admin.from("tarefas").delete().eq("caso_ref", `express:${id}`);
+      const { error } = await admin.from(alvo).delete().eq("id", id);
+      if (error) {
+        await registrarErro(admin, { origem: "api/operations", codigo: "delete_failed", mensagem: error.message, rota: "/api/operations", contexto: { action, alvo } });
+        return NextResponse.json({ error: "delete_failed" }, { status: 400 });
+      }
+      return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
+    }
+
+    const motivo = typeof body?.motivo === "string" ? body.motivo.trim().slice(0, 400) : "";
+    const { data: caso } = await admin.from(alvo).select("id,status,cobranca_id,cliente_ref").eq("id", id).maybeSingle();
+    if (!caso) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    if (["concluido", "recusado", "done"].includes(String(caso.status))) return NextResponse.json({ error: "already_closed" }, { status: 409 });
+
+    const { data: cob } = caso.cobranca_id ? await admin.from("cobrancas").select("id,status,asaas_payment_id,origem,valor_cents,billing_type").eq("id", caso.cobranca_id).maybeSingle() : { data: null };
+    // estorno: "pedido" (Asaas aceitou devolver), "ja_pedido", "sem_pagamento" (nada a devolver) ou "manual" (pagou com crédito/equipe)
+    let estorno: "pedido" | "ja_pedido" | "sem_pagamento" | "manual" = "sem_pagamento";
+    if (cob) {
+      if (["refunded", "refund_requested", "refund_in_progress"].includes(String(cob.status))) estorno = "ja_pedido";
+      else if (cob.asaas_payment_id && cob.status === "paid" && asaas.isConfigured()) {
+        try {
+          await asaas.refundPayment(cob.asaas_payment_id, `Atendimento recusado${motivo ? `: ${motivo}` : ""}`);
+          await admin.from("cobrancas").update({ status: "refund_requested" }).eq("id", cob.id);
+          estorno = "pedido";
+        } catch (e) {
+          await registrarErro(admin, { origem: "api/operations", codigo: "refund_failed", mensagem: (e as Error).message, rota: "/api/operations", contexto: { action, alvo, cobranca: cob.id } });
+          return NextResponse.json({ error: "refund_failed", detail: (e as Error).message }, { status: 502 });
+        }
+      } else if (cob.status === "paid" && (cob.valor_cents || 0) > 0) estorno = "manual";
+    }
+
+    const agora = new Date().toISOString();
+    const { error: upErr } = alvo === "atendimentos_express"
+      ? await admin.from("atendimentos_express").update({ status: "recusado", recusado_em: agora, motivo_recusa: motivo || null, updated_at: agora }).eq("id", id)
+      : await admin.from("agendamentos").update({ status: "cancelled", recusado_em: agora, motivo_recusa: motivo || null }).eq("id", id);
+    if (upErr) {
+      await registrarErro(admin, { origem: "api/operations", codigo: "refuse_failed", mensagem: upErr.message, rota: "/api/operations", contexto: { action, alvo } });
+      return NextResponse.json({ error: "refuse_failed", estorno }, { status: 400 });
+    }
+
+    if (caso.cliente_ref) {
+      const { data: cliente } = await admin.from("clientes").select("name,email,phone").eq("id", caso.cliente_ref).maybeSingle();
+      const seguro = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      // Prazo padrão da devolução, conforme a forma de pagamento.
+      const prazo = cob?.billing_type === "CREDIT_CARD"
+        ? "em até 30 dias, conforme a operadora do cartão (pode aparecer na fatura seguinte)"
+        : cob?.billing_type === "PIX"
+          ? "em até 48 horas, pelo mesmo Pix"
+          : "em até 48 horas se foi Pix, ou em até 30 dias se foi cartão de crédito";
+      const devolucao = estorno === "pedido" || estorno === "ja_pedido"
+        ? `<p><strong>Devolução:</strong> o valor pago será devolvido ${prazo}.</p>`
+        : estorno === "manual"
+          ? "<p>Nossa equipe vai falar com você sobre a devolução do valor.</p>"
+          : "";
+      const textoMotivo = motivo ? `<p><strong>Motivo:</strong> ${seguro(motivo)}</p>` : "";
+      await notify.notifyCliente(cliente, "Não conseguimos realizar o seu atendimento", `<p>Infelizmente não conseguimos realizar o seu atendimento.</p>${textoMotivo}${devolucao}<p>Se tiver dúvidas, é só responder por aqui.</p>`);
+    }
+    return NextResponse.json({ ok: true, estorno }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
   if (action === "express-assign") {
     const id = Number(body?.id);
     const requestedId = typeof body?.responsavelId === "string" ? body.responsavelId : "";

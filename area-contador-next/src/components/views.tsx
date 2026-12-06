@@ -266,7 +266,7 @@ const tabsByView: Record<string, string[]> = {
     "Calendário Geral & Lista",
     "Disponibilidade & Atendimento Manual",
   ],
-  acompanhamento: ["Aguardando início", "Em andamento", "Concluídos"],
+  acompanhamento: ["Aguardando início", "Em andamento", "Concluídos", "Recusados e estornados"],
   clientes: ["Visão Geral", "Clientes Recorrentes"],
   relatorios: [
     "Aguardando Relatório",
@@ -9907,6 +9907,69 @@ const fichaEtapas = [
 function etapaDaFicha(status: string) {
   return status === "em_analise" || status === "processing" ? "em_execucao" : status;
 }
+// Recusar (com estorno) e excluir de vez, para atendimentos e agendamentos.
+type RespostaOperacao = { ok: boolean; message?: string; estorno?: "pedido" | "ja_pedido" | "sem_pagamento" | "manual" };
+async function chamarOperacao(action: "recusar" | "excluir", alvo: "express" | "agendamento", id: number, motivo?: string): Promise<RespostaOperacao> {
+  try {
+    const response = await fetch("/api/operations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, alvo, id, motivo }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (response.ok) return { ok: true, estorno: body?.estorno };
+    const mensagens: Record<string, string> = {
+      forbidden: "Só administrador pode excluir de vez.",
+      already_closed: "Este atendimento já foi concluído ou recusado.",
+      refund_failed: `O Asaas não aceitou o estorno${body?.detail ? `: ${body.detail}` : ""}. Nada foi alterado; tente de novo ou devolva pelo painel do Asaas.`,
+    };
+    return { ok: false, message: mensagens[body?.error] || "Não foi possível concluir. Tente de novo." };
+  } catch {
+    return { ok: false, message: "Sem conexão. Tente de novo." };
+  }
+}
+function prazoDoEstorno(forma?: string | null) {
+  if (forma === "CREDIT_CARD") return "O valor volta em até 30 dias, conforme a operadora do cartão.";
+  if (forma === "PIX") return "O valor volta em até 48 horas, pelo mesmo Pix.";
+  return "O valor volta em até 48 horas (Pix) ou até 30 dias (cartão).";
+}
+function mensagemDoEstorno(estorno?: RespostaOperacao["estorno"]) {
+  if (estorno === "pedido") return "Atendimento recusado e estorno pedido ao Asaas. O cliente foi avisado.";
+  if (estorno === "ja_pedido") return "Atendimento recusado. O estorno já estava em andamento. O cliente foi avisado.";
+  if (estorno === "manual") return "Atendimento recusado. O pagamento não passou pelo Asaas (crédito ou lançamento da equipe): devolva manualmente.";
+  return "Atendimento recusado. Não havia pagamento a devolver.";
+}
+function RecusarDialog({ titulo, detalhe, prazo, pending, onConfirm, onClose }: { titulo: string; detalhe: string; prazo?: string; pending: boolean; onConfirm: (motivo: string) => void; onClose: () => void }) {
+  const [motivo, setMotivo] = useState("");
+  return (
+    <div className="dialog-backdrop">
+      <Card className="profile-dialog recusar-dialog" role="dialog" aria-modal="true">
+        <div className="dialog-head">
+          <div>
+            <h2>{titulo}</h2>
+            <p>{detalhe}</p>
+          </div>
+          <Button className="icon ghost" onClick={onClose}>
+            <X size={18} />
+          </Button>
+        </div>
+        <label className="recusar-motivo">
+          Motivo (opcional)
+          <textarea rows={3} value={motivo} onChange={(event) => setMotivo(event.target.value)} placeholder="Ex.: este caso exige um serviço que não fazemos. Se deixar em branco, o cliente recebe só o aviso padrão." autoFocus />
+        </label>
+        <p className="recusar-aviso">
+          O cliente recebe um e-mail e um WhatsApp avisando que não foi possível realizar o atendimento{prazo ? `. ${prazo}` : ""}.
+        </p>
+        <div className="dialog-actions">
+          <Button className="secondary" onClick={onClose}>Voltar</Button>
+          <Button className="orange-action" disabled={pending} onClick={() => onConfirm(motivo.trim())}>
+            {pending ? "Recusando…" : "Recusar e estornar"}
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
 function tempoDesde(iso: string): string {
   const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
   if (min < 1) return "agora mesmo";
@@ -10092,6 +10155,7 @@ export function AcompanhamentoIntegralView({
   onNavigate?: (id: string, clientId?: string | null) => void;
 }) {
   const [express, setExpress] = useState(data.express);
+  const [agendados, setAgendados] = useState(data.appointments);
   const router = useRouter();
   const [moving, setMoving] = useState<string | null>(null);
   const [tab, setTab] = useState(tabsByView.acompanhamento[0]);
@@ -10116,6 +10180,8 @@ export function AcompanhamentoIntegralView({
   const [colunaAlvo, setColunaAlvo] = useState<string | null>(null);
   // Concluídos: lista à parte, filtrada por mês, pra não inchar o quadro.
   const [mesConcluidos, setMesConcluidos] = useState("todos");
+  const [recusando, setRecusando] = useState<{ alvo: "express" | "agendamento"; id: number; nome: string; detalhe: string; prazo?: string } | null>(null);
+  const [recusaPendente, setRecusaPendente] = useState(false);
   const [buscaConcluidos, setBuscaConcluidos] = useState("");
   const processosServicos = (data.settings.find((item) => item.chave === "processos_servicos")?.valor as ProcessoServico[] | undefined) || [];
   const triagemCatalogoPainel = mesclarCatalogoServicos(CATALOGO_PADRAO);
@@ -10367,6 +10433,45 @@ export function AcompanhamentoIntegralView({
     setDetalhes((value) => (value && value.id === id ? { ...value, responsavel_id: result.responsavel_id, responsavel_nome: result.responsavel_nome } : value));
     feedback(result.responsavel_nome ? `Caso atribuído a ${result.responsavel_nome}.` : "Responsável removido do caso.");
   }
+  function pedirRecusaExpress(item: ExpressItem) {
+    const servico = data.services.find((x) => x.id === item.servico_id)?.name || item.assunto || `Express #${item.id}`;
+    const cobranca = item.cobranca_id ? data.charges.find((c) => c.id === item.cobranca_id) : null;
+    const valor = cobranca && cobranca.status === "paid" && cobranca.valor_cents ? ` O valor de ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cobranca.valor_cents / 100)} será devolvido ao cliente.` : "";
+    setRecusando({ alvo: "express", id: item.id, nome: clientName(item.cliente_ref), detalhe: `${clientName(item.cliente_ref)} · ${servico}.${valor}`, prazo: cobranca && cobranca.status === "paid" && cobranca.valor_cents ? prazoDoEstorno(cobranca.billing_type) : undefined });
+  }
+  function pedirRecusaAgendado(item: Appointment) {
+    const cobranca = item.cobranca_id ? data.charges.find((c) => c.id === item.cobranca_id) : null;
+    const valor = cobranca && cobranca.status === "paid" && cobranca.valor_cents ? ` O valor de ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cobranca.valor_cents / 100)} será devolvido ao cliente.` : "";
+    setRecusando({ alvo: "agendamento", id: item.id, nome: item.client_name, detalhe: `${item.client_name} · ${item.tax_type || "Agendamento"}.${valor}`, prazo: cobranca && cobranca.status === "paid" && cobranca.valor_cents ? prazoDoEstorno(cobranca.billing_type) : undefined });
+  }
+  async function confirmarRecusa(motivo: string) {
+    if (!recusando) return;
+    setRecusaPendente(true);
+    const resposta = await chamarOperacao("recusar", recusando.alvo, recusando.id, motivo);
+    setRecusaPendente(false);
+    if (!resposta.ok) return feedback(resposta.message || "Não foi possível recusar.");
+    const agora = new Date().toISOString();
+    if (recusando.alvo === "express") setExpress((items) => items.map((x) => (x.id === recusando.id ? { ...x, status: "recusado", recusado_em: agora, motivo_recusa: motivo } : x)));
+    else setAgendados((lista) => lista.map((x) => (x.id === recusando.id ? { ...x, status: "cancelled", recusado_em: agora, motivo_recusa: motivo } : x)));
+    setDetalhes((atual) => (atual && recusando.alvo === "express" && atual.id === recusando.id ? null : atual));
+    setRecusando(null);
+    feedback(mensagemDoEstorno(resposta.estorno));
+  }
+  async function excluirExpress(item: ExpressItem) {
+    if (!window.confirm("Excluir este atendimento de vez? Não dá para desfazer. Se o cliente pagou e você não consegue atender, use Recusar e estornar.")) return;
+    const resposta = await chamarOperacao("excluir", "express", item.id);
+    if (!resposta.ok) return feedback(resposta.message || "Não foi possível excluir.");
+    setExpress((items) => items.filter((x) => x.id !== item.id));
+    setDetalhes((atual) => (atual && atual.id === item.id ? null : atual));
+    feedback("Atendimento excluído.");
+  }
+  async function excluirAgendado(item: Appointment) {
+    if (!window.confirm("Excluir este agendamento de vez? Não dá para desfazer. Se o cliente pagou e você não consegue atender, use Recusar e estornar.")) return;
+    const resposta = await chamarOperacao("excluir", "agendamento", item.id);
+    if (!resposta.ok) return feedback(resposta.message || "Não foi possível excluir.");
+    setAgendados((lista) => lista.filter((x) => x.id !== item.id));
+    feedback("Agendamento excluído.");
+  }
   // Fila = casos ainda não iniciados: Express ("aguardando_triagem"),
   // Agendado (agendamentos ainda não feitos/cancelados) e o equivalente
   // legado ("pending") — unificados numa lista só, numerada por ordem de
@@ -10375,7 +10480,7 @@ export function AcompanhamentoIntegralView({
   const filaExpress = express
     .filter((item) => item.status === "aguardando_triagem")
     .sort((a, b) => new Date(a.contratado_em).getTime() - new Date(b.contratado_em).getTime());
-  const filaAgendados = data.appointments
+  const filaAgendados = agendados
     .filter((item) => item.status !== "done" && item.status !== "cancelled")
     .sort((a, b) => new Date(a.created_at || `${a.date}T${a.time || "00:00"}`).getTime() - new Date(b.created_at || `${b.date}T${b.time || "00:00"}`).getTime());
   const filaLegacy = Object.entries(legacyMap).filter(([, status]) => status === "pending");
@@ -10413,7 +10518,9 @@ export function AcompanhamentoIntegralView({
             ? "Contratados que ainda não começaram, em ordem de chegada."
             : tab === "Em andamento"
               ? "Arraste os cartões entre as etapas ou abra o atendimento para trabalhar nele."
-              : "Atendimentos entregues, por mês."
+              : tab === "Concluídos"
+                ? "Atendimentos entregues, por mês."
+                : "Atendimentos que a equipe não conseguiu realizar, com a situação do estorno."
         }
         action={
           tab === "Aguardando início" ? (
@@ -10429,8 +10536,10 @@ export function AcompanhamentoIntegralView({
             <Badge className="success">
               {express.filter((item) => (kanbanStages as readonly { expressMatch: readonly string[] }[]).some((stage) => stage.expressMatch.includes(item.status))).length} em andamento
             </Badge>
-          ) : (
+          ) : tab === "Concluídos" ? (
             <Badge className="success">{express.filter((item) => item.status === "concluido").length} concluídos</Badge>
+          ) : (
+            <Badge>{express.filter((item) => item.status === "recusado").length + agendados.filter((item) => item.recusado_em).length} recusados</Badge>
           )
         }
       />
@@ -10507,6 +10616,16 @@ export function AcompanhamentoIntegralView({
         </div>
       )}
       <Tabs view="acompanhamento" active={tab} onChange={setTab} />
+      {recusando && (
+        <RecusarDialog
+          titulo="Recusar este atendimento?"
+          detalhe={recusando.detalhe}
+          prazo={recusando.prazo}
+          pending={recusaPendente}
+          onConfirm={(motivo) => void confirmarRecusa(motivo)}
+          onClose={() => setRecusando(null)}
+        />
+      )}
       {tab === "Aguardando início" ? (
         <Card className="fila-atendimento-list">
           {filaUnificada.length > 0 && (
@@ -10563,6 +10682,10 @@ export function AcompanhamentoIntegralView({
                           <span>Iniciar</span>
                         </Button>
                       </footer>
+                      <div className="fila-cartao-extra">
+                        <button type="button" onClick={() => pedirRecusaExpress(item)}>Recusar e estornar</button>
+                        <button type="button" className="perigo" onClick={() => void excluirExpress(item)}>Excluir</button>
+                      </div>
                     </article>
                   );
                 }
@@ -10593,6 +10716,10 @@ export function AcompanhamentoIntegralView({
                         <span>Iniciar</span>
                       </Button>
                     </footer>
+                    <div className="fila-cartao-extra">
+                      <button type="button" onClick={() => pedirRecusaAgendado(item)}>Recusar e estornar</button>
+                      <button type="button" className="perigo" onClick={() => void excluirAgendado(item)}>Excluir</button>
+                    </div>
                   </article>
                 );
               })}
@@ -10711,9 +10838,22 @@ export function AcompanhamentoIntegralView({
                     >
                       <ArrowUpRight size={13} /> Abrir atendimento
                     </button>
-                    <small className={`kanban-responsavel ${item.responsavel_nome ? "" : "vazio"}`}>
-                      {item.responsavel_nome ? `Com ${item.responsavel_nome}` : "Sem responsável"}
-                    </small>
+                    <div className="kanban-rodape">
+                      <small className={`kanban-responsavel ${item.responsavel_nome ? "" : "vazio"}`}>
+                        {item.responsavel_nome ? `Com ${item.responsavel_nome}` : "Sem responsável"}
+                      </small>
+                      <button
+                        type="button"
+                        className="kanban-arquivar"
+                        onMouseDown={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          pedirRecusaExpress(item);
+                        }}
+                      >
+                        Recusar
+                      </button>
+                    </div>
                   </motion.div>
                 ))}
                 {legacyItems.map(([clientId]) => (
@@ -10765,7 +10905,57 @@ export function AcompanhamentoIntegralView({
           );
         })}
       </div>
-      ) : (() => {
+      ) : tab === "Recusados e estornados" ? (() => {
+        const situacao = (cobrancaId: number | null) => {
+          const cob = cobrancaId ? data.charges.find((c) => c.id === cobrancaId) : null;
+          if (!cob) return { texto: "Sem pagamento a devolver", classe: "" };
+          if (cob.status === "refunded") return { texto: "Pagamento estornado", classe: "ok" };
+          if (cob.status === "refund_requested" || cob.status === "refund_in_progress") return { texto: "Estorno em andamento", classe: "andamento" };
+          if (cob.status === "partially_refunded") return { texto: "Estorno parcial", classe: "andamento" };
+          if (cob.status === "paid" && (cob.valor_cents || 0) > 0) return { texto: "Devolver manualmente", classe: "alerta" };
+          return { texto: "Sem pagamento a devolver", classe: "" };
+        };
+        const linhas = [
+          ...express.filter((item) => item.status === "recusado").map((item) => ({
+            chave: `e-${item.id}`,
+            nome: clientName(item.cliente_ref),
+            servico: data.services.find((x) => x.id === item.servico_id)?.name || item.assunto || `Express #${item.id}`,
+            protocolo: protocoloAtendimento("express", item.id),
+            quando: item.recusado_em || item.updated_at || "",
+            motivo: item.motivo_recusa || "",
+            sit: situacao(item.cobranca_id),
+            valor: (() => { const c = item.cobranca_id ? data.charges.find((x) => x.id === item.cobranca_id) : null; return c?.valor_cents || 0; })(),
+          })),
+          ...agendados.filter((item) => item.recusado_em).map((item) => ({
+            chave: `a-${item.id}`,
+            nome: item.cliente_ref ? clientName(item.cliente_ref) : item.client_name,
+            servico: item.tax_type || "Agendamento",
+            protocolo: protocoloAtendimento("agendado", item.id),
+            quando: item.recusado_em || "",
+            motivo: item.motivo_recusa || "",
+            sit: situacao(item.cobranca_id),
+            valor: (() => { const c = item.cobranca_id ? data.charges.find((x) => x.id === item.cobranca_id) : null; return c?.valor_cents || 0; })(),
+          })),
+        ].sort((x, y) => y.quando.localeCompare(x.quando));
+        return (
+          <Card className="concluidos-lista recusados-lista">
+            {linhas.map((linha) => (
+              <div className="recusados-linha" key={linha.chave}>
+                <span className="fila-cartao-avatar" aria-hidden="true">{iniciaisDoNome(linha.nome)}</span>
+                <div className="concluidos-quem">
+                  <strong>{linha.nome}</strong>
+                  <span>{linha.servico} · {linha.protocolo}</span>
+                  {linha.motivo && <em className="recusados-motivo">Motivo: {linha.motivo}</em>}
+                </div>
+                <small>Recusado em {formatDataHora(linha.quando)}</small>
+                <small>{linha.valor ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(linha.valor / 100) : "—"}</small>
+                <span className={`recusados-situacao ${linha.sit.classe}`}>{linha.sit.texto}</span>
+              </div>
+            ))}
+            {!linhas.length && <EmptyState>Nenhum atendimento recusado.</EmptyState>}
+          </Card>
+        );
+      })() : (() => {
         const lista = express
           .filter((item) => item.status === "concluido")
           .map((item) => ({ item, quando: item.concluido_em || item.updated_at || item.contratado_em }))
@@ -10806,10 +10996,13 @@ export function AcompanhamentoIntegralView({
                   <small>{protocoloAtendimento("express", item.id)}</small>
                   <small>Entregue em {formatDataHora(quando)}</small>
                   <small>{Number.isFinite(dias) ? (dias === 0 ? "no mesmo dia" : `em ${dias} dia${dias > 1 ? "s" : ""}`) : ""}</small>
-                  <Button className="secondary" onClick={() => setDetalhes(item)}>
-                    <ArrowUpRight size={14} />
-                    <span>Abrir</span>
-                  </Button>
+                  <div className="concluidos-acoes">
+                    <Button className="secondary" onClick={() => setDetalhes(item)}>
+                      <ArrowUpRight size={14} />
+                      <span>Abrir</span>
+                    </Button>
+
+                  </div>
                 </div>
               );
             })}
@@ -11150,6 +11343,12 @@ export function AcompanhamentoIntegralView({
                       Cancelar atendimento
                     </button>
                   )}
+                  <div className="tarefa-arquivo">
+                    {detalhes.status !== "concluido" && detalhes.status !== "cancelado" && detalhes.status !== "recusado" && (
+                      <button type="button" onClick={() => pedirRecusaExpress(detalhes)}>Recusar e estornar</button>
+                    )}
+                    <button type="button" className="perigo" onClick={() => void excluirExpress(detalhes)}>Excluir de vez</button>
+                  </div>
                 </div>
 
                 <div className="tarefa-bloco">
@@ -12557,12 +12756,33 @@ export function AgendaIntegralView({
     return date;
   });
 
+  const [agendaItens, setAgendaItens] = useState(data.appointments);
+  const [recusandoAgenda, setRecusandoAgenda] = useState<{ id: number; detalhe: string; prazo?: string } | null>(null);
+  const [recusaAgendaPendente, setRecusaAgendaPendente] = useState(false);
+  const agendaVisiveis = agendaItens;
+  function pedirRecusaNaAgenda(id: number) {
+    const item = agendaItens.find((x) => x.id === id);
+    if (!item) return;
+    const cobranca = item.cobranca_id ? data.charges.find((c) => c.id === item.cobranca_id) : null;
+    const valor = cobranca && cobranca.status === "paid" && cobranca.valor_cents ? ` O valor de ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cobranca.valor_cents / 100)} será devolvido ao cliente.` : "";
+    setRecusandoAgenda({ id, detalhe: `${item.client_name} · ${item.tax_type || "Agendamento"}.${valor}`, prazo: cobranca && cobranca.status === "paid" && cobranca.valor_cents ? prazoDoEstorno(cobranca.billing_type) : undefined });
+  }
+  async function confirmarRecusaAgenda(motivo: string) {
+    if (!recusandoAgenda) return;
+    setRecusaAgendaPendente(true);
+    const resposta = await chamarOperacao("recusar", "agendamento", recusandoAgenda.id, motivo);
+    setRecusaAgendaPendente(false);
+    if (!resposta.ok) return feedback(resposta.message || "Não foi possível recusar.");
+    setAgendaItens((lista) => lista.map((x) => (x.id === recusandoAgenda.id ? { ...x, status: "cancelled", recusado_em: new Date().toISOString(), motivo_recusa: motivo } : x)));
+    setRecusandoAgenda(null);
+    feedback(mensagemDoEstorno(resposta.estorno));
+  }
   const appointmentsFor = (day: string) =>
-    data.appointments.filter((item) => item.date === day);
+    agendaVisiveis.filter((item) => item.date === day);
   const dayItems = appointmentsFor(selectedDay);
   const todayItems = appointmentsFor(today);
 
-  const list = data.appointments.filter(
+  const list = agendaVisiveis.filter(
     (item) =>
       filter === "todos" ||
       (filter === "hoje" && item.date === today) ||
@@ -12658,12 +12878,24 @@ export function AgendaIntegralView({
         title="Agenda"
         description="Gestão diária de atendimentos, calendário geral, horários públicos e bloqueios."
         action={
-          <Badge className="success">
-            {data.appointments.length} agendamentos
-          </Badge>
+          <div className="inline-actions">
+            <Badge className="success">
+              {agendaItens.length} agendamentos
+            </Badge>
+          </div>
         }
       />
 
+      {recusandoAgenda && (
+        <RecusarDialog
+          titulo="Recusar este agendamento?"
+          detalhe={recusandoAgenda.detalhe}
+          prazo={recusandoAgenda.prazo}
+          pending={recusaAgendaPendente}
+          onConfirm={(motivo) => void confirmarRecusaAgenda(motivo)}
+          onClose={() => setRecusandoAgenda(null)}
+        />
+      )}
       <Tabs
         view="agenda"
         active={
@@ -12767,6 +12999,7 @@ export function AgendaIntegralView({
               pending={pending}
               setStatus={setStatus}
               remove={removeAppointment}
+              onRefuse={pedirRecusaNaAgenda}
             />
           </Card>
         </div>
@@ -12894,6 +13127,7 @@ export function AgendaIntegralView({
                       pending={pending}
                       setStatus={setStatus}
                       remove={removeAppointment}
+              onRefuse={pedirRecusaNaAgenda}
                     />
                   </div>
                 )}
@@ -12926,6 +13160,7 @@ export function AgendaIntegralView({
                   pending={pending}
                   setStatus={setStatus}
                   remove={removeAppointment}
+              onRefuse={pedirRecusaNaAgenda}
                 />
               </>
             )}
@@ -13131,7 +13366,9 @@ export function AppointmentList({
   setStatus,
   remove,
   onOpen,
+  onRefuse,
 }: {
+  onRefuse?: (id: number) => void;
   items: OperationsData["appointments"];
   onOpen?: (clientId: string) => void;
   pending: boolean;
@@ -13197,6 +13434,11 @@ export function AppointmentList({
               <option value="done">Concluído</option>
               <option value="cancelled">Cancelado</option>
             </select>
+            {onRefuse && item.status !== "done" && item.status !== "cancelled" && (
+              <Button className="secondary compact" disabled={pending} onClick={() => onRefuse(item.id)}>
+                <span>Recusar</span>
+              </Button>
+            )}
             <Button
               className="icon ghost danger-text"
               aria-label={`Excluir agendamento de ${item.client_name}`}

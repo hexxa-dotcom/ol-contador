@@ -245,6 +245,15 @@ export async function getSubscriptionPayments(subscriptionId: string) {
   return asaasFetch(`/subscriptions/${subscriptionId}/payments`);
 }
 
+// Devolve o pagamento ao cliente (total, se não informar valor). O Asaas avisa
+// o resultado pelo webhook (REFUNDED), que o sistema já espelha na cobrança.
+export async function refundPayment(paymentId: string, description?: string) {
+  return asaasFetch(`/payments/${paymentId}/refund`, {
+    method: "POST",
+    body: JSON.stringify(description ? { description: description.slice(0, 200) } : {}),
+  });
+}
+
 export async function getPayment(paymentId: string) {
   return asaasFetch(`/payments/${paymentId}`);
 }
