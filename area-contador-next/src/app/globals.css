@@ -10717,3 +10717,8 @@ details.public-cobre summary span { font-size: 13px; text-decoration: underline;
 .lateral-contatos button:active { transform: scale(.92); }
 .chat-dark .lateral-metricas > div, .chat-dark .lateral-contatos li { background: #162236; border-color: rgba(255,255,255,.08); }
 .chat-dark .lateral-metricas strong, .chat-dark .lateral-contatos span { color: #e2e8f0; }
+
+/* Menu "mais" agora fica ao lado do nome do cliente */
+.chat-mais-wrap.no-nome .chat-action-button { height: 28px; min-width: 28px; width: 28px; padding: 0; }
+.chat-mais-wrap.no-nome .chat-mais-menu { right: auto; left: 0; }
+.chat-client-title-row { display: flex; align-items: center; gap: 8px; }

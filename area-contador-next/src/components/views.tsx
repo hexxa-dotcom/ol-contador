@@ -2350,6 +2350,45 @@ export function AtendimentoView({
           <div className="chat-client-copy">
             <div className="chat-client-title-row">
               <strong>{selectedClient?.name || "Nenhuma conversa aberta"}</strong>
+              {selectedClient && (tool !== "whatsapp" || ehAdmin) && (
+        <div className="chat-mais-wrap no-nome">
+          <button
+            type="button"
+            className={`chat-action-button ${maisAberto ? "ativo" : ""}`}
+            onClick={() => setMaisAberto((v) => !v)}
+            aria-label="Mais opções"
+            title="Mais opções"
+          >
+            <MoreHorizontal size={16} />
+          </button>
+          {maisAberto && (
+            <>
+              <div className="chat-mais-fundo" onClick={() => setMaisAberto(false)} />
+              <div className="chat-mais-menu" role="menu">
+                {tool !== "whatsapp" && (
+                  <>
+                    <button type="button" role="menuitem" disabled={isSending} onClick={() => { setMaisAberto(false); toggleChatLock(); }}>
+                      {chatLocked ? <UnlockKeyhole size={15} /> : <LockKeyhole size={15} />}
+                      <span>{chatLocked ? "Desbloquear chat" : "Bloquear chat"}</span>
+                    </button>
+                    <button type="button" role="menuitem" disabled={isSending} onClick={() => { setMaisAberto(false); changeStage("followup"); }}>
+                      <ListChecks size={15} /> <span>Enviar para acompanhamento</span>
+                    </button>
+                  </>
+                )}
+                {ehAdmin && (
+                  <>
+                    <div className="chat-mais-divisor" />
+                    <button type="button" role="menuitem" className="perigo" onClick={() => { setMaisAberto(false); void excluirConversaAtual(); }}>
+                      <Trash2 size={15} /> <span>Excluir conversa</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+              )}
             </div>
             <small>
               {selectedClient?.cpf
@@ -2524,43 +2563,6 @@ export function AtendimentoView({
                 </button>
               </div>
             )}
-            <div className="chat-mais-wrap">
-              <button
-                type="button"
-                className={`chat-action-button ${maisAberto ? "ativo" : ""}`}
-                onClick={() => setMaisAberto((v) => !v)}
-                aria-label="Mais opções"
-                title="Mais opções"
-              >
-                <MoreHorizontal size={16} />
-              </button>
-              {maisAberto && (
-                <>
-                  <div className="chat-mais-fundo" onClick={() => setMaisAberto(false)} />
-                  <div className="chat-mais-menu" role="menu">
-                    {tool !== "whatsapp" && (
-                      <>
-                        <button type="button" role="menuitem" disabled={isSending} onClick={() => { setMaisAberto(false); toggleChatLock(); }}>
-                          {chatLocked ? <UnlockKeyhole size={15} /> : <LockKeyhole size={15} />}
-                          <span>{chatLocked ? "Desbloquear chat" : "Bloquear chat"}</span>
-                        </button>
-                        <button type="button" role="menuitem" disabled={isSending} onClick={() => { setMaisAberto(false); changeStage("followup"); }}>
-                          <ListChecks size={15} /> <span>Enviar para acompanhamento</span>
-                        </button>
-                      </>
-                    )}
-                    {ehAdmin && (
-                      <>
-                        <div className="chat-mais-divisor" />
-                        <button type="button" role="menuitem" className="perigo" onClick={() => { setMaisAberto(false); void excluirConversaAtual(); }}>
-                          <Trash2 size={15} /> <span>Excluir conversa</span>
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
             {tool !== "whatsapp" && (
               <button
                 className="chat-finish-button"
