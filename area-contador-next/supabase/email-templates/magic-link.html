@@ -26,8 +26,10 @@
         Prazer em ter você por aqui. Clique no botão abaixo para entrar direto na sua área do cliente —
         sem precisar de senha, é só um clique.
       </p>
+      <p style="margin:18px 0 6px;font-size:13px;color:#5A6B69;">Está no app instalado no celular? Digite este código na tela de entrada:</p>
+      <div style="font-size:30px;font-weight:800;letter-spacing:8px;color:#093726;background:#F2EFE9;border-radius:10px;padding:12px 0;text-align:center;">{{ .Token }}</div>
       <p style="color:#5A6B69;font-size:13px;">
-        Por segurança, esse link é de uso único e expira em pouco tempo. Se você não pediu esse acesso, pode ignorar este e-mail.
+        Por segurança, esse link e o código são de uso único e expira em pouco tempo. Se você não pediu esse acesso, pode ignorar este e-mail.
       </p>
       <div style="margin-top:26px;padding-top:18px;border-top:1px solid #EFECE6;text-align:center;">
         <a href="{{ .SiteURL }}/login?token_hash={{ .TokenHash }}&type=magiclink" style="display:inline-block;background:#093726;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:13px;padding:11px 24px;border-radius:6px;">Acessar minha área do cliente</a>

@@ -10785,10 +10785,12 @@ export function AcompanhamentoIntegralView({
                           const enviado = data.documents.some(
                             (d) => d.cliente_ref === detalhes.cliente_ref && d.checklist_item === docNome,
                           );
+                          const semDocumento = !enviado && (respostasTriagem.documentos_que_nao_tem || "").split(" | ").includes(docNome);
                           return (
                             <li key={docNome} className={enviado ? "enviado" : "pendente"}>
                               {enviado ? <Check size={12} /> : <AlertTriangle size={12} />}
                               {docNome}
+                              {semDocumento && <em> — cliente informou que não tem</em>}
                             </li>
                           );
                         })}

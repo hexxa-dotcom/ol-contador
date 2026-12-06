@@ -16,6 +16,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { EnderecoNota } from "@/components/endereco-nota";
 import { enderecoCompleto, type Endereco } from "@/lib/endereco";
+import { documentoOpcional } from "@/lib/triagemServicos";
 import { acharAssunto, completude, type TriagemAssunto, type TriagemPergunta, type TriagemRegras } from "@/lib/triagemCatalogo";
 import { baixarRelatorioPdf } from "@/lib/reportPdf";
 
@@ -179,14 +180,14 @@ function computeProximaAcao(data: PortalData): ProximaAcao {
     return { Icon: FileCheck2, title: "Seu relatório está pronto", text: "O atendimento foi concluído. Baixe seu relatório quando quiser.", buttonLabel: "Ver relatório", target: "documentos", tone: "green" };
   }
   if (semAgendamento && atendimentoExpress?.status === "aguardando_documentos") {
-    return { Icon: Zap, title: "Precisamos de mais um documento", text: "Abra seu caso para ver exatamente o que falta e continuar a análise express.", buttonLabel: "Ver o que falta", target: "triagem", tone: "purple" };
+    return { Icon: Zap, title: "Precisamos de mais um documento", text: "Abra seu caso para ver exatamente o que falta e continuar a análise.", buttonLabel: "Ver o que falta", target: "triagem", tone: "purple" };
   }
   if (!triagemEnviada) {
     return {
       Icon: semAgendamento ? Zap : ClipboardList,
-      title: semAgendamento ? "Envie os dados do seu Atendimento Express" : "Conte o que aconteceu",
-      text: semAgendamento ? "Preencha as informações e anexe os comprovantes para o contador iniciar a execução." : "Responda perguntas simples, do seu jeito. O rascunho fica salvo automaticamente.",
-      buttonLabel: semAgendamento ? "Preencher formulário" : "Começar triagem",
+      title: semAgendamento ? "Envie as informações e os documentos" : "Conte o que aconteceu",
+      text: semAgendamento ? "Seu atendimento começa assim que tudo chegar. Leva poucos minutos e o que você preencher fica salvo." : "Responda perguntas simples, do seu jeito. O que você preencher fica salvo.",
+      buttonLabel: semAgendamento ? "Continuar meu envio" : "Começar",
       target: "triagem",
       tone: semAgendamento ? "purple" : "coral",
     };
@@ -204,8 +205,9 @@ function computeProximaAcao(data: PortalData): ProximaAcao {
   if (semAgendamento) {
     return {
       Icon: Zap,
-      title: "Atendimento Express em andamento",
-      text: "Seu caso está em execução com a equipe contábil." + (atendimentoExpress?.prazoConclusaoEm ? ` Previsão de conclusão: ${formatDate(atendimentoExpress.prazoConclusaoEm.slice(0, 10))}.` : " Avisaremos quando houver uma atualização."),
+      title: "Seu atendimento está em andamento",
+      // O prazo definido pelo contador vale mais que o automático (igual à linha do tempo).
+      text: "Seu caso está com a equipe contábil." + (data.client.prazoEstimadoConclusao || atendimentoExpress?.prazoConclusaoEm ? ` Previsão de conclusão: ${formatDate(data.client.prazoEstimadoConclusao || atendimentoExpress!.prazoConclusaoEm.slice(0, 10))}.` : " Avisaremos quando houver uma atualização."),
       buttonLabel: "Acompanhar meu caso",
       target: "triagem",
       tone: "purple",
@@ -270,7 +272,6 @@ function computeTimeline(data: PortalData): { passos: PassoTimeline[]; ativoInde
   // Prazo definido manualmente pelo contador tem prioridade sobre o prazo
   // automático do Express (24h/48h do plano) — existe justamente pra
   // sobrescrever quando o caso demora mais que o padrão.
-  const prazoManual = data.client.prazoEstimadoConclusao ? formatDate(data.client.prazoEstimadoConclusao) : null;
 
   const passos: PassoTimeline[] = semAgendamento
     ? [
@@ -288,15 +289,10 @@ function computeTimeline(data: PortalData): { passos: PassoTimeline[]; ativoInde
         },
         {
           titulo: "Resultado entregue",
-          descricao: "Relatório disponível em Documentos.",
+          descricao: temRelatorio ? "Relatório disponível em Documentos." : "Você recebe o relatório em Documentos.",
           feito: temRelatorio,
-          data: temRelatorio
-            ? (dataEntrega ?? undefined)
-            : prazoManual
-              ? `previsão: ${prazoManual}`
-              : atendimentoExpress?.prazoConclusaoEm
-                ? `previsão: ${formatDate(atendimentoExpress.prazoConclusaoEm.slice(0, 10))}`
-                : undefined,
+          // A previsão fica só no topo do cartão, para não repetir.
+          data: temRelatorio ? (dataEntrega ?? undefined) : undefined,
         },
       ]
     : [
@@ -307,7 +303,7 @@ function computeTimeline(data: PortalData): { passos: PassoTimeline[]; ativoInde
           data: data.client.contratadoEm ? formatDate(data.client.contratadoEm.slice(0, 10)) : undefined,
         },
         { titulo: "Pré-atendimento", descricao: "Você contou o que aconteceu.", feito: Boolean(triagemEnviada) },
-        { titulo: "Documentos", descricao: qtdDocs ? `${qtdDocs} documento(s) enviado(s).` : "Envie os documentos do seu caso.", feito: qtdDocs > 0 },
+        { titulo: "Documentos", descricao: qtdDocs ? `${qtdDocs} ${qtdDocs === 1 ? "documento enviado" : "documentos enviados"}.` : "Envie os documentos do seu caso.", feito: qtdDocs > 0 },
         (() => {
           const proximo = apptFeito
             ? [...data.appointments].filter((a) => a.status === "done").sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0]
@@ -321,9 +317,9 @@ function computeTimeline(data: PortalData): { passos: PassoTimeline[]; ativoInde
         })(),
         {
           titulo: "Relatório entregue",
-          descricao: "Relatório disponível em Documentos.",
+          descricao: temRelatorio ? "Relatório disponível em Documentos." : "Você recebe o relatório em Documentos.",
           feito: temRelatorio,
-          data: temRelatorio ? (dataEntrega ?? undefined) : prazoManual ? `previsão: ${prazoManual}` : undefined,
+          data: temRelatorio ? (dataEntrega ?? undefined) : undefined,
         },
       ];
 
@@ -334,21 +330,22 @@ function computeTimeline(data: PortalData): { passos: PassoTimeline[]; ativoInde
 function PortalTimelineCard({ data }: { data: PortalData }) {
   const { passos, ativoIndex } = computeTimeline(data);
   const semAgendamento = data.client.atendimentoModalidade === "sem_agendamento";
-  const feitos = passos.filter((p) => p.feito).length;
-  const pct = Math.round((feitos / passos.length) * 100);
+  const ativo = data.atendimentosExpress.find((item) => item.status !== "concluido" && item.status !== "cancelado");
+  const previsao = data.client.prazoEstimadoConclusao || ativo?.prazoConclusaoEm?.slice(0, 10) || null;
+  const concluido = passos.every((p) => p.feito);
 
   return (
     <Card className={`portal-timeline-box ${semAgendamento ? "is-express" : ""}`}>
       <div className="portal-timeline-header">
         <div className="portal-timeline-header-left">
-          <h3 className="portal-timeline-title">Acompanhe seu caso em tempo real</h3>
-          <span className="portal-timeline-subtitle">Datas e status de cada etapa do seu atendimento</span>
-        </div>
-        <div className="portal-timeline-progress-badge">
-          <span>{feitos} de {passos.length} etapas concluídas ({pct}%)</span>
-          <div className="portal-timeline-bar-track">
-            <div className="portal-timeline-bar-fill" style={{ width: `${pct}%` }} />
-          </div>
+          <h3 className="portal-timeline-title">Acompanhe seu caso</h3>
+          {concluido ? (
+            <span className="portal-timeline-previsao">Atendimento concluído</span>
+          ) : previsao ? (
+            <span className="portal-timeline-previsao">Previsão de conclusão: <strong>{formatDate(previsao)}</strong></span>
+          ) : (
+            <span className="portal-timeline-subtitle">Cada etapa é atualizada aqui assim que acontece.</span>
+          )}
         </div>
       </div>
 
@@ -563,7 +560,7 @@ function PortalAtalhosCard({ data, onNavigate }: { data: PortalData; onNavigate:
     <Card className="portal-atalhos-card">
       <div className="card-heading">
         <div>
-          <strong>Acesso Rápido</strong>
+          <strong>Acesso rápido</strong>
         </div>
       </div>
       <div className="portal-atalhos-grid">
@@ -603,6 +600,15 @@ function textoAcolhimento(data: PortalData): string {
   return "Estamos aqui pra cuidar da sua situação fiscal do início ao fim. Vamos com calma, passo a passo — você não precisa entender de contabilidade pra isso.";
 }
 
+// O cartão da senha do gov.br só aparece quando o assunto do caso precisa
+// dele (DECORE, por exemplo, não precisa). Sem assunto definido, mostra.
+function precisaGovBr(data: PortalData) {
+  const ativo = data.atendimentosExpress.find((item) => item.status !== "concluido" && item.status !== "cancelado");
+  const id = data.triagem?.assunto || ativo?.assunto;
+  const assunto = id ? acharAssunto(data.triagemCatalogo, id) : null;
+  return assunto ? Boolean(assunto.requerGovBr) : true;
+}
+
 export function PortalDashboardView({ data, onNavigate }: { data: PortalData; onNavigate: (id: string) => void }) {
   const primeiroNome = data.client.name.split(" ")[0] || "Cliente";
   const saudacao = getSaudacao();
@@ -617,13 +623,13 @@ export function PortalDashboardView({ data, onNavigate }: { data: PortalData; on
           </h1>
           <p className="portal-hero-desc">{textoAcolhimento(data)}</p>
         </div>
-        <div className="portal-hero-badge-wrap">
-          <span className="portal-hero-kicker">Espaço do Cliente</span>
-        </div>
       </div>
 
       {/* CARD DE DESTAQUE: PRÓXIMA AÇÃO */}
       <PortalProximaAcaoCard data={data} onNavigate={onNavigate} />
+
+      {/* PENDÊNCIA: SENHA DO GOV.BR (só enquanto o atendimento está aberto) */}
+      {!data.reports.length && precisaGovBr(data) && <PortalGovBrPendenciaCard clientId={data.client.id} onNavigate={onNavigate} />}
 
       {/* AVISO: DÚVIDAS DURANTE O ATENDIMENTO */}
       <PortalAvisoContatoCard onNavigate={onNavigate} />
@@ -874,6 +880,7 @@ export function PortalAtendimentoView({
   catalogo,
   documents: initialDocuments,
   onNavigate,
+  semChat = false,
 }: {
   messages: PortalMessage[];
   contador: PortalContador;
@@ -886,6 +893,8 @@ export function PortalAtendimentoView({
   catalogo: TriagemAssunto[];
   documents: PortalDocument[];
   onNavigate?: (id: string) => void;
+  /** Serviço sem reunião: o chat ao vivo não faz parte do que foi contratado. */
+  semChat?: boolean;
 }) {
   const [messages, setMessages] = useState(initialMessages);
   const [documents, setDocuments] = useState(initialDocuments);
@@ -932,7 +941,7 @@ export function PortalAtendimentoView({
         const result = await sendPortalMailMessage({ assunto: "", mensagem: value });
         if (result.ok) {
           setText("");
-          feedback("Chat bloqueado no momento — sua mensagem foi enviada para a Caixa Postal. Resposta em até 1 dia útil.");
+          feedback("Mensagem enviada. Ela está na área Mensagens e a resposta vem em até 1 dia útil.");
         } else {
           feedback(result.message);
         }
@@ -1038,7 +1047,7 @@ export function PortalAtendimentoView({
     lock.mode === "finalizado"
       ? "Atendimento encerrado."
       : lock.mode === "total" || lock.mode === "parcial"
-        ? "Chat bloqueado — sua mensagem vai para a Caixa Postal…"
+        ? "Escreva sua mensagem…"
         : "Escreva sua mensagem…";
 
   return (
@@ -1085,7 +1094,25 @@ export function PortalAtendimentoView({
           <span className="chat-assunto-sep">·</span>
           <span className="chat-assunto-protocolo">Protocolo: #OC-{protocolo}</span>
         </div>
-        {lock.mode !== "none" && (
+        {semChat && lock.mode !== "finalizado" && (
+          <div className="chat-sem-reuniao">
+            <span className="chat-sem-reuniao-icone" aria-hidden="true"><Lock size={18} /></span>
+            <strong>O chat ao vivo é do atendimento com reunião</strong>
+            <p>
+              No serviço que você contratou, o contador resolve seu caso pelos documentos e informações enviados, sem conversa ao vivo.
+              Se precisar falar com a equipe, escreva em Mensagens: a resposta vem em até 1 dia útil.
+            </p>
+            <div className="chat-sem-reuniao-acoes">
+              {onNavigate && (
+                <Button onClick={() => onNavigate("caixa-postal")}>
+                  <Inbox size={16} /> Escrever em Mensagens
+                </Button>
+              )}
+              <a className="chat-sem-reuniao-link" href="/precos">Quero conversar com o contador</a>
+            </div>
+          </div>
+        )}
+        {!semChat && lock.mode !== "none" && (
           <div className={`chat-lock-banner ${lock.mode}`}>
             {lock.mode === "finalizado" ? (
               <>
@@ -1106,7 +1133,7 @@ export function PortalAtendimentoView({
                 <div>
                   <strong>Seu atendimento ainda não começou</strong>
                   <p>
-                    O chat abre no horário marcado. Se escrever agora, sua mensagem vai para a Caixa Postal (resposta em até 1 dia útil).
+                    O chat ao vivo abre no horário marcado. Se escrever agora, sua mensagem vai para a área Mensagens (resposta em até 1 dia útil).
                     {lock.proximo?.date && lock.proximo?.time && (
                       <> Marcado para {formatDate(lock.proximo.date)} às {lock.proximo.time}.</>
                     )}
@@ -1120,15 +1147,16 @@ export function PortalAtendimentoView({
               </>
             ) : (
               <>
-                <Lock size={18} />
+                <Inbox size={18} />
                 <div>
-                  <strong>Chat bloqueado temporariamente</strong>
-                  <p>Se escrever agora, sua mensagem vai para a Caixa Postal (resposta em até 1 dia útil).</p>
+                  <strong>Respondemos pela área Mensagens</strong>
+                  <p>Pode escrever aqui: sua mensagem vai para lá e a resposta vem em até 1 dia útil.</p>
                 </div>
               </>
             )}
           </div>
         )}
+        {(!semChat || messages.length > 0 || lock.mode === "finalizado") && (
         <div className="chat-messages">
           {messages.length ? (
             messages.map((item) => (
@@ -1184,7 +1212,8 @@ export function PortalAtendimentoView({
           )}
           <div ref={bottomRef} />
         </div>
-        {lock.mode !== "finalizado" && (
+        )}
+        {!semChat && lock.mode !== "finalizado" && (
           <div className="composer">
             <Input
               value={text}
@@ -1367,6 +1396,7 @@ function PortalCofreGovBr({ clientId }: { clientId: string }) {
               className="portal-password-toggle-btn"
               onClick={() => setShowSenha(!showSenha)}
               title={showSenha ? "Ocultar senha" : "Ver senha"}
+              aria-label={showSenha ? "Ocultar senha" : "Mostrar senha"}
             >
               {showSenha ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -1422,6 +1452,154 @@ function PortalCofreGovBr({ clientId }: { clientId: string }) {
           )}
         </div>
       </div>
+    </Card>
+  );
+}
+
+const PASSOS_DESATIVAR_DUAS_ETAPAS = [
+  "Abra o app gov.br no seu celular e entre na sua conta.",
+  "Toque em “Segurança da conta”.",
+  "Toque em “Verificação em duas etapas”.",
+  "Toque em “Desabilitar” e confirme.",
+];
+
+// Pendência da senha do gov.br na tela inicial. É o ponto que mais trava o
+// atendimento: por isso fica à vista, com as garantias escritas em linguagem
+// simples e o formulário ali mesmo, sem mandar o cliente procurar no perfil.
+function PortalGovBrPendenciaCard({ clientId, onNavigate }: { clientId: string; onNavigate: (id: string) => void }) {
+  const [status, setStatus] = useState<VaultStatus | null>(null);
+  const [aberto, setAberto] = useState(false);
+  const [tutorial, setTutorial] = useState(false);
+  const [senha, setSenha] = useState("");
+  const [mostrar, setMostrar] = useState(false);
+  const [autoriza, setAutoriza] = useState(false);
+  const [erro, setErro] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  async function chamar(action: string, extra?: Record<string, unknown>) {
+    const response = await fetch("/api/clients/vault", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, clientId, ...extra }),
+    });
+    const body = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(body?.error || "vault_failed");
+    return body as VaultStatus;
+  }
+
+  useEffect(() => {
+    chamar("status").then(setStatus).catch(() => setStatus(null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function enviar() {
+    setErro("");
+    if (senha.length < 6) {
+      setErro("Digite a senha completa do gov.br.");
+      return;
+    }
+    if (!autoriza) {
+      setErro("Marque a autorização para o contador usar a senha neste atendimento.");
+      return;
+    }
+    startTransition(async () => {
+      try {
+        const result = await chamar("store", { password: senha, ttlHours: 72, authorized: true });
+        setSenha("");
+        setAutoriza(false);
+        setAberto(false);
+        setStatus(result);
+        feedback("Senha do gov.br guardada com segurança.");
+      } catch {
+        setErro("Não foi possível guardar agora. Tente de novo em instantes.");
+      }
+    });
+  }
+
+  // Sem resposta do servidor ou senha já usada pelo contador: nada a pedir.
+  if (!status || status.status === "viewed") return null;
+
+  if (status.status === "pending") {
+    return (
+      <div className="portal-govbr-ok">
+        <ShieldCheck size={18} aria-hidden="true" />
+        <p>
+          <strong>Senha do gov.br recebida.</strong> Ela fica protegida
+          {status.expiresAt ? ` até ${new Date(status.expiresAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""} e é apagada depois do uso.
+        </p>
+        <button type="button" onClick={() => onNavigate("perfil")}>Gerenciar</button>
+      </div>
+    );
+  }
+
+  return (
+    <Card className="portal-govbr-card">
+      <div className="portal-govbr-topo">
+        <span className="portal-govbr-icone"><KeyRound size={20} aria-hidden="true" /></span>
+        <div>
+          <span className="portal-govbr-etiqueta">Pendência</span>
+          <h3>Falta a senha do gov.br</h3>
+          <p>Na maioria dos casos o contador precisa entrar no gov.br em seu nome para consultar e resolver a situação na Receita.</p>
+        </div>
+      </div>
+      <ul className="portal-govbr-garantias">
+        <li><Lock size={15} aria-hidden="true" /><span>Usada <strong>somente durante o seu atendimento</strong>, pelo contador responsável.</span></li>
+        <li><ShieldCheck size={15} aria-hidden="true" /><span>Guardada com criptografia e <strong>apagada sozinha</strong> depois do uso ou em até 3 dias.</span></li>
+        <li><Trash2 size={15} aria-hidden="true" /><span>Você pode apagar quando quiser e, se preferir, trocar a senha no gov.br depois.</span></li>
+      </ul>
+      <div className="portal-govbr-tutorial">
+        <button type="button" aria-expanded={tutorial} onClick={() => setTutorial(!tutorial)}>
+          <span>O gov.br pede um código no seu celular?</span>
+          <ChevronDown size={17} aria-hidden="true" className={tutorial ? "girado" : ""} />
+        </button>
+        {tutorial && (
+          <div className="portal-govbr-tutorial-corpo">
+            <p>É a verificação em duas etapas. Com ela ligada, o contador fica travado esperando o código. Desligue antes de enviar a senha:</p>
+            <ol>
+              {PASSOS_DESATIVAR_DUAS_ETAPAS.map((passo) => <li key={passo}>{passo}</li>)}
+            </ol>
+            <p>Depois do atendimento, se quiser, ligue de novo pelo mesmo caminho, tocando em “Habilitar”.</p>
+          </div>
+        )}
+      </div>
+      {!aberto ? (
+        <button type="button" className="portal-govbr-botao" onClick={() => setAberto(true)}>
+          <span>Informar a senha com segurança</span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      ) : (
+        <div className="portal-govbr-form">
+          <label className="triagem-field-label" htmlFor="govbr-senha-inicio">Senha do gov.br</label>
+          <div className="portal-password-input-wrap">
+            <Input
+              id="govbr-senha-inicio"
+              type={mostrar ? "text" : "password"}
+              value={senha}
+              onChange={(event) => setSenha(event.target.value)}
+              placeholder="A mesma que você usa no gov.br"
+              autoComplete="off"
+              disabled={pending}
+            />
+            <button
+              type="button"
+              className="portal-password-toggle-btn"
+              onClick={() => setMostrar(!mostrar)}
+              aria-label={mostrar ? "Ocultar senha" : "Mostrar senha"}
+            >
+              {mostrar ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+          <label className="portal-cofre-checkbox-row">
+            <input type="checkbox" checked={autoriza} onChange={(event) => setAutoriza(event.target.checked)} disabled={pending} />
+            <span>Autorizo o contador a usar esta senha somente neste atendimento.</span>
+          </label>
+          {erro && <p className="login-error">{erro}</p>}
+          <button type="button" className="portal-govbr-botao" disabled={pending || !senha} onClick={enviar}>
+            <ShieldCheck size={16} aria-hidden="true" />
+            <span>{pending ? "Guardando…" : "Guardar com segurança"}</span>
+          </button>
+        </div>
+      )}
     </Card>
   );
 }
@@ -1486,39 +1664,23 @@ export function PortalPerfilView({ client }: { client: PortalData["client"] }) {
       })()
     : "Não informado";
 
-  const initials = (client.name || "C")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
-
   return (
     <div className="view-stack">
       <PageTitle
-        title="Meu Perfil & Segurança"
-        description="Gerencie seus dados cadastrais, segurança da conta e cofre seguro de credenciais gov.br."
+        title="Meu perfil"
+        description="Seus dados, sua senha de acesso e a senha do gov.br para o atendimento."
       />
 
-      {/* HERO DO PERFIL */}
-      <Card className="portal-perfil-hero-card">
-        <div className="portal-perfil-hero-avatar">
-          <span>{initials}</span>
-        </div>
-        <div className="portal-perfil-hero-info">
-          <div className="portal-perfil-hero-top">
-            <h2 className="portal-perfil-hero-name">{client.name}</h2>
-            <span className="portal-perfil-verified-pill">
-              <BadgeCheck size={14} />
-              <span>Conta Verificada</span>
-            </span>
-          </div>
-          <div className="portal-perfil-hero-meta">
-            <span>CPF/CNPJ: <strong>{cpfFmt}</strong></span>
-            {client.taxType && <span>· Serviço: <strong>{client.taxType}</strong></span>}
-          </div>
-        </div>
-      </Card>
+      {/* Identificação discreta: só o nome e uma linha de apoio, sem moldura */}
+      <div className="portal-perfil-identidade">
+        <h2>{client.name}</h2>
+        <p>
+          <BadgeCheck size={15} aria-hidden="true" />
+          <span>Conta verificada</span>
+          {client.taxType && <span>· {client.taxType}</span>}
+          {client.cpf && <span>· {cpfFmt}</span>}
+        </p>
+      </div>
 
       {/* GRID DE INFORMAÇÕES: DADOS CADASTRAIS & SEGURANÇA */}
       <div className="portal-perfil-grid">
@@ -1589,7 +1751,7 @@ export function PortalPerfilView({ client }: { client: PortalData["client"] }) {
           </div>
 
           <div className="portal-perfil-card-footer">
-            <p>Precisa alterar algum dado cadastral? Solicite a alteração diretamente pelo Chat.</p>
+            <p>Precisa alterar algum dado cadastral? Peça a alteração pela área Mensagens.</p>
           </div>
         </Card>
 
@@ -1624,6 +1786,7 @@ export function PortalPerfilView({ client }: { client: PortalData["client"] }) {
                   className="portal-password-toggle-btn"
                   onClick={() => setShowNova(!showNova)}
                   title={showNova ? "Ocultar" : "Mostrar"}
+                  aria-label={showNova ? "Ocultar senha" : "Mostrar senha"}
                 >
                   {showNova ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -1646,6 +1809,7 @@ export function PortalPerfilView({ client }: { client: PortalData["client"] }) {
                   className="portal-password-toggle-btn"
                   onClick={() => setShowConfirma(!showConfirma)}
                   title={showConfirma ? "Ocultar" : "Mostrar"}
+                  aria-label={showConfirma ? "Ocultar senha" : "Mostrar senha"}
                 >
                   {showConfirma ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -2216,7 +2380,7 @@ export function PortalTriagemView({
   onNavigate,
 }: {
   triagem: PortalTriagem | null;
-  cadastro: Pick<PortalData["client"], "cep" | "endereco" | "numero" | "bairro" | "cidade" | "estado">;
+  cadastro: Pick<PortalData["client"], "cep" | "endereco" | "numero" | "bairro" | "cidade" | "estado" | "prazoEstimadoConclusao">;
   catalogo: TriagemAssunto[];
   regras: TriagemRegras;
   clientId: string;
@@ -2243,6 +2407,14 @@ export function PortalTriagemView({
     (expressAtivo?.assunto && acharAssunto(catalogo, expressAtivo.assunto) ? expressAtivo.assunto : null);
 
   const [assuntoId, setAssuntoId] = useState<string | null>(initialAssunto);
+  const [trocandoAssunto, setTrocandoAssunto] = useState(false);
+  // Lista de escolha: os mais procurados primeiro; roteiros antigos que
+  // ganharam versão completa ficam de fora (a menos que já estejam escolhidos).
+  const SUBSTITUIDOS = new Set(["vendi-bem", "ir-atrasado", "autonomo"]);
+  const IDS_COMUNS = ["cpf-pendente", "malha-fina", "ir-declaracao", "decore", "gcap-venda", "carne-leao", "guias-das", "dasn-simei", "outro"];
+  const visiveis = catalogo.filter((item) => !SUBSTITUIDOS.has(item.id) || item.id === assuntoId);
+  const assuntosComuns = IDS_COMUNS.map((id) => visiveis.find((item) => item.id === id)).filter((item): item is TriagemAssunto => Boolean(item));
+  const assuntosOutros = visiveis.filter((item) => !IDS_COMUNS.includes(item.id)).sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"));
   const [respostas, setRespostas] = useState<Record<string, string>>((triagem?.respostas as Record<string, string>) || {});
   const [descricao, setDescricao] = useState(triagem?.descricao || "");
   const [status, setStatus] = useState(triagem?.status || "rascunho");
@@ -2267,8 +2439,27 @@ export function PortalTriagemView({
   const assunto = assuntoId ? acharAssunto(catalogo, assuntoId) : null;
   const minimo = regras.minimoRelato || 20;
   const mostrarResumo = status === "enviada" && !editando;
-  const pct = completude({ assunto: assuntoId, descricao, respostas }, catalogo, regras);
-  const medidorTexto = pct >= 90
+  // Documentos: obrigatórios precisam estar enviados ou marcados como "não tenho"
+  // para o atendimento começar. A marcação fica nas respostas, à vista do contador.
+  const CHAVE_NAO_TENHO = "documentos_que_nao_tem";
+  const naoTenho = new Set((respostas[CHAVE_NAO_TENHO] || "").split(" | ").filter(Boolean));
+  const docsObrigatorios = (assunto?.documentos || []).filter((nome) => !documentoOpcional(nome));
+  const docsResolvidos = docsObrigatorios.filter((nome) => documents.some((d) => d.checklistItem === nome) || naoTenho.has(nome));
+  const docsFaltando = docsObrigatorios.filter((nome) => !docsResolvidos.includes(nome));
+  const perguntasFaltando = (assunto?.perguntas || []).filter((p) => !p.opcional && !String(respostas[p.id] || "").trim());
+  function alternarNaoTenho(nome: string) {
+    const proximo = new Set(naoTenho);
+    if (proximo.has(nome)) proximo.delete(nome);
+    else proximo.add(nome);
+    setRespostas((current) => ({ ...current, [CHAVE_NAO_TENHO]: [...proximo].join(" | ") }));
+  }
+  const pctInfo = completude({ assunto: assuntoId, descricao, respostas }, catalogo, regras);
+  const pct = assunto && docsObrigatorios.length
+    ? Math.round(pctInfo * 0.6 + (docsResolvidos.length / docsObrigatorios.length) * 40)
+    : pctInfo;
+  const medidorTexto = assunto && docsFaltando.length
+    ? `Faltam ${docsFaltando.length} ${docsFaltando.length === 1 ? "documento obrigatório" : "documentos obrigatórios"} para começar`
+    : pct >= 90
     ? isExpress
       ? "Pronto para envio e execução express"
       : "Pronto para análise do contador"
@@ -2307,8 +2498,10 @@ export function PortalTriagemView({
         setSalvo("Salvo automaticamente ✓");
         salvoTimer.current = setTimeout(() => setSalvo(""), 2500);
         if (enviar) {
-          feedback(isExpress ? "Documentos enviados para execução express!" : "Pré-atendimento enviado ao escritório com sucesso!");
+          feedback("Recebemos tudo! Agora é só acompanhar por aqui.");
           setTimeout(() => setEditando(false), 800);
+          // Depois do envio, leva para o Início, que é a tela de acompanhamento.
+          if (onNavigate) setTimeout(() => onNavigate("dashboard"), 900);
           router.refresh();
         }
       })
@@ -2322,8 +2515,17 @@ export function PortalTriagemView({
       feedback("Escolha sobre o que você precisa falar no Passo 1.");
       return;
     }
+    if (perguntasFaltando.length) {
+      feedback(`Responda no Passo 2: ${perguntasFaltando[0].label}`);
+      return;
+    }
     if (descricao.trim().length < minimo) {
       feedback(`Conte um pouco do que aconteceu no Passo 2 (mínimo ${minimo} caracteres).`);
+      return;
+    }
+    if (docsFaltando.length) {
+      feedback(`Falta enviar: ${docsFaltando.join("; ")}. Se não tiver algum, toque em "Não tenho".`);
+      document.getElementById("triagem-documentos")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     if (faltaEndereco && !enderecoCompleto(endereco)) {
@@ -2448,254 +2650,98 @@ export function PortalTriagemView({
     }
   }
 
-  return (
-    <div className="view-stack">
-      <PageTitle
-        title={isExpress ? "Meu Atendimento · Envio de Documentos" : "Meu Atendimento"}
-        description={
-          isExpress
-            ? "Como você escolheu o Atendimento Express, não é necessária reunião ao vivo. Preencha as informações e anexe os comprovantes para o contador executar o serviço diretamente."
-            : "Conte o que aconteceu antes do seu atendimento. Quanto mais o contador souber antes, mais ágil e precisa será sua orientação."
-        }
-      />
-      <p className="triagem-sigilo-aviso">
-        <ShieldAlert size={14} />
-        <span>Suas informações são confidenciais e protegidas por sigilo profissional.</span>
-      </p>
-
-      {/* BARRA DE PROGRESSO E ENVIO — fixa no topo (não mais flutuando no
-          fim da página) pra acompanhar a porcentagem conforme preenche, sem
-          precisar rolar até embaixo pra ver o quanto falta ou pra enviar. */}
-      {!mostrarResumo && (
-        <div className="triagem-floating-bar">
-          <div className="triagem-progress-block">
-            <div className="triagem-progress-header">
-              <span className="triagem-progress-label">{medidorTexto}</span>
-              <strong className="triagem-progress-pct">{pct}% concluído</strong>
-            </div>
-            <div className="triagem-progress-track">
-              <div className="triagem-progress-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-
-          <div className="triagem-submit-actions">
-            {salvo && <span className="triagem-autosave-tag">{salvo}</span>}
-            <Button
-              className="portal-agenda-confirm-btn triagem-submit-btn"
-              disabled={enviando}
-              onClick={enviar}
-            >
-              <span>
-                {enviando
-                  ? "Enviando…"
-                  : status === "enviada"
-                  ? isExpress
-                    ? "Atualizar Documentos Express"
-                    : "Atualizar Diagnóstico"
-                  : isExpress
-                  ? "Enviar para Execução Express"
-                  : "Enviar para o Contador"}
-              </span>
-              <ArrowRight size={15} />
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* CARD DE CRIAR SENHA (DISPENSÁVEL) — quem entra direto na triagem
-          pelo link automático do pagamento não passa pelo dashboard, então
-          precisa ver esse aviso aqui também. */}
-      <PortalCriarSenhaCard clientId={clientId} senhaDefinida={senhaDefinida} />
-
-      {/* BANNER DE MODALIDADE CONTEXTUAL */}
-      {isExpress ? (
-        <Card className="triagem-espera-banner express">
-          <div className="triagem-espera-icon express">
-            <Zap size={22} />
-          </div>
-          <div className="triagem-espera-body">
-            <div className="triagem-espera-badge-row">
-              <span className="triagem-badge-express">Atendimento Express Contratado</span>
-              {expressAtivo && !expressAtivo.prazoConclusaoEm && (
-                <span className="triagem-badge-sla">O prazo começa quando você enviar</span>
-              )}
-              {expressAtivo?.prazoConclusaoEm && (
-                <span className="triagem-badge-sla">
-                  Prazo de entrega: até {formatDateTime(expressAtivo.prazoConclusaoEm)}
-                </span>
-              )}
-            </div>
-            <strong className="triagem-espera-title">
-              {status === "enviada" ? "Documentos enviados para execução do contador" : "Envio de Documentos para Execução Contábil"}
-            </strong>
-            <p className="triagem-espera-desc">
-              Esta modalidade é 100% assíncrona. Preencha os campos e anexe os arquivos solicitados para que o contador faça o procedimento e entregue sua guia ou relatório na aba Documentos.
-            </p>
-          </div>
-        </Card>
-      ) : isAgendado && proximoAtendimento ? (
-        <Card className={`triagem-espera-banner ${status === "enviada" ? "pronto" : ""}`}>
-          <div className="triagem-espera-icon">
-            {status === "enviada" ? <CheckCheck size={22} /> : <CalendarClock size={22} />}
-          </div>
-          <div className="triagem-espera-body">
-            <div className="triagem-espera-badge-row">
-              <span className="triagem-badge-agendado">Consulta com Contador Agendada</span>
-            </div>
-            <strong className="triagem-espera-title">
-              {status === "enviada" ? "Diagnóstico prévio enviado ao contador responsável" : "Pré-atendimento para sua Consulta ao Vivo"}
-            </strong>
-            <p className="triagem-espera-desc">
-              📅 {formatarQuando(proximoAtendimento.date || "", proximoAtendimento.time)}
-              {status !== "enviada" ? " · Preencha os dados e anexe o que tiver para o contador estudar seu caso antes da reunião." : " · Nossa equipe já tem acesso ao seu pré-diagnóstico."}
-            </p>
-          </div>
-        </Card>
-      ) : (
-        <Card className="triagem-mode-switch-card">
-          <div className="triagem-mode-switch-info">
-            <strong className="triagem-mode-switch-title">Diagnóstico Preliminar Gratuito</strong>
-            <p className="triagem-mode-switch-desc">
-              Preencha os dados do seu caso para análise preliminar ou escolha agendar uma reunião ao vivo com o contador.
-            </p>
-          </div>
-          {onNavigate && (
-            <div className="triagem-mode-switch-actions">
-              <Button className="secondary compact" onClick={() => onNavigate("agendamento")}>
-                <CalendarClock size={14} />
-                <span>Ver Agenda de Horários</span>
-              </Button>
-            </div>
-          )}
-        </Card>
-      )}
-
-      {faltaEndereco && !mostrarResumo && <EnderecoNota valor={endereco} onChange={setEndereco} />}
-
-      <AnimatePresence mode="wait">
-      {mostrarResumo ? (
-        <motion.div
-          key="triagem-resumo"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        >
-        <Card className="triagem-resumo-card">
-          <div className="triagem-resumo-topo">
-            <div>
-              <span className="triagem-resumo-badge">
-                <BadgeCheck size={13} />
-                {isExpress ? "Documentos Enviados para Execução" : "Diagnóstico Pré-atendimento Enviado"}
-              </span>
-              <h3 className="triagem-resumo-title">{assunto?.titulo || "Caso em Análise"}</h3>
-              {(expressAtivo?.protocolo || proximoAtendimento?.protocolo) && (
-                <p className="triagem-resumo-protocolo">
-                  Seu protocolo: <strong>{expressAtivo?.protocolo || proximoAtendimento?.protocolo}</strong>
-                </p>
-              )}
-            </div>
-            <Button className="secondary compact" onClick={() => setEditando(true)}>
-              Editar informações
-            </Button>
-          </div>
-
-          <div className="triagem-resumo-grid">
-            <div className="triagem-resumo-item full">
-              <span className="triagem-resumo-label">Relato / Descrição da Necessidade:</span>
-              <p className="triagem-resumo-text">{descricao || "—"}</p>
-            </div>
-            {assunto?.perguntas.filter((p) => respostas[p.id]).map((p) => (
-              <div key={p.id} className="triagem-resumo-item">
-                <span className="triagem-resumo-label">{p.label}:</span>
-                <p className="triagem-resumo-text">{respostas[p.id]}</p>
+  // ---- Envio em telas (uma coisa por vez, como o quiz do site) ----
+  type Tela = { id: string; titulo: string; ajuda?: string; conteudo: ReactNode; pronto: boolean; pular?: boolean; erro?: string };
+  const telas: Tela[] = [];
+  // Boas-vindas só na primeira vez (nada preenchido ainda): mostra o caminho todo antes de começar.
+  const nadaPreenchido = status !== "enviada" && !descricao.trim() && !Object.values(respostas).some((v) => String(v || "").trim()) && !documents.some((d) => d.uploadedBy === "client");
+  const [mostrarBoasVindas] = useState(nadaPreenchido);
+  if (mostrarBoasVindas) {
+    const itens = [
+      "Responder algumas perguntas rápidas",
+      "Contar o caso com suas palavras (pode ser por áudio)",
+      "Enviar os documentos, por foto ou PDF",
+      ...(assunto?.requerGovBr ? ["Informar a senha do gov.br com segurança"] : []),
+    ];
+    telas.push({
+      id: "boas-vindas",
+      titulo: "Vamos começar seu atendimento",
+      ajuda: "Leva uns 5 minutos. O que você preencher fica salvo, então dá para parar e continuar depois.",
+      conteudo: (
+        <ol className="triagem-wizard-roteiro">
+          {itens.map((item) => <li key={item}>{item}</li>)}
+          <li>Pronto: você acompanha tudo pela tela inicial</li>
+        </ol>
+      ),
+      pronto: true,
+    });
+  }
+  if (!assunto || trocandoAssunto || !initialAssunto) {
+    telas.push({
+      id: "assunto",
+      titulo: isExpress ? "Confira o seu serviço" : "Sobre o que é o seu caso?",
+      conteudo: (
+        <>
+            {assunto && !trocandoAssunto && initialAssunto ? (
+              <div className="triagem-assunto-fixo">
+                <strong>{assunto.titulo}</strong>
+                <span>{assunto.resumo}</span>
+                <button type="button" onClick={() => setTrocandoAssunto(true)}>Não é isso? Trocar</button>
               </div>
-            ))}
-          </div>
-
-          {documents.some((d) => d.checklistItem) && (
-            <div className="triagem-resumo-docs-section">
-              <span className="triagem-resumo-label">Comprovantes anexados:</span>
-              <div className="triagem-resumo-docs-pills">
-                {documents.filter((d) => d.checklistItem).map((doc) => (
-                  <span key={doc.id} className="triagem-resumo-doc-pill">
-                    <FileText size={12} />
-                    <strong>{doc.checklistItem}</strong>: {doc.fileName}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </Card>
-        </motion.div>
-      ) : (
-        <motion.div
-          key="triagem-form"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        >
-          {/* PASSO 1: SELEÇÃO DE ASSUNTO */}
-          <Card className="portal-agenda-card">
-            <div className="portal-agenda-step-header">
-              <span className="portal-agenda-step-num">1</span>
-              <div>
-                <h3 className="portal-agenda-step-title">
-                  {isExpress ? "Serviço Express Selecionado" : "Sobre o que você precisa falar?"}
-                </h3>
-                <p className="portal-agenda-step-desc">
-                  {isExpress ? "Confira o serviço contratado para envio dos dados" : "Selecione o tema principal da sua necessidade fiscal ou contábil"}
-                </p>
-              </div>
-            </div>
-
-            <select
-              className="triagem-assunto-select"
-              value={assuntoId || ""}
-              onChange={(event) => setAssuntoId(event.target.value || null)}
-            >
-              <option value="" disabled>Selecione uma opção</option>
-              {catalogo.map((item) => (
-                <option key={item.id} value={item.id}>{item.titulo}</option>
-              ))}
-            </select>
-            {assunto && <p className="triagem-assunto-resumo">{assunto.resumo}</p>}
-          </Card>
-
-          {assunto && (
-            <>
-              {/* PASSO 2: PERGUNTAS ESPECÍFICAS E DESCRIÇÃO */}
-              <Card className="portal-agenda-card">
-                <div className="portal-agenda-step-header">
-                  <span className="portal-agenda-step-num">2</span>
-                  <div>
-                    <h3 className="portal-agenda-step-title">
-                      {isExpress ? "Informações para Execução do Serviço" : "Conte os detalhes da sua situação"}
-                    </h3>
-                    <p className="portal-agenda-step-desc">
-                      {isExpress ? "Responda as questões necessárias para o contador dar entrada no processo" : "Responda as questões para que o contador prepare as respostas"}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="triagem-form-stack">
-                  {assunto.perguntas.map((pergunta) => (
-                    <div key={pergunta.id} className="triagem-field-group">
-                      <div className="triagem-field-header">
-                        <span className="triagem-field-label">{pergunta.label}</span>
-                        {!pergunta.opcional && <span className="triagem-obrigatorio-tag">Obrigatório</span>}
-                      </div>
-                      {pergunta.dica && <small className="triagem-field-dica">{pergunta.dica}</small>}
-                      <QuestionField
-                        pergunta={pergunta}
-                        value={respostas[pergunta.id] || ""}
-                        disabled={enviando}
-                        onChange={(value) => setRespostas((current) => ({ ...current, [pergunta.id]: value }))}
-                      />
-                    </div>
-                  ))}
-
+            ) : (
+              <>
+                <select
+                  className="triagem-assunto-select"
+                  value={assuntoId || ""}
+                  onChange={(event) => setAssuntoId(event.target.value || null)}
+                >
+                  <option value="" disabled>Selecione uma opção</option>
+                  <optgroup label="Mais procurados">
+                    {assuntosComuns.map((item) => (
+                      <option key={item.id} value={item.id}>{item.titulo}</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Outros assuntos">
+                    {assuntosOutros.map((item) => (
+                      <option key={item.id} value={item.id}>{item.titulo}</option>
+                    ))}
+                  </optgroup>
+                </select>
+                {assunto && <p className="triagem-assunto-resumo">{assunto.resumo}</p>}
+              </>
+            )}
+        </>
+      ),
+      pronto: Boolean(assunto),
+      erro: "Escolha uma opção para continuar.",
+    });
+  }
+  if (assunto) {
+    assunto.perguntas.forEach((pergunta) => {
+      const respondida = Boolean(String(respostas[pergunta.id] || "").trim());
+      telas.push({
+        id: `pergunta-${pergunta.id}`,
+        titulo: pergunta.label,
+        ajuda: pergunta.dica,
+        conteudo: (
+          <QuestionField
+            pergunta={pergunta}
+            value={respostas[pergunta.id] || ""}
+            disabled={enviando}
+            onChange={(value) => setRespostas((current) => ({ ...current, [pergunta.id]: value }))}
+          />
+        ),
+        pronto: respondida,
+        pular: Boolean(pergunta.opcional),
+        erro: "Responda para continuar. Se não souber, escreva \"não sei\".",
+      });
+    });
+    telas.push({
+      id: "relato",
+      titulo: isExpress ? "Conte com suas palavras" : "O que está acontecendo?",
+      ajuda: "Escreva do seu jeito ou grave um áudio. Não precisa usar termos técnicos.",
+      conteudo: (
+        <>
                   <div className="triagem-field-group">
                     <div className="triagem-field-header">
                       <span className="triagem-field-label">
@@ -2754,29 +2800,37 @@ export function PortalTriagemView({
                       )}
                     </div>
                   </div>
-                </div>
-              </Card>
-
-              {/* PASSO 3: CHECKLIST DE DOCUMENTOS */}
-              <Card className="portal-agenda-card">
-                <div className="portal-agenda-step-header">
-                  <span className="portal-agenda-step-num">3</span>
-                  <div>
-                    <h3 className="portal-agenda-step-title">
-                      {isExpress ? "Comprovantes Obrigatórios para Execução" : "Anexar documentos e comprovantes"}
-                    </h3>
-                    <p className="portal-agenda-step-desc">
-                      {isExpress
-                        ? "Envie fotos ou PDFs dos documentos para que o contador execute o procedimento."
-                        : "Tire uma foto pelo celular ou selecione do computador"}
-                    </p>
-                  </div>
+        </>
+      ),
+      pronto: descricao.trim().length >= minimo,
+      erro: `Escreva pelo menos ${minimo} caracteres ou grave um áudio.`,
+    });
+    telas.push({
+      id: "documentos",
+      titulo: "Envie os documentos",
+      ajuda: "Foto pelo celular ou PDF. Com tudo aqui, o contador resolve sem precisar te chamar de novo.",
+      conteudo: (
+        <>
+                <div className={`triagem-docs-resumo ${docsFaltando.length ? "" : "ok"}`} role="status">
+                  {docsFaltando.length ? (
+                    <>
+                      <strong>{docsResolvidos.length} de {docsObrigatorios.length} documentos obrigatórios</strong>
+                      <span>{isExpress ? "O atendimento e o prazo de entrega começam quando todos chegarem." : "O contador precisa deles para analisar seu caso."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>Documentos obrigatórios completos</strong>
+                      <span>Agora é só enviar para o contador.</span>
+                    </>
+                  )}
                 </div>
 
                 <div className="triagem-docs-list">
                   {assunto.documentos.map((nome) => {
                     const enviado = documents.find((d) => d.checklistItem === nome);
                     const carregando = uploadingItem === nome;
+                    const opcional = documentoOpcional(nome);
+                    const semDocumento = !enviado && naoTenho.has(nome);
                     return (
                       <div key={nome} className={`triagem-doc-card ${enviado ? "pronto" : ""}`}>
                         <div className={`triagem-doc-status-icon ${enviado ? "pronto" : ""}`}>
@@ -2789,9 +2843,14 @@ export function PortalTriagemView({
                               <FileText size={11} /> {enviado.fileName}
                             </span>
                           ) : (
-                            <span className="triagem-doc-hint">
-                              {isExpress ? "Necessário para execução" : "Pendente de anexo (opcional)"}
+                            <span className={`triagem-doc-hint ${opcional ? "" : "obrigatorio"}`}>
+                              {semDocumento ? "Você avisou que não tem. O contador vai avaliar." : opcional ? "Se tiver, ajuda o contador" : "Obrigatório"}
                             </span>
+                          )}
+                          {!enviado && !opcional && (
+                            <button type="button" className="triagem-doc-nao-tenho" onClick={() => alternarNaoTenho(nome)}>
+                              {semDocumento ? "Na verdade, eu tenho" : "Não tenho este documento"}
+                            </button>
                           )}
                         </div>
                         <div className="triagem-doc-actions">
@@ -2820,26 +2879,286 @@ export function PortalTriagemView({
                     );
                   })}
                 </div>
-              </Card>
+        </>
+      ),
+      pronto: docsFaltando.length === 0,
+      erro: `Falta enviar: ${docsFaltando.join("; ")}. Se não tiver algum, toque em "Não tenho este documento".`,
+    });
+    if (assunto.requerGovBr) {
+      telas.push({
+        id: "govbr",
+        titulo: "Senha do gov.br",
+        ajuda: "Neste tipo de caso o contador costuma precisar entrar no gov.br em seu nome. Se preferir, pode mandar depois pela tela inicial.",
+        conteudo: <PortalGovBrPendenciaCard clientId={clientId} onNavigate={() => undefined} />,
+        pronto: true,
+        pular: true,
+      });
+    }
+    if (faltaEndereco) {
+      telas.push({
+        id: "endereco",
+        titulo: "Endereço para a sua nota fiscal",
+        ajuda: "Só pedimos uma vez. Ele vai na nota fiscal do serviço que você contratou.",
+        conteudo: <EnderecoNota valor={endereco} onChange={setEndereco} />,
+        pronto: enderecoCompleto(endereco),
+        erro: "Preencha o endereço completo para continuar.",
+      });
+    }
+    telas.push({
+      id: "revisao",
+      titulo: status === "enviada" ? "Revise e salve" : "Tudo pronto!",
+      ajuda: isExpress
+        ? "Ao enviar, o contador começa o seu atendimento e o prazo de entrega passa a contar."
+        : "Ao enviar, o contador recebe tudo para estudar seu caso antes do atendimento.",
+      conteudo: (
+        <ul className="triagem-wizard-revisao">
+          <li><CheckCheck size={16} aria-hidden="true" /><span>{assunto.titulo}</span></li>
+          <li><CheckCheck size={16} aria-hidden="true" /><span>{assunto.perguntas.filter((p) => String(respostas[p.id] || "").trim()).length} de {assunto.perguntas.length} perguntas respondidas</span></li>
+          <li><CheckCheck size={16} aria-hidden="true" /><span>{docsResolvidos.length} de {docsObrigatorios.length} documentos obrigatórios{naoTenho.size ? ` (${naoTenho.size} que você não tem)` : ""}</span></li>
+        </ul>
+      ),
+      pronto: true,
+    });
+  }
+  const [passo, setPasso] = useState(0);
+  const [erroPasso, setErroPasso] = useState("");
+  const passoAtual = Math.min(passo, Math.max(telas.length - 1, 0));
+  const telaAtual = telas[passoAtual];
+  const primeiraAbertura = useRef(true);
+  useEffect(() => {
+    // Ao abrir, vai direto para a primeira tela que ainda falta preencher.
+    if (!primeiraAbertura.current) return;
+    primeiraAbertura.current = false;
+    if (mostrarBoasVindas) return;
+    const pendente = telas.findIndex((tela) => !tela.pronto && !tela.pular);
+    if (pendente > 0) setPasso(pendente);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  function irPara(indice: number) {
+    setErroPasso("");
+    setPasso(indice);
+    document.querySelector(".triagem-wizard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function avancarPasso() {
+    if (telaAtual && !telaAtual.pronto && !telaAtual.pular) {
+      setErroPasso(telaAtual.erro || "Complete esta etapa para continuar.");
+      return;
+    }
+    if (telaAtual?.id === "assunto" && initialAssunto) {
+      // A tela de troca some da lista ao confirmar: a próxima passa a ser a primeira.
+      setTrocandoAssunto(false);
+      irPara(0);
+      return;
+    }
+    irPara(Math.min(passoAtual + 1, telas.length - 1));
+  }
+  function voltarPasso() {
+    irPara(Math.max(passoAtual - 1, 0));
+  }
 
-              {/* PASSO 4 (SÓ QUANDO O ASSUNTO EXIGE ACESSO AO GOV.BR): COFRE DE SENHA */}
-              {assunto.requerGovBr && (
-                <div className="triagem-govbr-step">
-                  <div className="portal-agenda-step-header">
-                    <span className="portal-agenda-step-num">4</span>
-                    <div>
-                      <h3 className="portal-agenda-step-title">Acesso ao gov.br (opcional)</h3>
-                      <p className="portal-agenda-step-desc">
-                        Esse caso costuma precisar entrar no e-CAC. Se puder, proteja sua senha do gov.br no cofre abaixo —
-                        ela é vista uma única vez pelo contador e apagada em seguida.
-                      </p>
-                    </div>
-                  </div>
-                  <PortalCofreGovBr clientId={clientId} />
-                </div>
+  return (
+    <div className="view-stack">
+      <PageTitle
+        title="Meu Atendimento"
+        description={
+          isExpress
+            ? "Tudo é feito por aqui, sem reunião. Preencha as informações e anexe os comprovantes para o contador resolver o seu caso."
+            : "Conte o que aconteceu antes do seu atendimento. Quanto mais o contador souber antes, mais ágil e precisa será sua orientação."
+        }
+      />
+      <p className="triagem-sigilo-aviso">
+        <ShieldAlert size={14} />
+        <span>Suas informações são confidenciais e protegidas por sigilo profissional.</span>
+      </p>
+
+      {/* CARD DE CRIAR SENHA (DISPENSÁVEL) — quem entra direto na triagem
+          pelo link automático do pagamento não passa pelo dashboard, então
+          precisa ver esse aviso aqui também. */}
+      <PortalCriarSenhaCard clientId={clientId} senhaDefinida={senhaDefinida} />
+
+      {/* BANNER DE MODALIDADE CONTEXTUAL (só depois de enviado; no envio, as telas explicam) */}
+      {!mostrarResumo ? null : isExpress ? (
+        <Card className="triagem-espera-banner express">
+          <div className="triagem-espera-icon express">
+            <Zap size={22} />
+          </div>
+          <div className="triagem-espera-body">
+            <div className="triagem-espera-badge-row">
+              <span className="triagem-badge-express">Atendimento contratado</span>
+              {expressAtivo && !expressAtivo.prazoConclusaoEm && (
+                <span className="triagem-badge-sla">O prazo começa quando você enviar</span>
               )}
-            </>
+              {expressAtivo?.prazoConclusaoEm && (
+                <span className="triagem-badge-sla">
+                  Prazo de entrega: até {cadastro.prazoEstimadoConclusao ? formatDate(cadastro.prazoEstimadoConclusao) : formatDateTime(expressAtivo.prazoConclusaoEm)}
+                </span>
+              )}
+            </div>
+            <strong className="triagem-espera-title">
+              {status === "enviada" ? "Documentos enviados para execução do contador" : "Envio de Documentos para Execução Contábil"}
+            </strong>
+            <p className="triagem-espera-desc">
+              Preencha os campos e anexe os arquivos pedidos. O contador faz o serviço e entrega a guia ou o relatório na área Documentos.
+            </p>
+          </div>
+        </Card>
+      ) : isAgendado && proximoAtendimento ? (
+        <Card className={`triagem-espera-banner ${status === "enviada" ? "pronto" : ""}`}>
+          <div className="triagem-espera-icon">
+            {status === "enviada" ? <CheckCheck size={22} /> : <CalendarClock size={22} />}
+          </div>
+          <div className="triagem-espera-body">
+            <div className="triagem-espera-badge-row">
+              <span className="triagem-badge-agendado">Consulta com Contador Agendada</span>
+            </div>
+            <strong className="triagem-espera-title">
+              {status === "enviada" ? "Diagnóstico prévio enviado ao contador responsável" : "Pré-atendimento para sua Consulta ao Vivo"}
+            </strong>
+            <p className="triagem-espera-desc">
+              📅 {formatarQuando(proximoAtendimento.date || "", proximoAtendimento.time)}
+              {status !== "enviada" ? " · Preencha os dados e anexe o que tiver para o contador estudar seu caso antes da reunião." : " · Nossa equipe já tem acesso ao seu pré-diagnóstico."}
+            </p>
+          </div>
+        </Card>
+      ) : (
+        <Card className="triagem-mode-switch-card">
+          <div className="triagem-mode-switch-info">
+            <strong className="triagem-mode-switch-title">Diagnóstico Preliminar Gratuito</strong>
+            <p className="triagem-mode-switch-desc">
+              Preencha os dados do seu caso para análise preliminar ou escolha agendar uma reunião ao vivo com o contador.
+            </p>
+          </div>
+          {onNavigate && (
+            <div className="triagem-mode-switch-actions">
+              <Button className="secondary compact" onClick={() => onNavigate("agendamento")}>
+                <CalendarClock size={14} />
+                <span>Ver Agenda de Horários</span>
+              </Button>
+            </div>
           )}
+        </Card>
+      )}
+
+
+      <AnimatePresence mode="wait">
+      {mostrarResumo ? (
+        <motion.div
+          key="triagem-resumo"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        >
+        <Card className="triagem-resumo-card">
+          <div className="triagem-resumo-topo">
+            <div>
+              <span className="triagem-resumo-badge">
+                <BadgeCheck size={13} />
+                {isExpress ? "Documentos Enviados para Execução" : "Diagnóstico Pré-atendimento Enviado"}
+              </span>
+              <h3 className="triagem-resumo-title">{assunto?.titulo || "Caso em Análise"}</h3>
+              {(expressAtivo?.protocolo || proximoAtendimento?.protocolo) && (
+                <p className="triagem-resumo-protocolo">
+                  Seu protocolo: <strong>{expressAtivo?.protocolo || proximoAtendimento?.protocolo}</strong>
+                </p>
+              )}
+            </div>
+            <Button className="secondary compact" onClick={() => setEditando(true)}>
+              Editar informações
+            </Button>
+          </div>
+
+          <div className="triagem-resumo-grid">
+            <div className="triagem-resumo-item full">
+              <span className="triagem-resumo-label">Relato / Descrição da Necessidade:</span>
+              <p className="triagem-resumo-text">{descricao || "—"}</p>
+            </div>
+            {assunto?.perguntas.filter((p) => respostas[p.id]).map((p) => (
+              <div key={p.id} className="triagem-resumo-item">
+                <span className="triagem-resumo-label">{p.label}:</span>
+                <p className="triagem-resumo-text">{respostas[p.id]}</p>
+              </div>
+            ))}
+          </div>
+
+          {documents.some((d) => d.checklistItem) && (
+            <div className="triagem-resumo-docs-section">
+              <span className="triagem-resumo-label">Comprovantes anexados:</span>
+              <div className="triagem-resumo-docs-pills">
+                {documents.filter((d) => d.checklistItem).map((doc) => (
+                  <span key={doc.id} className="triagem-resumo-doc-pill">
+                    <FileText size={12} />
+                    <span><strong>{doc.checklistItem}:</strong> {doc.fileName}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="triagem-form"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Card className="triagem-wizard">
+            <div className="triagem-wizard-topo">
+              <span className="triagem-wizard-contador">Passo {passoAtual + 1} de {telas.length}</span>
+              {salvo && <span className="triagem-autosave-tag">{salvo}</span>}
+            </div>
+            <div className="triagem-wizard-pontos" aria-hidden="true">
+              {telas.map((tela, indice) => (
+                <span key={tela.id} className={indice < passoAtual ? "feito" : indice === passoAtual ? "atual" : ""} />
+              ))}
+            </div>
+            {assunto && telaAtual?.id !== "assunto" && (
+              <p className="triagem-wizard-servico">
+                {assunto.titulo}
+                {telaAtual?.id !== "revisao" && (
+                  <button type="button" onClick={() => { setTrocandoAssunto(true); setPasso(0); }}>Trocar</button>
+                )}
+              </p>
+            )}
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={telaAtual?.id}
+                className="triagem-wizard-tela"
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <h3 className="triagem-wizard-titulo">{telaAtual?.titulo}</h3>
+                {telaAtual?.ajuda && <p className="triagem-wizard-ajuda">{telaAtual.ajuda}</p>}
+                <div className="triagem-wizard-conteudo">{telaAtual?.conteudo}</div>
+                {erroPasso && <p className="triagem-wizard-erro" role="alert">{erroPasso}</p>}
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="triagem-wizard-acoes">
+              {passoAtual > 0 && (
+                <button type="button" className="triagem-wizard-voltar" onClick={voltarPasso}>
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  <span>Voltar</span>
+                </button>
+              )}
+              {telaAtual?.id === "revisao" ? (
+                <button type="button" className="triagem-wizard-avancar" disabled={enviando} onClick={enviar}>
+                  <span>{enviando ? "Enviando…" : status === "enviada" ? "Salvar alterações" : "Enviar para o contador"}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              ) : (
+                <button type="button" className="triagem-wizard-avancar" onClick={avancarPasso}>
+                  <span>{telaAtual?.id === "boas-vindas" ? "Começar" : telaAtual?.pular && !telaAtual.pronto ? "Pular" : "Continuar"}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </Card>
         </motion.div>
       )}
       </AnimatePresence>
@@ -3121,7 +3440,7 @@ export function PortalDocumentosView({
           </div>
           <div className="portal-dropzone-texts">
             <strong className="portal-dropzone-title">
-              {uploading ? "Enviando arquivo…" : "Clique ou arraste seus arquivos aqui"}
+              {uploading ? "Enviando arquivo…" : "Toque aqui para enviar um arquivo"}
             </strong>
             <p className="portal-dropzone-desc">
               Envie comprovantes, documentos de identificação ou contratos para análise do escritório.
@@ -3307,10 +3626,11 @@ export function PortalCaixaPostalView({ clientId, mailbox: initialMailbox }: { c
   return (
     <div className="view-stack">
       <PageTitle
-        title="Caixa Postal"
+        title="Mensagens"
         description="Avisos oficiais do escritório e mensagens enviadas fora do horário ao vivo (resposta em até 1 dia útil)."
         action={
           <Button
+            className="portal-agenda-confirm-btn"
             onClick={() => {
               setAssuntoNovo(ASSUNTO_SEM_CATEGORIA);
               setTexto("");
@@ -3356,9 +3676,9 @@ export function PortalCaixaPostalView({ clientId, mailbox: initialMailbox }: { c
                     </div>
                     <p className="portal-mailbox-snippet">{ultima.mensagem}</p>
                     <div className="portal-mailbox-row-bottom">
-                      <span className="portal-mailbox-count">{itens.length} mensagem(ns)</span>
+                      <span className="portal-mailbox-count">{itens.length} {itens.length === 1 ? "mensagem" : "mensagens"}</span>
                       <span className={`portal-tile-badge ${encerrada ? "ok" : "pending"}`}>{encerrada ? "Encerrado" : "Em aberto"}</span>
-                      {naoLidas && <span className="portal-tile-badge pending">Nova mensagem</span>}
+                      {naoLidas && <span className="portal-tile-badge pending">Não lida</span>}
                     </div>
                   </div>
                   <ChevronRight size={16} className="portal-mailbox-arrow" />
@@ -3412,7 +3732,7 @@ export function PortalHistoricoView({ appointments, reports, atendimentosExpress
     ...atendimentosExpress.map((item) => ({
       key: `express-${item.id}`,
       tipo: "Express" as const,
-      titulo: item.assunto || "Atendimento Express",
+      titulo: item.assunto || "Atendimento",
       quando: `Contratado em ${formatDate(item.contratadoEm.slice(0, 10))}`,
       status: STATUS_EXPRESS_LABEL[item.status] || item.status,
       concluido: item.status === "concluido",
@@ -3494,8 +3814,8 @@ export function PortalHistoricoView({ appointments, reports, atendimentosExpress
                       {item.tipo === "Relatório"
                         ? "Relatório Oficial"
                         : item.tipo === "Express"
-                        ? "Serviço Express"
-                        : "Atendimento Online"}
+                        ? "Atendimento"
+                        : "Atendimento ao vivo"}
                     </span>
                     <span className="portal-historico-date">{item.quando}</span>
                   </div>
@@ -3870,7 +4190,11 @@ const FAQ_GRUPOS: FaqGrupo[] = [
         resposta: (
           <>
             <p>Precisa trocar de celular, formatar o aparelho ou desinstalar o app? Desative antes — esse é o passo que evita ficar trancado fora da conta.</p>
-            <p>Passo a passo: abra o app → Segurança da conta → Verificação em duas etapas → Desabilitar. Também dá pra desativar saindo da sessão logada, em Menu → Sair.</p>
+            <p>Se o seu atendimento precisa que o contador entre no gov.br, desative também: com ela ligada, o acesso fica travado esperando o código do seu celular.</p>
+            <ol className="faq-passos">
+              {PASSOS_DESATIVAR_DUAS_ETAPAS.map((passo) => <li key={passo}>{passo}</li>)}
+            </ol>
+            <p>Depois do atendimento, se quiser, ligue de novo pelo mesmo caminho, tocando em “Habilitar”.</p>
             <p className="triagem-dica">Se você já perdeu o acesso, use a opção &quot;Não tenho mais acesso ao código&quot; na tela de login — a recuperação pode ser feita pelo e-mail cadastrado, pela CIN ou por atendimento especializado.</p>
           </>
         ),
@@ -3936,11 +4260,11 @@ const FAQ_GRUPOS: FaqGrupo[] = [
         ),
       },
       {
-        pergunta: 'Qual a diferença entre "Atendimento" e "Caixa Postal"?',
+        pergunta: 'Qual a diferença entre "Atendimento" e "Mensagens"?',
         resposta: (
           <>
             <p>Atendimento é a conversa ao vivo, que abre no horário que você agendou — é ali que o caso é tratado.</p>
-            <p>Caixa Postal é a sua caixa de mensagens com o escritório: recados, avisos e assuntos que não dependem de um horário marcado. Funciona como um e-mail, organizado por assunto.</p>
+            <p>Mensagens é a sua caixa de recados com o escritório: recados, avisos e assuntos que não dependem de um horário marcado. Funciona como um e-mail, organizado por assunto.</p>
           </>
         ),
       },
@@ -3964,7 +4288,7 @@ const FAQ_GRUPOS: FaqGrupo[] = [
       },
       {
         pergunta: "Minha dúvida não está aqui. Com quem eu falo?",
-        resposta: <p>Abra uma conversa em Caixa Postal e escreva sua dúvida — o escritório responde por lá. Se for algo que precisa de análise do seu caso, o próprio contador vai orientar se cabe agendar um atendimento.</p>,
+        resposta: <p>Abra uma conversa em Mensagens e escreva sua dúvida — o escritório responde por lá. Se for algo que precisa de análise do seu caso, o próprio contador vai orientar se cabe agendar um atendimento.</p>,
       },
     ],
   },
@@ -4020,7 +4344,7 @@ export function PortalFaqView({ onNavigate }: { onNavigate?: (view: string) => v
           <Search size={18} className="portal-faq-search-icon" />
           <input
             type="search"
-            placeholder="Buscar por palavra-chave (ex: duas etapas, bloqueada, nível prata, relatório)..."
+            placeholder="Buscar uma dúvida"
             value={busca}
             onChange={(event) => setBusca(event.target.value)}
             aria-label="Buscar nas dúvidas frequentes"
@@ -4068,7 +4392,7 @@ export function PortalFaqView({ onNavigate }: { onNavigate?: (view: string) => v
           {onNavigate && (
             <Button className="secondary compact" onClick={() => onNavigate("caixa-postal")}>
               <Mail size={14} />
-              <span>Enviar Dúvida na Caixa Postal</span>
+              <span>Enviar dúvida em Mensagens</span>
             </Button>
           )}
         </Card>
@@ -4144,7 +4468,7 @@ export function PortalFaqView({ onNavigate }: { onNavigate?: (view: string) => v
           <div className="portal-faq-contact-actions">
             <Button className="secondary compact" onClick={() => onNavigate("caixa-postal")}>
               <Inbox size={14} />
-              <span>Abrir Caixa Postal</span>
+              <span>Abrir Mensagens</span>
             </Button>
             <Button className="portal-agenda-confirm-btn compact" onClick={() => onNavigate("atendimento")}>
               <MessageCircle size={14} />

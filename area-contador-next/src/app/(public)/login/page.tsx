@@ -13,9 +13,9 @@ export const metadata = { title: "Entrar", robots: "noindex" };
 export const dynamic = "force-dynamic";
 
 const TEXTOS = {
-  cliente: { titulo: "Entrar na Área do Cliente", sub: "Acesse sua área para acompanhar atendimentos, documentos e o Radar Fiscal." },
+  cliente: { titulo: "Entrar na sua área", sub: "Use seu e-mail, CPF ou protocolo. O acesso chega no seu e-mail, sem senha." },
   contador: { titulo: "Painel do Escritório", sub: "Entre com a conta cadastrada pelo escritório." },
-  geral: { titulo: "Entrar na Plataforma", sub: "Use o e-mail da sua conta. Levamos você direto para a sua área." },
+  geral: { titulo: "Entrar na sua área", sub: "Use seu e-mail, CPF ou protocolo. O acesso chega no seu e-mail, sem senha." },
 } as const;
 
 export default async function LoginPage({

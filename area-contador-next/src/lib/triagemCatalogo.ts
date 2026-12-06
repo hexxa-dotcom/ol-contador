@@ -1,3 +1,5 @@
+import { CATALOGO_ASSUNTOS_SITE } from "@/lib/triagemServicos";
+
 // Porte de triagem-catalogo.js (a REDE DE SEGURANÇA embutida). O conteúdo de
 // verdade mora em configuracoes.triagem_assuntos — isto só entra em cena se o
 // banco não responder ou a chave ainda não tiver sido preenchida.
@@ -148,8 +150,11 @@ export function identificarAssuntoPorServico(nomeServico: string | null | undefi
 // no catálogo usado pelo portal, independente do que estiver salvo em
 // configuracoes.triagem_assuntos (evita depender de reconfiguração manual).
 export function mesclarCatalogoServicos(catalogo: TriagemAssunto[]): TriagemAssunto[] {
-  const existentes = new Set(catalogo.map((item) => item.id));
-  return [...catalogo, ...CATALOGO_SERVICOS_ESPECIFICOS.filter((item) => !existentes.has(item.id))];
+  // Os roteiros por serviço vêm primeiro e valem mais que o catálogo salvo:
+  // trazem a lista completa de documentos de cada assunto vendido no site.
+  const proprios = [...CATALOGO_SERVICOS_ESPECIFICOS, ...CATALOGO_ASSUNTOS_SITE];
+  const idsProprios = new Set(proprios.map((item) => item.id));
+  return [...catalogo.filter((item) => !idsProprios.has(item.id)), ...proprios];
 }
 
 // Porte de OC_TRIAGEM.completude — peso maior no relato, que é o que mais
