@@ -43,6 +43,37 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const action = typeof body?.action === "string" ? body.action : "";
 
+  // Excluir conversas inteiras (chat, WhatsApp ou Mensagens da área do cliente): só administrador.
+  if (action === "excluir-conversa" || action === "excluir-caixa") {
+    if (staff.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    const clienteId = typeof body?.clienteId === "string" ? body.clienteId.trim() : "";
+    if (!clienteId) return NextResponse.json({ error: "invalid_client" }, { status: 400 });
+    const admin = adminClient();
+    if (!admin) return NextResponse.json({ error: "service_unavailable" }, { status: 503 });
+    let apagadas = 0;
+    if (action === "excluir-conversa") {
+      const canal = body?.canal === "whatsapp" ? "whatsapp" : "chat";
+      const base = admin.from("mensagens").delete({ count: "exact" }).eq("cliente_id", clienteId);
+      const { error, count } = canal === "whatsapp" ? await base.eq("canal", "whatsapp") : await base.or("canal.is.null,canal.neq.whatsapp");
+      if (error) {
+        await registrarErro(admin, { origem: "api/operations", codigo: "delete_failed", mensagem: error.message, rota: "/api/operations", contexto: { action } });
+        return NextResponse.json({ error: "delete_failed" }, { status: 400 });
+      }
+      apagadas = count ?? 0;
+    } else {
+      const assunto = typeof body?.assunto === "string" ? body.assunto : null;
+      let consulta = admin.from("caixa_postal").delete({ count: "exact" }).eq("cliente_ref", clienteId);
+      if (assunto !== null) consulta = assunto === "" ? consulta.is("assunto", null) : consulta.eq("assunto", assunto);
+      const { error, count } = await consulta;
+      if (error) {
+        await registrarErro(admin, { origem: "api/operations", codigo: "delete_failed", mensagem: error.message, rota: "/api/operations", contexto: { action } });
+        return NextResponse.json({ error: "delete_failed" }, { status: 400 });
+      }
+      apagadas = count ?? 0;
+    }
+    return NextResponse.json({ ok: true, apagadas }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
   // Recusar (a equipe não consegue realizar) devolvendo o pagamento, ou excluir de vez.
   if (action === "recusar" || action === "excluir") {
     const alvo = body?.alvo === "agendamento" ? "agendamentos" : body?.alvo === "express" ? "atendimentos_express" : "";

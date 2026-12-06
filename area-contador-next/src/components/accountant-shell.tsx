@@ -595,7 +595,7 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
             ) : active === "contatos" ? (
               isSectionRestricted("contatos") ? <DashboardView data={dashboardData} onNavigate={navigate} /> : <ContatosView />
             ) : active === "atendimento" ? (
-              <AtendimentoView clientsData={clientsData} operationsData={operationsData} currentStaffId={currentUser.id} filaRestrita={currentUser.filaRestrita} onNavigate={navigate} podeVerSite={!isSectionRestricted("contatos")} />
+              <AtendimentoView clientsData={clientsData} operationsData={operationsData} currentStaffId={currentUser.id} filaRestrita={currentUser.filaRestrita} onNavigate={navigate} podeVerSite={!isSectionRestricted("contatos")} ehAdmin={currentUser.role === "admin"} />
             ) : active === "acompanhamento" ? (
               <AcompanhamentoView data={operationsData} clientsData={clientsData} onNavigate={navigate} />
             ) : active === "relatorios" ? (

@@ -17,7 +17,7 @@ async function equipe() {
   if (!staff || String(staff.role).toLowerCase() === "parceiro") return { erro: 403 as const };
   const admin = adminClient();
   if (!admin) return { erro: 503 as const };
-  return { admin };
+  return { admin, ehAdmin: String(staff.role).toLowerCase() === "admin" };
 }
 
 export async function GET() {
@@ -36,14 +36,20 @@ export async function GET() {
       const d = (c.dados_cliente || {}) as { name?: string; phone?: string; email?: string; assunto?: string };
       return { id: c.id, created_at: c.created_at, valor_cents: c.valor_cents, billing_type: c.billing_type, nome: d.name || "", telefone: d.phone || "", email: d.email || "", assunto: d.assunto || "" };
     });
-  return NextResponse.json({ leads: leads.data || [], naoConcluidas }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ ehAdmin: acesso.ehAdmin, leads: leads.data || [], naoConcluidas }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {
   const acesso = await equipe();
   if ("erro" in acesso) return NextResponse.json({ error: "sem_acesso" }, { status: acesso.erro });
-  const body = (await request.json().catch(() => null)) as { id?: number; respondido?: boolean; resposta?: string } | null;
+  const body = (await request.json().catch(() => null)) as { id?: number; respondido?: boolean; resposta?: string; excluir?: boolean } | null;
   if (!body?.id) return NextResponse.json({ error: "invalid_params" }, { status: 400 });
+  if (body.excluir) {
+    if (!acesso.ehAdmin) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    const { error } = await acesso.admin.from("leads_empresariais" as never).delete().eq("id", body.id);
+    if (error) return NextResponse.json({ error: "falha_ao_excluir" }, { status: 502 });
+    return NextResponse.json({ ok: true });
+  }
   if (typeof body.resposta === "string") {
     const resposta = body.resposta.trim().slice(0, 4000);
     if (resposta.length < 2) return NextResponse.json({ error: "invalid_params" }, { status: 400 });

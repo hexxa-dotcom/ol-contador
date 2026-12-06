@@ -1069,7 +1069,10 @@ export function AtendimentoView({
   filaRestrita = false,
   onNavigate,
   podeVerSite = true,
+  ehAdmin = false,
 }: {
+  /** Só administrador vê o botão de excluir conversa. */
+  ehAdmin?: boolean;
   clientsData?: ClientsData;
   operationsData?: OperationsData;
   currentStaffId?: string;
@@ -1108,6 +1111,23 @@ export function AtendimentoView({
   const [messageText, setMessageText] = useState("");
   const [copilotPrompt, setCopilotPrompt] = useState("");
   const [copilotAnswer, setCopilotAnswer] = useState("");
+  async function excluirConversaAtual() {
+    const cliente = clientsData.clients.find((item) => item.id === selectedClientId);
+    if (!cliente) return;
+    const canal = tool === "whatsapp" ? "whatsapp" : "chat";
+    if (!window.confirm(`Excluir de vez ${canal === "whatsapp" ? "a conversa de WhatsApp" : "o chat"} de ${cliente.name}? As mensagens somem e isso não pode ser desfeito. O cliente continua cadastrado.`)) return;
+    const resposta = await fetch("/api/operations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "excluir-conversa", clienteId: cliente.id, canal }),
+    }).catch(() => null);
+    if (resposta?.ok) {
+      setMessages((itens) => itens.filter((item) => !(item.cliente_id === cliente.id && (canal === "whatsapp" ? item.canal === "whatsapp" : item.canal !== "whatsapp"))));
+      feedback("Conversa excluída.");
+    } else {
+      feedback("Não foi possível excluir a conversa.");
+    }
+  }
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -1942,7 +1962,7 @@ export function AtendimentoView({
         <InstagramPanel clientsData={clientsData} />
       ) : tool === "mensagens" ? (
         <div className="chat-embed">
-          <NotificacoesIntegralView data={operationsData} clientsData={clientsData} onNavigate={onNavigate} modo="mensagens" />
+          <NotificacoesIntegralView data={operationsData} clientsData={clientsData} onNavigate={onNavigate} modo="mensagens" ehAdmin={ehAdmin} />
         </div>
       ) : tool === "site" ? (
         <div className="chat-embed">
@@ -2292,6 +2312,12 @@ export function AtendimentoView({
                 : selectedClient?.email || (selectedClient ? "Atendimento ativo" : "Escolha um cliente na fila")}
             </small>
           </div>
+
+          {ehAdmin && selectedClient && (
+            <button type="button" className="conversa-excluir" onClick={() => void excluirConversaAtual()} title="Excluir esta conversa (só administrador)" aria-label="Excluir conversa">
+              <Trash2 size={14} /> <span>Excluir conversa</span>
+            </button>
+          )}
 
           {/* Ações Mobile: Timer compacto + Menu 3 pontinhos */}
           {tool !== "whatsapp" && selectedClient && <div className="chat-actions-mobile">
@@ -6704,7 +6730,10 @@ export function NotificacoesIntegralView({
   onNotificationsChanged,
   onNavigate,
   modo = "avisos",
+  ehAdmin = false,
 }: {
+  /** Só administrador vê os botões de excluir conversa. */
+  ehAdmin?: boolean;
   notifications?: NotificationItem[];
   data?: OperationsData;
   clientsData?: ClientsData;
@@ -6762,15 +6791,44 @@ export function NotificacoesIntegralView({
       void supabase.removeChannel(channel);
     };
   }, []);
+  // A lista mostra só quem já trocou mensagem, da mais recente para a mais
+  // antiga. Ao buscar por nome, aparecem todos os clientes (para iniciar conversa).
+  const ultimaPorCliente = new Map<string, MailItem>();
+  for (const item of mail) {
+    const atual = ultimaPorCliente.get(item.cliente_ref);
+    if (!atual || new Date(item.created_at).getTime() > new Date(atual.created_at).getTime()) ultimaPorCliente.set(item.cliente_ref, item);
+  }
+  const buscando = query.trim().length > 0;
   const ids = Array.from(
     new Set([
-      ...clientsData.clients.map((item) => item.id),
+      ...(buscando ? clientsData.clients.map((item) => item.id) : []),
       ...mail.map((item) => item.cliente_ref),
     ]),
-  ).filter((id) => {
-    const client = clientsData.clients.find((item) => item.id === id);
-    return (client?.name || id).toLowerCase().includes(query.toLowerCase());
-  });
+  )
+    .filter((id) => {
+      const client = clientsData.clients.find((item) => item.id === id);
+      return (client?.name || id).toLowerCase().includes(query.trim().toLowerCase());
+    })
+    .sort((a, b) => {
+      const ta = ultimaPorCliente.get(a)?.created_at ? new Date(ultimaPorCliente.get(a)!.created_at).getTime() : 0;
+      const tb = ultimaPorCliente.get(b)?.created_at ? new Date(ultimaPorCliente.get(b)!.created_at).getTime() : 0;
+      return tb - ta;
+    });
+  async function excluirCaixa(clienteId: string, assunto: string | null, rotulo: string) {
+    if (!window.confirm(`Excluir de vez ${rotulo}? Isso não pode ser desfeito.`)) return;
+    const resposta = await fetch("/api/operations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "excluir-caixa", clienteId, assunto }),
+    }).catch(() => null);
+    if (resposta?.ok) {
+      setMail((items) => items.filter((item) => !(item.cliente_ref === clienteId && (assunto === null || (item.assunto || "") === assunto))));
+      if (assunto === null) setSelected(null);
+      feedback("Conversa excluída.");
+    } else {
+      feedback("Não foi possível excluir a conversa.");
+    }
+  }
   const thread = mail
     .filter((item) => item.cliente_ref === selected)
     .sort(
@@ -6990,10 +7048,14 @@ export function NotificacoesIntegralView({
                       {(client?.name || id).slice(0, 2).toUpperCase()}
                     </div>
                     <span>
-                      <strong>{client?.name || id}</strong>
+                      <span className="mail-linha-topo">
+                        <strong>{client?.name || id}</strong>
+                        {ultimaPorCliente.get(id)?.created_at && <time className="mail-quando" dateTime={ultimaPorCliente.get(id)!.created_at}>{quandoCurto(ultimaPorCliente.get(id)!.created_at)}</time>}
+                      </span>
                       <small>
-                        {mail.filter((item) => item.cliente_ref === id).length}{" "}
-                        mensagens
+                        {ultimaPorCliente.get(id)
+                          ? `${ultimaPorCliente.get(id)!.remetente === "cliente" ? "" : "Você: "}${ultimaPorCliente.get(id)!.mensagem}`
+                          : "Sem mensagens ainda"}
                       </small>
                     </span>
                     {abertos > 0 && (
@@ -7016,6 +7078,15 @@ export function NotificacoesIntegralView({
                       ?.name || "Mensagens do cliente"
                   : "Mensagens da Área do Cliente"}
               </strong>
+              {ehAdmin && selected && thread.length > 0 && (
+                <button
+                  type="button"
+                  className="mail-excluir"
+                  onClick={() => void excluirCaixa(selected, null, `todas as mensagens de ${clientsData.clients.find((item) => item.id === selected)?.name || "este cliente"}`)}
+                >
+                  <Trash2 size={14} /> Excluir conversa
+                </button>
+              )}
             </div>
             {selected ? (
               <>
