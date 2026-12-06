@@ -1010,3 +1010,126 @@
 
 .dark-mode .modelo-ia, .dark-mode .modelo-ia select { background: #111c19; color: #e8efec; border-color: rgba(255, 255, 255, 0.12); }
 .dark-mode .modelo-ia > strong { color: #e8efec; }
+
+/* ===== Correções do modo escuro (rodada 06/12): fundos que ficavam brancos ===== */
+/* As cores personalizadas do chat são claras por padrão; no modo escuro valem as escuras. */
+.app-shell.dark-mode .chat-layout:not(.chat-dark) {
+  --custom-chat-bg: #0b1120 !important;
+  --custom-client-bubble: #162236 !important;
+  --custom-agent-bubble: #1e293b !important;
+  --custom-copilot-bg: #0d1526 !important;
+}
+.app-shell.dark-mode .chat-layout,
+.app-shell.dark-mode .chat-main,
+.app-shell.dark-mode .chat-side-panel,
+.app-shell.dark-mode .chat-lateral { background: #0f1a2e !important; border-color: rgba(255,255,255,.08) !important; }
+.app-shell.dark-mode .chat-messages { background: var(--custom-chat-bg, #0b1120) !important; }
+.app-shell.dark-mode .chat-header,
+.app-shell.dark-mode .composer { background: #0f1a2e !important; border-color: rgba(255,255,255,.08) !important; }
+.app-shell.dark-mode .chat-assunto-faixa { background: #111c30 !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.08) !important; }
+.app-shell.dark-mode .chat-assunto-faixa strong { color: #f1f5f9 !important; }
+.app-shell.dark-mode .queue-real-list > button { background: #111a2c !important; color: #cbd5e1 !important; }
+.app-shell.dark-mode .queue-real-list > button:hover { background: #172338 !important; }
+.app-shell.dark-mode .queue-real-list > button.selected { background: #1e2c45 !important; }
+.app-shell.dark-mode .queue-real-list > button strong { color: #f1f5f9 !important; }
+.app-shell.dark-mode .chat-action-button,
+.app-shell.dark-mode .chat-lateral-fechar,
+.app-shell.dark-mode .chat-back-mobile-btn,
+.app-shell.dark-mode .composer-attach-btn,
+.app-shell.dark-mode .chat-ver-ficha-btn { background: #162236 !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,.12) !important; }
+.app-shell.dark-mode .chat-action-button.ativo { background: #f1f5f9 !important; color: #0f172a !important; }
+.app-shell.dark-mode .chat-mais-menu,
+.app-shell.dark-mode .mobile-chat-menu-popover { background: #162236 !important; border-color: rgba(255,255,255,.12) !important; }
+.app-shell.dark-mode .chat-mais-menu button { color: #e2e8f0 !important; }
+.app-shell.dark-mode .chat-mais-menu button:hover:not(:disabled) { background: rgba(255,255,255,.08) !important; }
+.app-shell.dark-mode .chat-mais-menu button.perigo { color: #fca5a5 !important; }
+.app-shell.dark-mode .chat-lateral-abas { background: #162236 !important; }
+.app-shell.dark-mode .chat-lateral-abas button { background: transparent !important; color: #94a3b8 !important; }
+.app-shell.dark-mode .chat-lateral-abas button.ativa { background: #0b1120 !important; color: #fff !important; }
+.app-shell.dark-mode .chat-lateral-quem strong,
+.app-shell.dark-mode .lateral-titulo,
+.app-shell.dark-mode .lateral-respostas strong,
+.app-shell.dark-mode .lateral-cartao strong,
+.app-shell.dark-mode .lateral-metricas strong,
+.app-shell.dark-mode .lateral-contatos span,
+.app-shell.dark-mode .lateral-linha-tempo strong { color: #e2e8f0 !important; }
+.app-shell.dark-mode .lateral-atalhos button,
+.app-shell.dark-mode .lateral-cartao,
+.app-shell.dark-mode .lateral-metricas > div,
+.app-shell.dark-mode .lateral-contatos li,
+.app-shell.dark-mode .lateral-docs a,
+.app-shell.dark-mode .lateral-respostas button,
+.app-shell.dark-mode .lateral-link-ficha,
+.app-shell.dark-mode .lateral-nota-salvar,
+.app-shell.dark-mode .lateral-contatos button { background: #162236 !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.1) !important; }
+.app-shell.dark-mode .lateral-nota-form textarea { background: #162236 !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,.1) !important; }
+.app-shell.dark-mode .lateral-notas-lista li { background: #2a2414 !important; border-color: #4a3d1a !important; }
+.app-shell.dark-mode .lateral-notas-lista p { color: #f3e7c9 !important; }
+
+/* Início (dashboard) e listas */
+.app-shell.dark-mode .inicio-agora-item { background: #131d2e !important; border-color: rgba(255,255,255,.1) !important; color: #e2e8f0 !important; }
+.app-shell.dark-mode .inicio-agora-item:hover { background: #1a2740 !important; }
+.app-shell.dark-mode .inicio-agora-item strong { color: #f1f5f9 !important; }
+.app-shell.dark-mode .inicio-agora-icone { background: #1e293b !important; color: #e2e8f0 !important; }
+.app-shell.dark-mode .task-filter-pills,
+.app-shell.dark-mode .period-capsule,
+.app-shell.dark-mode .contatos-visao,
+.app-shell.dark-mode .tabs { background: #162236 !important; border-color: rgba(255,255,255,.1) !important; }
+.app-shell.dark-mode .task-filter-pills button,
+.app-shell.dark-mode .period-capsule button { background: transparent !important; color: #94a3b8 !important; }
+.app-shell.dark-mode .task-filter-pills button.active,
+.app-shell.dark-mode .period-capsule button.active { background: #0b1120 !important; color: #fff !important; }
+.app-shell.dark-mode .records-list,
+.app-shell.dark-mode .records-list article,
+.app-shell.dark-mode .appointment-card-row,
+.app-shell.dark-mode .task-item-card,
+.app-shell.dark-mode .task-manager-card,
+.app-shell.dark-mode .mini-record-list,
+.app-shell.dark-mode .settings-list,
+.app-shell.dark-mode .report-list,
+.app-shell.dark-mode .team-integral-row,
+.app-shell.dark-mode .kanban-item,
+.app-shell.dark-mode .contato-cartao,
+.app-shell.dark-mode .contato-linha,
+.app-shell.dark-mode .fila-cartao,
+.app-shell.dark-mode .tarefa-bloco,
+.app-shell.dark-mode .tarefa-secao,
+.app-shell.dark-mode .process-metric-box,
+.app-shell.dark-mode .drawer-card,
+.app-shell.dark-mode .client-drawer-panel,
+.app-shell.dark-mode .client-drawer-header,
+.app-shell.dark-mode .dossier-section-card,
+.app-shell.dark-mode .dossier-side-card,
+.app-shell.dark-mode .client-detail-panel,
+.app-shell.dark-mode .agenda-main-card,
+.app-shell.dark-mode .agenda-config-card,
+.app-shell.dark-mode .agenda-day-header-card,
+.app-shell.dark-mode .agenda-day-list-card,
+.app-shell.dark-mode .agenda-fiscal-card,
+.app-shell.dark-mode .agenda-fiscal-item,
+.app-shell.dark-mode .mail-composer,
+.app-shell.dark-mode .erro-tela { background: #131d2e !important; border-color: rgba(255,255,255,.1) !important; color: #e2e8f0 !important; }
+.app-shell.dark-mode .records-list article:hover { background: #1a2740 !important; }
+.app-shell.dark-mode .drawer-metric-tile,
+.app-shell.dark-mode .drawer-notes-box,
+.app-shell.dark-mode .drawer-copy-chip,
+.app-shell.dark-mode .drawer-doc-item-link,
+.app-shell.dark-mode .drawer-doc-item-icon,
+.app-shell.dark-mode .client-drawer-close,
+.app-shell.dark-mode .calendar-grid,
+.app-shell.dark-mode .calendar-month-grid,
+.app-shell.dark-mode .stat-icon,
+.app-shell.dark-mode .record-icon,
+.app-shell.dark-mode .status-state-mark { background: #1e293b !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,.1) !important; }
+.app-shell.dark-mode .client-tax-pill,
+.app-shell.dark-mode .client-regime-pill { background: #1e293b !important; color: #cbd5e1 !important; }
+.app-shell.dark-mode .app-shell .stat strong,
+.app-shell.dark-mode .stat strong { color: #f8fafc !important; }
+.app-shell.dark-mode .inicio-agora-texto strong { color: #f1f5f9 !important; }
+.app-shell.dark-mode .inicio-agora-item:not(.tem) .inicio-agora-texto strong { color: #475569 !important; }
+.app-shell.dark-mode .inicio-agora-texto > span { color: #e2e8f0 !important; }
+.app-shell.dark-mode .inicio-agora-texto small { color: #94a3b8 !important; }
+.app-shell.dark-mode .inicio-agora-item.tem .inicio-agora-texto small { color: #6ee7b7 !important; }
+.app-shell.dark-mode .inicio-agora-item.tem .inicio-agora-icone { background: rgba(238,95,58,.18) !important; color: #fb9a7e !important; }
+.app-shell.dark-mode .task-filter-pills button { color: #94a3b8 !important; }
+.app-shell.dark-mode .task-filter-pills button.active { color: #fff !important; }
