@@ -892,5 +892,6 @@ details.public-cobre summary span { font-size: 13px; text-decoration: underline;
 .public-cobre svg { flex: none; margin-top: 2px; color: #a86a0c; }
 .public-cobre p svg { color: #15803d; }
 .public-cobre small { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1d9ad; font-size: 13px; }
+.card, .button { transition-timing-function: cubic-bezier(.22,1,.36,1); }
 
 

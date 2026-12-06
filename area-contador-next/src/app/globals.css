@@ -10484,3 +10484,46 @@ details.public-cobre summary span { font-size: 13px; text-decoration: underline;
 .recusados-situacao.alerta { background: #FBE6E0; color: #B4462A; }
 @media (max-width: 900px) { .recusados-linha { grid-template-columns: 34px 1fr; } .recusados-linha small, .recusados-situacao { grid-column: 2; } }
 .recusar-aviso { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #FAF7F2; color: #3E4E4C; font-size: 12.5px; line-height: 1.5; }
+
+/* ===== Fluidez e seleção sem detalhe laranja (06/12) ===== */
+/* Seleção: o fundo verde claro já mostra onde você está. O traço laranja fica só no passar do mouse do menu lateral aberto. */
+.sidebar nav button.active::before,
+.sidebar.collapsed nav button.active::before,
+.chat-tool-rail button.active::after { display: none !important; content: none !important; }
+.tabs button::after { display: none !important; }
+.settings-layout > .tabs button.active { border: 1px solid rgba(15,23,42,.08) !important; background: #fff !important; color: #0C5446; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
+.settings-layout > .tabs button { border-radius: 999px; }
+.settings-layout > .tabs button:hover:not(.active) { background: #F1ECE4; }
+.queue-real-list > button.selected { background: #E3EEEA !important; box-shadow: none !important; }
+.app-shell:not(.portal-shell):not(.dark-mode) .tabs button.active { background: #fff; color: #0C5446; }
+
+/* Barra lateral toda em cápsula, inclusive recolhida (círculo) */
+.app-shell:not(.portal-shell):not(.dark-mode) .sidebar.collapsed nav button,
+.app-shell:not(.portal-shell):not(.dark-mode) .sidebar.collapsed .sidebar-toggle-btn { border-radius: 999px; }
+.sidebar-toggle-btn { border-radius: 999px; }
+.sidebar nav button { border-radius: 999px; }
+.sidebar.collapsed nav button.active { border-color: transparent !important; box-shadow: none !important; }
+
+/* Menu do usuário em cápsula */
+.account-glass { border-radius: 999px !important; height: 48px; padding: 5px 14px 5px 5px; overflow: visible; }
+.account-glass .avatar { width: 38px; height: 38px; }
+.account-popover { border-radius: 22px; animation: popover-in .2s cubic-bezier(.16,1,.3,1); transform-origin: top right; }
+.account-popover > button { border-radius: 999px; }
+@media (max-width: 900px) { .account-glass { border-radius: 999px !important; } }
+
+/* Fluidez: telas e itens entram suavemente, um depois do outro */
+.view-transition { animation: view-in .32s cubic-bezier(.22,1,.36,1); }
+@keyframes entra-suave { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.view-transition .fila-cartao,
+.view-transition .inicio-agora-item,
+.view-transition .kanban-column,
+.view-transition .concluidos-linha,
+.view-transition .recusados-linha,
+.view-transition .settings-card,
+.view-transition .appointment-card-row { animation: entra-suave .38s cubic-bezier(.22,1,.36,1) both; }
+.view-transition .fila-cartao:nth-child(2), .view-transition .inicio-agora-item:nth-child(2), .view-transition .kanban-column:nth-child(2) { animation-delay: .04s; }
+.view-transition .fila-cartao:nth-child(3), .view-transition .inicio-agora-item:nth-child(3), .view-transition .kanban-column:nth-child(3) { animation-delay: .08s; }
+.view-transition .fila-cartao:nth-child(4), .view-transition .inicio-agora-item:nth-child(4) { animation-delay: .12s; }
+.view-transition .fila-cartao:nth-child(n+5) { animation-delay: .16s; }
+.tabs button, .settings-layout > .tabs button, .queue-real-list > button, .sidebar nav button { transition: background .25s cubic-bezier(.22,1,.36,1), color .25s ease, box-shadow .25s ease, transform .25s cubic-bezier(.22,1,.36,1); }
+.card, .button { transition-timing-function: cubic-bezier(.22,1,.36,1); }
