@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MessageCircle, Mail, Reply, Search, Trash2 } from "lucide-react";
+import { LayoutGrid, List, MessageCircle, Mail, Reply, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
 
 type Lead = { id: number; nome: string; email: string | null; telefone: string | null; mensagem: string | null; status: string; created_at: string };
@@ -137,6 +137,49 @@ function Cartao({ lead, posicao, ehAdmin, onMarcar, onResponder, onExcluir }: {
   );
 }
 
+function Linha({ lead, numero, ehAdmin, onMarcar, onResponder, onExcluir }: {
+  lead: Lead;
+  numero: number;
+  ehAdmin: boolean;
+  onMarcar: () => void;
+  onResponder: (texto: string) => Promise<boolean>;
+  onExcluir: () => void;
+}) {
+  const [aberto, setAberto] = useState(false);
+  const novo = lead.status === "novo";
+  const { original, respostas } = separarResposta(lead.mensagem || "");
+  return (
+    <li className={`contato-linha ${novo ? "novo" : "respondido"} ${aberto ? "aberta" : ""}`}>
+      <div className="contato-linha-topo">
+        <span className="contato-numero">{numero}</span>
+        <button type="button" className="contato-linha-resumo" onClick={() => setAberto((v) => !v)} aria-expanded={aberto}>
+          <strong>{lead.nome || "Sem nome"}</strong>
+          <span>{original.replace(/\s+/g, " ") || "(sem texto)"}</span>
+        </button>
+        <span className={`contato-selo ${novo ? "pendente" : ""}`}>{novo ? "Novo" : "Respondido"}</span>
+        <time className="contato-quando" title={dataCompleta(lead.created_at)} dateTime={lead.created_at}>{haQuanto(lead.created_at)}</time>
+        {ehAdmin && (
+          <button type="button" className="contato-excluir" onClick={onExcluir} aria-label={`Excluir mensagem de ${lead.nome}`} title="Excluir (só administrador)">
+            <Trash2 size={15} />
+          </button>
+        )}
+      </div>
+      {aberto && (
+        <div className="contato-linha-detalhe">
+          <small>{dataCompleta(lead.created_at)}</small>
+          <p className="contato-texto aberto">{original || "(sem texto)"}</p>
+          {respostas && <p className="contato-respostas">{respostas}</p>}
+          <Contatos nome={lead.nome} telefone={lead.telefone} email={lead.email} />
+          {lead.email && <Responder email={lead.email} enviar={onResponder} />}
+          <div className="contato-linha-acoes">
+            <Button className="secondary compact" onClick={onMarcar}>{novo ? "Já respondi" : "Reabrir"}</Button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
 export function ContatosView() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [pendentes, setPendentes] = useState<Pendente[]>([]);
@@ -145,6 +188,15 @@ export function ContatosView() {
   const [aba, setAba] = useState<Aba>("novos");
   const [ordem, setOrdem] = useState<Record<Aba, Ordem>>({ novos: "antigas", respondidos: "recentes", compras: "recentes" });
   const [busca, setBusca] = useState("");
+  const [visao, setVisao] = useState<"blocos" | "lista">("blocos");
+  useEffect(() => {
+    const salva = window.localStorage.getItem("contatos-visao");
+    if (salva === "lista" || salva === "blocos") setVisao(salva);
+  }, []);
+  function trocarVisao(nova: "blocos" | "lista") {
+    setVisao(nova);
+    window.localStorage.setItem("contatos-visao", nova);
+  }
 
   const carregar = useCallback(async () => {
     try {
@@ -218,6 +270,10 @@ export function ContatosView() {
             <Search size={15} />
             <input className="input" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, e-mail ou texto" aria-label="Buscar mensagens" />
           </label>
+          <div className="contatos-visao" role="group" aria-label="Modo de visualização">
+            <button type="button" className={visao === "blocos" ? "ativa" : ""} onClick={() => trocarVisao("blocos")} aria-pressed={visao === "blocos"}><LayoutGrid size={14} /> Blocos</button>
+            <button type="button" className={visao === "lista" ? "ativa" : ""} onClick={() => trocarVisao("lista")} aria-pressed={visao === "lista"}><List size={14} /> Lista</button>
+          </div>
           <select className="input" value={ordem[aba]} onChange={(e) => setOrdem({ ...ordem, [aba]: e.target.value as Ordem })} aria-label="Ordem das mensagens">
             <option value="antigas">Mais antigas primeiro</option>
             <option value="recentes">Mais recentes primeiro</option>
@@ -236,6 +292,21 @@ export function ContatosView() {
       {estado === "erro" && <p className="contatos-aviso" role="alert">Não consegui carregar ou salvar. <Button className="secondary compact" onClick={() => void carregar()}>Tentar de novo</Button></p>}
       {estado === "ok" && aba !== "compras" && (
         lista.length ? (
+          visao === "lista" ? (
+            <ol className="contatos-lista">
+              {lista.map((l, i) => (
+                <Linha
+                  key={l.id}
+                  lead={l}
+                  numero={i + 1}
+                  ehAdmin={ehAdmin}
+                  onMarcar={() => void marcar(l.id, l.status === "novo")}
+                  onResponder={(texto) => responder(l.id, texto)}
+                  onExcluir={() => void excluir(l)}
+                />
+              ))}
+            </ol>
+          ) : (
           <div className="contatos-grade">
             {lista.map((l, i) => (
               <Cartao
@@ -249,12 +320,31 @@ export function ContatosView() {
               />
             ))}
           </div>
+          )
         ) : (
           <p className="contatos-aviso">{termo ? "Nada encontrado com essa busca." : aba === "novos" ? "Nenhum contato esperando resposta." : "Nenhuma mensagem respondida ainda."}</p>
         )
       )}
       {estado === "ok" && aba === "compras" && (
         listaCompras.length ? (
+          visao === "lista" ? (
+            <ol className="contatos-lista">
+              {listaCompras.map((p, i) => (
+                <li className="contato-linha" key={p.id}>
+                  <div className="contato-linha-topo">
+                    <span className="contato-numero">{i + 1}</span>
+                    <div className="contato-linha-resumo estatico">
+                      <strong>{p.nome || "Sem nome"}</strong>
+                      <span>{(p.valor_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}{p.assunto ? ` · ${p.assunto}` : ""}</span>
+                    </div>
+                    <span className="contato-selo atencao">{p.billing_type === "PIX" ? "Pix" : "Cartão"}</span>
+                    <time className="contato-quando" title={dataCompleta(p.created_at)} dateTime={p.created_at}>{haQuanto(p.created_at)}</time>
+                  </div>
+                  <div className="contato-linha-detalhe fixo"><Contatos nome={p.nome} telefone={p.telefone} email={p.email} /></div>
+                </li>
+              ))}
+            </ol>
+          ) : (
           <div className="contatos-grade">
             {listaCompras.map((p) => (
               <article className="contato-cartao" key={p.id}>
@@ -274,6 +364,7 @@ export function ContatosView() {
               </article>
             ))}
           </div>
+          )
         ) : (
           <p className="contatos-aviso">{termo ? "Nada encontrado com essa busca." : "Nenhuma compra parada."}</p>
         )

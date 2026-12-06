@@ -54,6 +54,9 @@ import {
   MoreVertical,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRight,
+  StickyNote,
+  History,
   Palette,
   Paperclip,
   Pause,
@@ -1053,6 +1056,13 @@ function diaDaMensagem(iso?: string | null) {
   return new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "2-digit", month: "long" }).format(data);
 }
 
+function horaDaMensagem(iso: string) {
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+}
+function dataHoraCompleta(iso: string) {
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+}
+
 // Hora para hoje, "Ontem" ou dia/mês: o mesmo jeito do WhatsApp.
 function quandoCurto(iso: string) {
   const data = new Date(iso);
@@ -1061,6 +1071,19 @@ function quandoCurto(iso: string) {
   if (dia === "Ontem") return "Ontem";
   return new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "2-digit", month: "2-digit" }).format(data);
 }
+
+// Respostas prontas do painel lateral do chat. {nome} vira o primeiro nome do cliente.
+const RESPOSTAS_PRONTAS = [
+  { rotulo: "Boas-vindas", texto: "Olá, {nome}! Seja bem-vindo ao Olá, Contador. Sou o contador responsável pelo seu atendimento. Como posso ajudar?" },
+  { rotulo: "Já estou vendo seu caso", texto: "{nome}, recebi as informações do seu caso e já estou analisando. Em instantes retorno com os próximos passos." },
+  { rotulo: "Só um instante", texto: "Só um instante, por favor, {nome}. Estou conferindo os detalhes aqui." },
+  { rotulo: "Pedir documentos", texto: "Para seguir com a análise, pode me enviar os documentos do caso por aqui? Foto nítida ou PDF, o que for mais fácil para você." },
+  { rotulo: "Documento recebido", texto: "Recebi o seu documento, obrigado! Vou analisar e te aviso se precisar de mais alguma informação." },
+  { rotulo: "Pedir comprovante", texto: "Pode me enviar o comprovante, por favor? Pode ser foto ou PDF." },
+  { rotulo: "Prazo de retorno", texto: "Vou finalizar a análise e te retorno ainda hoje com o resultado, combinado?" },
+  { rotulo: "Posso ajudar em mais algo?", texto: "Ficou alguma dúvida, {nome}? Se quiser, posso explicar com mais calma." },
+  { rotulo: "Encerramento", texto: "Fico à disposição, {nome}! Se surgir qualquer dúvida, é só mandar uma mensagem por aqui. Obrigado pela confiança." },
+];
 
 export function AtendimentoView({
   clientsData = emptyClientsData,
@@ -1104,6 +1127,29 @@ export function AtendimentoView({
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [clientSheetOpen, setClientSheetOpen] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  // Painel lateral do chat (anotações, histórico e respostas prontas).
+  const [lateralAberta, setLateralAberta] = useState(false);
+  const [lateralAba, setLateralAba] = useState<"ficha" | "notas" | "historico" | "respostas">("ficha");
+  const [maisAberto, setMaisAberto] = useState(false);
+  const [notaRascunho, setNotaRascunho] = useState("");
+  const [notasMapa, setNotasMapa] = useState<Record<string, string>>({});
+  const [salvandoNota, setSalvandoNota] = useState(false);
+  useEffect(() => {
+    const guardado = window.localStorage.getItem("chat-lateral");
+    setLateralAberta(guardado ? guardado === "1" : window.innerWidth >= 1320);
+  }, []);
+  function alternarLateral(aba?: "ficha" | "notas" | "historico" | "respostas") {
+    if (aba) {
+      setLateralAba(aba);
+      if (lateralAberta) return;
+      setLateralAberta(true);
+      window.localStorage.setItem("chat-lateral", "1");
+      return;
+    }
+    const proximo = !lateralAberta;
+    setLateralAberta(proximo);
+    window.localStorage.setItem("chat-lateral", proximo ? "1" : "0");
+  }
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -1633,6 +1679,28 @@ export function AtendimentoView({
     };
     setMessageText(canned[shortcut.text] || shortcut.text);
   }
+  function inserirResposta(modelo: string) {
+    if (!selectedClientId) return feedback("Selecione um atendimento.");
+    const primeiroNome = selectedClient?.name?.split(/\s+/)[0] || "";
+    const texto = modelo.replace(/\{nome\}/g, primeiroNome).replace(/\s+,/g, ",");
+    setMessageText((atual) => (atual.trim() ? `${atual.trim()} ${texto}` : texto));
+    window.setTimeout(() => document.querySelector<HTMLInputElement>(".composer > input.input")?.focus(), 30);
+  }
+  async function salvarNotaRapida() {
+    const clienteId = selectedClientId;
+    const texto = notaRascunho.trim();
+    if (!clienteId || !texto) return;
+    const atual = notasMapa[clienteId] ?? clientsData.clients.find((item) => item.id === clienteId)?.notas ?? "";
+    const quando = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date());
+    const nova = `<p><strong>${quando}</strong> · ${escaparHtmlNota(texto).replace(/\n/g, "<br>")}</p>${atual || ""}`;
+    setSalvandoNota(true);
+    const resultado = await persistClientNotes({ clientId: clienteId, notas: nova });
+    setSalvandoNota(false);
+    if (!resultado.ok) return feedback(resultado.message || "Não foi possível salvar a anotação.");
+    setNotasMapa((mapa) => ({ ...mapa, [clienteId]: nova }));
+    setNotaRascunho("");
+    feedback("Anotação salva.");
+  }
   async function startRecording() {
     if (!selectedClientId) return feedback("Selecione um atendimento.");
     try {
@@ -1872,7 +1940,7 @@ export function AtendimentoView({
 
   return (
     <div
-      className={`chat-layout tool-${tool} ${panelCollapsed ? "queue-collapsed" : ""} ${chatAppearance.dark ? "chat-dark" : ""} mobile-view-${mobileChatView}`}
+      className={`chat-layout tool-${tool} ${panelCollapsed ? "queue-collapsed" : ""} ${lateralAberta && selectedClientId && (tool === "fila" || tool === "whatsapp") ? "com-lateral" : ""} ${chatAppearance.dark ? "chat-dark" : ""} mobile-view-${mobileChatView}`}
       style={{
         "--custom-chat-bg": chatAppearance.chatBackground,
         "--custom-agent-bubble": chatAppearance.accountantBubble,
@@ -2274,37 +2342,14 @@ export function AtendimentoView({
           >
             <ChevronLeft size={20} />
           </button>
-          <div
-            className="avatar"
-            onClick={() => selectedClient && setClientSheetOpen((v) => !v)}
-            style={{ cursor: selectedClient ? "pointer" : "default" }}
-            title={selectedClient ? "Clique para ver a ficha completa do cliente" : undefined}
-          >
+          <div className="avatar">
             {selectedClient
               ? iniciaisDoNome(selectedClient.name)
               : <MessageCircle size={16} />}
           </div>
           <div className="chat-client-copy">
             <div className="chat-client-title-row">
-              <strong
-                onClick={() => selectedClient && setClientSheetOpen((v) => !v)}
-                style={{ cursor: selectedClient ? "pointer" : "default" }}
-                title={selectedClient ? "Clique para ver a ficha do cliente" : undefined}
-              >
-                {selectedClient?.name || "Nenhuma conversa aberta"}
-              </strong>
-              {selectedClient && (
-                <button
-                  type="button"
-                  className={`chat-ver-ficha-btn ${clientSheetOpen ? "active" : ""}`}
-                  onClick={() => setClientSheetOpen((v) => !v)}
-                  title="Ver ficha, LTV e histórico do cliente"
-                  aria-label="Ver ficha do cliente"
-                >
-                  <FileText size={12} />
-                  <span>Ver ficha</span>
-                </button>
-              )}
+              <strong>{selectedClient?.name || "Nenhuma conversa aberta"}</strong>
             </div>
             <small>
               {selectedClient?.cpf
@@ -2314,7 +2359,7 @@ export function AtendimentoView({
           </div>
 
           {ehAdmin && selectedClient && (
-            <button type="button" className="conversa-excluir" onClick={() => void excluirConversaAtual()} title="Excluir esta conversa (só administrador)" aria-label="Excluir conversa">
+            <button type="button" className="conversa-excluir conversa-excluir-mobile" onClick={() => void excluirConversaAtual()} title="Excluir esta conversa (só administrador)" aria-label="Excluir conversa">
               <Trash2 size={14} /> <span>Excluir conversa</span>
             </button>
           )}
@@ -2422,6 +2467,21 @@ export function AtendimentoView({
 
                     <div className="mobile-chat-menu-divider" />
 
+                    {ehAdmin && (
+                      <button
+                        type="button"
+                        className="danger-item"
+                        onClick={() => {
+                          setMobileActionsOpen(false);
+                          void excluirConversaAtual();
+                        }}
+                        role="menuitem"
+                      >
+                        <Trash2 size={16} />
+                        <span>Excluir conversa</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       className="danger-item"
@@ -2441,60 +2501,85 @@ export function AtendimentoView({
             </div>
           </div>}
 
-          {/* Ações Desktop (barra completa tradicional) */}
-          {tool !== "whatsapp" && selectedClient && <div className="chat-actions chat-actions-desktop">
-            <div className={`timer-capsule ${timerRunning ? "running" : ""}`}>
-              <Clock3 size={14} />
-              <strong>{formattedElapsed}</strong>
+          {/* Ações Desktop: só o essencial à vista, o resto no menu e no painel lateral */}
+          {selectedClient && <div className="chat-actions chat-actions-desktop">
+            {tool !== "whatsapp" && (
+              <div className={`timer-capsule ${timerRunning ? "running" : ""}`}>
+                <Clock3 size={14} />
+                <strong>{formattedElapsed}</strong>
+                <button
+                  disabled={!selectedClient}
+                  onClick={toggleTimer}
+                  aria-label={timerRunning ? "Pausar cronômetro" : "Iniciar cronômetro"}
+                >
+                  {timerRunning ? <Pause size={13} /> : <Play size={13} />}
+                </button>
+                <button
+                  disabled={!selectedClient || elapsed === 0}
+                  onClick={resetTimer}
+                  aria-label="Zerar cronômetro"
+                  title="Zerar cronômetro"
+                >
+                  <RotateCcw size={13} />
+                </button>
+              </div>
+            )}
+            <div className="chat-mais-wrap">
               <button
-                disabled={!selectedClient}
-                onClick={toggleTimer}
-                aria-label={
-                  timerRunning ? "Pausar cronômetro" : "Iniciar cronômetro"
-                }
+                type="button"
+                className={`chat-action-button ${maisAberto ? "ativo" : ""}`}
+                onClick={() => setMaisAberto((v) => !v)}
+                aria-label="Mais opções"
+                title="Mais opções"
               >
-                {timerRunning ? <Pause size={13} /> : <Play size={13} />}
+                <MoreHorizontal size={16} />
               </button>
-              <button
-                disabled={!selectedClient || elapsed === 0}
-                onClick={resetTimer}
-                aria-label="Zerar cronômetro"
-                title="Zerar cronômetro"
-              >
-                <RotateCcw size={13} />
-              </button>
-            </div>
-            <button
-              disabled={isSending || !selectedClient}
-              className={`chat-action-button ${chatLocked ? "active-warning" : ""}`}
-              onClick={toggleChatLock}
-              aria-label={chatLocked ? "Desbloquear chat" : "Bloquear chat"}
-              title={chatLocked ? "Desbloquear chat" : "Bloquear chat"}
-            >
-              {chatLocked ? (
-                <UnlockKeyhole size={16} />
-              ) : (
-                <LockKeyhole size={16} />
+              {maisAberto && (
+                <>
+                  <div className="chat-mais-fundo" onClick={() => setMaisAberto(false)} />
+                  <div className="chat-mais-menu" role="menu">
+                    {tool !== "whatsapp" && (
+                      <>
+                        <button type="button" role="menuitem" disabled={isSending} onClick={() => { setMaisAberto(false); toggleChatLock(); }}>
+                          {chatLocked ? <UnlockKeyhole size={15} /> : <LockKeyhole size={15} />}
+                          <span>{chatLocked ? "Desbloquear chat" : "Bloquear chat"}</span>
+                        </button>
+                        <button type="button" role="menuitem" disabled={isSending} onClick={() => { setMaisAberto(false); changeStage("followup"); }}>
+                          <ListChecks size={15} /> <span>Enviar para acompanhamento</span>
+                        </button>
+                      </>
+                    )}
+                    {ehAdmin && (
+                      <>
+                        <div className="chat-mais-divisor" />
+                        <button type="button" role="menuitem" className="perigo" onClick={() => { setMaisAberto(false); void excluirConversaAtual(); }}>
+                          <Trash2 size={15} /> <span>Excluir conversa</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </>
               )}
-            </button>
+            </div>
+            {tool !== "whatsapp" && (
+              <button
+                className="chat-finish-button"
+                disabled={isSending || !selectedClient || chatLocked}
+                aria-label="Encerrar conversa e preparar entrega"
+                onClick={() => changeStage("finish")}
+              >
+                <CircleCheckBig size={16} />
+                <span>Encerrar</span>
+              </button>
+            )}
             <button
-              className="chat-action-button has-label"
-              disabled={isSending || !selectedClient}
-              aria-label="Enviar para acompanhamento"
-              title="Enviar para acompanhamento"
-              onClick={() => changeStage("followup")}
+              type="button"
+              className={`chat-action-button ${lateralAberta ? "ativo" : ""}`}
+              onClick={() => alternarLateral()}
+              aria-label={lateralAberta ? "Fechar painel lateral" : "Abrir painel lateral"}
+              title="Painel lateral: anotações, histórico e respostas prontas"
             >
-              <ListChecks size={16} />
-              <span className="chat-action-label">Acompanhamento</span>
-            </button>
-            <button
-              className="chat-finish-button"
-              disabled={isSending || !selectedClient || chatLocked}
-              aria-label="Encerrar conversa e preparar entrega"
-              onClick={() => changeStage("finish")}
-            >
-              <CircleCheckBig size={16} />
-              <span>Encerrar</span>
+              <PanelRight size={16} />
             </button>
           </div>}
         </header>
@@ -2586,19 +2671,18 @@ export function AtendimentoView({
         {selectedClient && (
         <footer className="composer">
           {tool !== "whatsapp" && <div className="chat-shortcuts" aria-label="Atalhos de mensagem">
-            {chatShortcuts.map((shortcut) => (
+            {chatShortcuts.slice(0, 3).map((shortcut) => (
               <button key={shortcut.id} disabled={!selectedClient || isSending || chatLocked} onClick={() => useChatShortcut(shortcut)}>
                 {shortcut.label}
               </button>
             ))}
             <button
               type="button"
-              className="shortcut-mic-pill"
-              disabled={!selectedClient || isSending || chatLocked || recording}
-              onClick={() => void startRecording()}
-              title="Gravar mensagem de áudio pelo microfone"
+              className="shortcut-mais-pill"
+              onClick={() => alternarLateral("respostas")}
+              title="Ver todas as respostas prontas no painel lateral"
             >
-              <Mic size={13} /> Gravar áudio
+              <Zap size={12} /> Mais respostas
             </button>
           </div>}
           {tool !== "whatsapp" && <Button
@@ -2702,6 +2786,205 @@ export function AtendimentoView({
           </Button>
         </footer>)}
       </main>
+      {selectedClient && (tool === "fila" || tool === "whatsapp") && lateralAberta && (() => {
+        const htmlNotas = notasMapa[selectedClient.id] ?? selectedClient.notas ?? "";
+        const blocosNotas = htmlNotas.split(/<\/p>/i).map((trecho) => notasEmTexto(trecho)).filter(Boolean);
+        const primeiroNome = selectedClient.name.split(/\s+/)[0];
+        return (
+          <aside className="chat-lateral" aria-label="Painel do atendimento">
+            <header className="chat-lateral-topo">
+              <div className="chat-lateral-quem">
+                <strong>{selectedClient.name}</strong>
+                <small>{selectedClient.phone || selectedClient.email || "Sem contato cadastrado"}</small>
+              </div>
+              <button type="button" className="chat-lateral-fechar" onClick={() => alternarLateral()} aria-label="Fechar painel lateral" title="Fechar painel">
+                <X size={15} />
+              </button>
+            </header>
+            <nav className="chat-lateral-abas" role="tablist">
+              {([
+                ["ficha", "Ficha", FileText],
+                ["notas", "Notas", StickyNote],
+                ["historico", "Histórico", History],
+                ["respostas", "Respostas", Zap],
+              ] as const).map(([chave, rotulo, Icone]) => (
+                <button key={chave} type="button" role="tab" aria-selected={lateralAba === chave} className={lateralAba === chave ? "ativa" : ""} onClick={() => setLateralAba(chave)}>
+                  <Icone size={13} /> <span>{rotulo}</span>
+                </button>
+              ))}
+            </nav>
+            <div className="chat-lateral-corpo">
+              {lateralAba === "ficha" && (
+                <>
+                  <div className="lateral-selos">
+                    <span className={`status-pill status-${selectedClient.status || "ativo"}`}>
+                      {selectedClient.status === "waiting" ? "Aguardando" : selectedClient.status === "active" || selectedClient.status === "ativo" ? "Ativo" : selectedClient.status || "Cliente"}
+                    </span>
+                    {selectedClient.tax_type && <span className="client-tax-pill">{selectedClient.tax_type}</span>}
+                    {selectedClient.regime_tributario && <span className="client-regime-pill">{selectedClient.regime_tributario}</span>}
+                  </div>
+                  <div className="lateral-metricas">
+                    <div>
+                      <small>Total gasto</small>
+                      <strong>{formatBRL(clientTotalGastoCents)}</strong>
+                      <span>{clientCharges.length > 0 ? `${clientCharges.length} cobrança${clientCharges.length > 1 ? "s" : ""} paga${clientCharges.length > 1 ? "s" : ""}` : "Histórico acumulado"}</span>
+                    </div>
+                    <div>
+                      <small>Honorários</small>
+                      <strong>{selectedClient.honorarios ? formatBRL(Math.round(Number(selectedClient.honorarios) * 100)) : "Sob demanda"}</strong>
+                      <span>{selectedClient.recorrente ? `Recorrente (${selectedClient.recorrente_tipo || "mensal"})` : "Serviço avulso"}</span>
+                    </div>
+                  </div>
+                  <ul className="lateral-contatos">
+                    {([
+                      ["cpf", selectedClient.cpf && selectedClient.cpf.replace(/\D/g, "").length > 11 ? "CNPJ" : "CPF", selectedClient.cpf ? mascaraCpfCnpj(selectedClient.cpf.replace(/\D/g, "")) : "", selectedClient.cpf],
+                      ["phone", "Telefone", selectedClient.phone, selectedClient.phone],
+                      ["email", "E-mail", selectedClient.email, selectedClient.email],
+                    ] as const).map(([campo, rotulo, exibido, bruto]) => (
+                      <li key={campo}>
+                        <div>
+                          <small>{rotulo}</small>
+                          <span title={exibido || undefined}>{exibido || "Não informado"}</span>
+                        </div>
+                        {bruto && (
+                          <button type="button" onClick={() => copyToClipboard(bruto, campo)} title={`Copiar ${rotulo}`} aria-label={`Copiar ${rotulo}`}>
+                            {copiedField === campo ? <Check size={13} /> : <Copy size={13} />}
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                    {(selectedClient.cidade || selectedClient.estado) && (
+                      <li>
+                        <div>
+                          <small>Localização</small>
+                          <span>{[selectedClient.cidade, selectedClient.estado].filter(Boolean).join(" - ")}</span>
+                        </div>
+                      </li>
+                    )}
+                  </ul>
+                  {selectedClient.treatment && (
+                    <section className="lateral-cartao">
+                      <small>Tratamento contábil</small>
+                      <span>{selectedClient.treatment}</span>
+                    </section>
+                  )}
+                </>
+              )}
+              {lateralAba === "notas" && (
+                <>
+                  <div className="lateral-nota-form">
+                    <textarea
+                      value={notaRascunho}
+                      onChange={(event) => setNotaRascunho(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                          event.preventDefault();
+                          void salvarNotaRapida();
+                        }
+                      }}
+                      placeholder={`Anote algo sobre ${primeiroNome}. Só a equipe vê.`}
+                      rows={3}
+                      maxLength={2000}
+                    />
+                    <button type="button" className="lateral-nota-salvar" disabled={salvandoNota || !notaRascunho.trim()} onClick={() => void salvarNotaRapida()}>
+                      <Save size={13} /> {salvandoNota ? "Salvando..." : "Salvar anotação"}
+                    </button>
+                  </div>
+                  {blocosNotas.length ? (
+                    <ul className="lateral-notas-lista">
+                      {blocosNotas.map((bloco, indice) => {
+                        const partes = bloco.match(/^(\d{2}\/\d{2},?\s\d{2}:\d{2})\s·\s([\s\S]*)$/);
+                        return (
+                          <li key={indice}>
+                            {partes && <time>{partes[1].replace(",", "")}</time>}
+                            <p>{partes ? partes[2] : bloco}</p>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="lateral-vazio">Nenhuma anotação ainda. Elas ficam salvas na ficha do cliente.</p>
+                  )}
+                </>
+              )}
+              {lateralAba === "historico" && (
+                <>
+                  <section className="lateral-cartao">
+                    <small>Atendimento atual</small>
+                    <strong>{selectedAssunto}</strong>
+                    <span>Protocolo {protocoloReal || `#OC-${selectedProtocolo}`}</span>
+                    <span>Tempo: {formattedElapsed}</span>
+                  </section>
+                  <h4 className="lateral-titulo">Atendimentos anteriores ({clientHistoryList.length})</h4>
+                  {clientHistoryList.length ? (
+                    <ol className="lateral-linha-tempo">
+                      {clientHistoryList.slice(0, 8).map((item) => (
+                        <li key={item.id}>
+                          <strong>{item.assunto || "Atendimento contábil"}</strong>
+                          <small>
+                            {item.finalizado_em ? new Date(item.finalizado_em).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "Concluído"}
+                            {item.duracao_segundos ? ` · ${Math.round(item.duracao_segundos / 60)} min` : ""}
+                            {item.honorarios ? ` · ${formatBRL(Math.round(Number(item.honorarios) * 100))}` : ""}
+                          </small>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="lateral-vazio">Primeiro atendimento deste cliente.</p>
+                  )}
+                  <h4 className="lateral-titulo">Documentos ({clientDocsList.length})</h4>
+                  {clientDocsList.length ? (
+                    <ul className="lateral-docs">
+                      {clientDocsList.slice(0, 6).map((doc) => (
+                        <li key={doc.id}>
+                          <a href={`/api/documents/${doc.id}`} target="_blank" rel="noreferrer" title={doc.file_name}>
+                            <Paperclip size={12} /> <span>{doc.file_name}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="lateral-vazio">Nenhum documento neste atendimento.</p>
+                  )}
+                  {onNavigate && (
+                    <button type="button" className="lateral-link-ficha" onClick={() => onNavigate("clientes")}>
+                      <FolderOpen size={13} /> Ver cofre completo em Clientes
+                    </button>
+                  )}
+                </>
+              )}
+              {lateralAba === "respostas" && (
+                <>
+                  <p className="lateral-dica">Clique para colocar no campo de mensagem. Você ainda pode editar antes de enviar.</p>
+                  {tool !== "whatsapp" && chatShortcuts.length > 0 && (
+                    <>
+                      <h4 className="lateral-titulo">Atalhos</h4>
+                      <div className="lateral-atalhos">
+                        {chatShortcuts.map((atalho) => (
+                          <button key={atalho.id} type="button" disabled={isSending || chatLocked} onClick={() => useChatShortcut(atalho)} title={atalho.action === "doc" ? "Envia o pedido de documento direto no chat" : "Coloca o texto no campo de mensagem"}>
+                            {atalho.label}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  <h4 className="lateral-titulo">Respostas prontas</h4>
+                  <ul className="lateral-respostas">
+                    {RESPOSTAS_PRONTAS.map((resposta) => (
+                      <li key={resposta.rotulo}>
+                        <button type="button" disabled={chatLocked && tool !== "whatsapp"} onClick={() => inserirResposta(resposta.texto)}>
+                          <strong>{resposta.rotulo}</strong>
+                          <span>{resposta.texto.replace(/\{nome\}/g, primeiroNome)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </aside>
+        );
+      })()}
         </>
       )}
 
@@ -3024,6 +3307,8 @@ type InstagramConversa = {
   cliente_nome: string | null;
   ultima_mensagem_em: string;
   nao_lida: boolean;
+  ultima_texto?: string | null;
+  ultima_sender?: string | null;
 };
 
 type InstagramMensagem = {
@@ -3146,10 +3431,15 @@ function InstagramPanel({ clientsData }: { clientsData: ClientsData }) {
                 >
                   <span className="avatar">{(conversa.ig_username || conversa.ig_user_id).slice(0, 2).toUpperCase()}</span>
                   <span>
-                    <strong style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>
-                      {conversa.ig_username ? `@${conversa.ig_username}` : `Conta ${conversa.ig_user_id.slice(-6)}`}
-                    </strong>
-                    <small>{conversa.cliente_nome ? `Vinculado a ${conversa.cliente_nome}` : "Não vinculado a cliente"}</small>
+                    <span className="queue-linha-topo">
+                      <strong>{conversa.ig_username ? `@${conversa.ig_username}` : `Conta ${conversa.ig_user_id.slice(-6)}`}</strong>
+                      {conversa.ultima_mensagem_em && <time className="queue-quando" dateTime={conversa.ultima_mensagem_em}>{quandoCurto(conversa.ultima_mensagem_em)}</time>}
+                    </span>
+                    <small>
+                      {conversa.ultima_texto
+                        ? `${conversa.ultima_sender === "contador" ? "Você: " : ""}${conversa.ultima_texto}`
+                        : conversa.cliente_nome ? `Vinculado a ${conversa.cliente_nome}` : "Não vinculado a cliente"}
+                    </small>
                   </span>
                   {conversa.nao_lida && <Badge className="attention">Nova</Badge>}
                 </button>
@@ -3237,13 +3527,22 @@ function InstagramPanel({ clientsData }: { clientsData: ClientsData }) {
           {selecionada ? (
             <>
               <div className="chat-messages" aria-live="polite">
-                {mensagens.map((item) => (
-                  <article className={`chat-message ${item.sender === "lead" ? "client" : "agent"}`} key={item.id}>
-                    <div>
-                      <p>{item.texto}</p>
-                    </div>
-                  </article>
-                ))}
+                {mensagens.map((item, indice) => {
+                  const anterior = mensagens[indice - 1];
+                  const dia = diaDaMensagem(item.created_at);
+                  const novoDia = dia && dia !== diaDaMensagem(anterior?.created_at);
+                  return (
+                    <Fragment key={item.id}>
+                      {novoDia && <div className="chat-dia-separador"><span>{dia}</span></div>}
+                      <article className={`chat-message ${item.sender === "lead" ? "client" : "agent"}`}>
+                        <div>
+                          <p>{item.texto}</p>
+                          <small title={dataHoraCompleta(item.created_at)}>{horaDaMensagem(item.created_at)}</small>
+                        </div>
+                      </article>
+                    </Fragment>
+                  );
+                })}
                 <div ref={mensagensEndRef} />
               </div>
               <footer className="composer">

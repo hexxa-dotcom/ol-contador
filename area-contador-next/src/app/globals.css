@@ -10591,3 +10591,129 @@ details.public-cobre summary span { font-size: 13px; text-decoration: underline;
 .mail-client-list .mail-linha-topo strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .mail-client-list > button > .portal-tile-badge, .mail-client-list > button > .badge { flex: 0 0 auto; white-space: nowrap; }
 .mail-client-list > button > .portal-tile-badge.pending { display: none; }
+
+/* Mensagens do site: visão em lista numerada */
+.contatos-visao { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid #ECE6DC; border-radius: 999px; background: #fff; }
+.contatos-visao button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border: 0; border-radius: 999px; background: transparent; color: #5A6B69; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .25s ease, color .25s ease; }
+.contatos-visao button.ativa { background: #E3EEEA; color: #0C5446; }
+.contatos-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.contato-linha { background: #fff; border: 1px solid #ECE6DC; border-radius: 22px; transition: border-color .2s ease, box-shadow .2s ease; }
+.contato-linha.novo { border-color: #E9CDBF; }
+.contato-linha.aberta { box-shadow: 0 8px 22px -14px rgba(34,49,47,.25); }
+.contato-linha-topo { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 10px; }
+.contato-numero { flex: 0 0 auto; min-width: 30px; height: 30px; padding: 0 8px; display: inline-grid; place-items: center; border-radius: 999px; background: #F3EFE8; color: #3E4E4C; font-size: 12px; font-weight: 700; }
+.contato-linha.novo .contato-numero { background: #FDE9E2; color: #B4462A; }
+.contato-linha-resumo { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; padding: 4px 2px; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+.contato-linha-resumo.estatico { cursor: default; }
+.contato-linha-resumo strong { flex: 0 0 auto; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: #22312F; }
+.contato-linha-resumo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #5A6B69; }
+.contato-selo.pendente { background: #FDE9E2; color: #B4462A; }
+.contato-quando { flex: 0 0 auto; width: 86px; text-align: right; font-size: 12px; color: #8A9694; }
+.contato-linha-detalhe { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 14px 52px; }
+.contato-linha-detalhe.fixo { padding-top: 0; }
+.contato-linha-detalhe > small { color: #8A9694; font-size: 12px; }
+.contato-linha-acoes { display: flex; gap: 8px; }
+.contato-linha .contato-excluir { margin-left: 0; }
+@media (max-width: 760px) { .contato-quando { display: none; } .contato-linha-resumo span { display: none; } .contato-linha-detalhe { padding-left: 16px; } }
+
+/* ===== Chat: painel lateral (notas, histórico, respostas) e cabeçalho enxuto ===== */
+.chat-layout.com-lateral { grid-template-columns: 60px 300px minmax(0,1fr) 320px; }
+.chat-layout.com-lateral.tool-copilot { grid-template-columns: 60px 350px minmax(0,1fr) 320px; }
+.chat-layout.com-lateral.queue-collapsed { grid-template-columns: 60px 0 minmax(0,1fr) 320px; }
+.chat-lateral { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--chat-line); background: #fff; animation: lateral-entra .26s cubic-bezier(.16,1,.3,1); }
+@keyframes lateral-entra { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.chat-lateral-topo { padding: 14px 14px 10px; display: flex; align-items: flex-start; gap: 8px; }
+.chat-lateral-quem { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.chat-lateral-quem strong { font-size: 13.5px; font-weight: 700; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-lateral-quem small { color: #64748b; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-lateral-fechar { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #64748b; cursor: pointer; transition: background .16s ease; }
+.chat-lateral-fechar:hover { background: #f1f5f9; color: #0f172a; }
+.chat-lateral-abas { margin: 0 14px 10px; padding: 3px; display: flex; gap: 2px; border-radius: 999px; background: #f1f5f9; }
+.chat-lateral-abas button { flex: 1; height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 999px; background: transparent; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+.chat-lateral-abas button:hover { color: #0f172a; }
+.chat-lateral-abas button.ativa { background: #fff; color: #0f172a; box-shadow: 0 1px 4px rgba(15,23,42,.1); }
+.chat-lateral-corpo { min-height: 0; flex: 1; padding: 4px 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.lateral-nota-form { display: flex; flex-direction: column; gap: 8px; }
+.lateral-nota-form textarea { width: 100%; resize: vertical; min-height: 74px; max-height: 220px; padding: 10px 12px; border: 1px solid var(--chat-line); border-radius: 14px; background: #fffdf7; color: #0f172a; font: inherit; font-size: 12.5px; line-height: 1.45; transition: border-color .18s ease, box-shadow .18s ease; }
+.lateral-nota-form textarea:focus { border-color: var(--coral-accent, #EE5F3A); box-shadow: 0 0 0 3px rgba(238,95,58,.14); outline: none; }
+.lateral-nota-salvar { align-self: flex-end; height: 32px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #EE5F3A; border-radius: 999px; background: #fff; color: #EE5F3A; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all .16s ease; }
+.lateral-nota-salvar:hover:not(:disabled) { background: rgba(238,95,58,.08); }
+.lateral-nota-salvar:disabled { opacity: .45; cursor: not-allowed; }
+.lateral-notas-lista, .lateral-docs, .lateral-respostas, .lateral-linha-tempo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.lateral-notas-lista li { padding: 10px 12px; border-radius: 14px; background: #fff8e8; border: 1px solid #f5e6bf; display: flex; flex-direction: column; gap: 3px; }
+.lateral-notas-lista time { color: #a3772a; font-size: 10.5px; font-weight: 700; }
+.lateral-notas-lista p { margin: 0; color: #3b3326; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lateral-vazio, .lateral-dica { margin: 0; color: #94a3b8; font-size: 11.5px; line-height: 1.45; }
+.lateral-titulo { margin: 6px 0 0; color: #475569; font-size: 11.5px; font-weight: 700; }
+.lateral-cartao { padding: 12px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--chat-line); display: flex; flex-direction: column; gap: 3px; }
+.lateral-cartao small { color: #64748b; font-size: 10.5px; }
+.lateral-cartao strong { color: #0f172a; font-size: 13px; }
+.lateral-cartao span { color: #64748b; font-size: 11.5px; }
+.lateral-linha-tempo li { padding-left: 12px; border-left: 2px solid #e2e8f0; display: flex; flex-direction: column; gap: 2px; }
+.lateral-linha-tempo strong { color: #0f172a; font-size: 12px; }
+.lateral-linha-tempo small { color: #64748b; font-size: 11px; }
+.lateral-docs a { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 12px; background: #f8fafc; color: #334155; font-size: 11.5px; text-decoration: none; transition: background .16s ease; }
+.lateral-docs a:hover { background: #f1f5f9; }
+.lateral-docs a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lateral-link-ficha { align-self: flex-start; height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--chat-line); border-radius: 999px; background: #fff; color: #334155; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.lateral-link-ficha:hover { border-color: #0f172a; color: #0f172a; }
+.lateral-atalhos { display: flex; flex-wrap: wrap; gap: 6px; }
+.lateral-atalhos button { min-height: 28px; padding: 0 11px; border: 1px solid var(--chat-line); border-radius: 999px; background: #f8fafc; color: #475569; font-size: 11px; font-weight: 700; cursor: pointer; transition: all .16s ease; }
+.lateral-atalhos button:hover:not(:disabled) { border-color: #0f172a; background: #fff; color: #0f172a; }
+.lateral-atalhos button:disabled { opacity: .5; cursor: not-allowed; }
+.lateral-respostas button { width: 100%; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; border: 1px solid var(--chat-line); border-radius: 14px; background: #fff; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+.lateral-respostas button:hover:not(:disabled) { border-color: #0f172a; background: #f8fafc; }
+.lateral-respostas button:active:not(:disabled) { transform: scale(.985); }
+.lateral-respostas button:disabled { opacity: .5; cursor: not-allowed; }
+.lateral-respostas strong { color: #0f172a; font-size: 12px; }
+.lateral-respostas span { color: #64748b; font-size: 11.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.chat-action-button.ativo { border-color: #0f172a; background: #0f172a; color: #fff; }
+.chat-mais-wrap { position: relative; }
+.chat-mais-fundo { position: fixed; inset: 0; z-index: 40; }
+.chat-mais-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 41; min-width: 262px; padding: 6px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--chat-line); border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgba(15,23,42,.14); animation: lateral-entra .18s cubic-bezier(.16,1,.3,1); }
+.chat-mais-menu button { white-space: nowrap; height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 11px; background: transparent; color: #334155; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; transition: background .14s ease; }
+.chat-mais-menu button:hover:not(:disabled) { background: #f1f5f9; color: #0f172a; }
+.chat-mais-menu button:disabled { opacity: .45; cursor: not-allowed; }
+.chat-mais-menu button.perigo { color: #B4462A; }
+.chat-mais-menu button.perigo:hover { background: #FDE9E2; color: #B4462A; }
+.chat-mais-divisor { height: 1px; margin: 4px 6px; background: var(--chat-line); }
+.shortcut-mais-pill { display: inline-flex; align-items: center; gap: 4px; border-color: rgba(238,95,58,.3) !important; background: rgba(238,95,58,.08) !important; color: var(--coral-accent, #EE5F3A) !important; }
+@media (min-width: 801px) { .conversa-excluir-mobile { display: none !important; } }
+
+/* Telas médias: o painel passa por cima do chat em vez de espremê-lo */
+@media (max-width: 1319px) {
+  .chat-layout.com-lateral, .chat-layout.com-lateral.tool-copilot { grid-template-columns: 60px 300px minmax(0,1fr); }
+  .chat-layout.com-lateral.tool-copilot { grid-template-columns: 60px 350px minmax(0,1fr); }
+  .chat-layout.com-lateral.queue-collapsed { grid-template-columns: 60px 0 minmax(0,1fr); }
+  .chat-layout > .chat-lateral { position: absolute; top: 63px; right: 0; bottom: 0; width: 320px; z-index: 6; box-shadow: -12px 0 32px rgba(15,23,42,.1); }
+}
+@media (max-width: 800px) { .chat-lateral { display: none !important; } .chat-mais-wrap { display: none; } }
+.chat-dark .chat-lateral, .chat-dark .chat-mais-menu { background: #0f1a2e; border-color: rgba(255,255,255,.08); }
+.chat-dark .chat-lateral-quem strong, .chat-dark .lateral-respostas strong, .chat-dark .lateral-cartao strong, .chat-dark .lateral-linha-tempo strong { color: #e2e8f0; }
+.chat-dark .chat-lateral-abas { background: #162236; }
+.chat-dark .chat-lateral-abas button.ativa { background: #0b1120; color: #fff; }
+.chat-dark .lateral-respostas button, .chat-dark .lateral-cartao, .chat-dark .lateral-docs a { background: #162236; border-color: rgba(255,255,255,.08); }
+.chat-dark .lateral-nota-form textarea { background: #162236; color: #e2e8f0; border-color: rgba(255,255,255,.1); }
+.chat-dark .lateral-notas-lista li { background: #2a2414; border-color: #4a3d1a; }
+.chat-dark .lateral-notas-lista p { color: #f3e7c9; }
+
+/* Ficha dentro do painel lateral */
+@media (min-width: 801px) { .chat-layout .chat-header > .chat-back-mobile-btn { display: none; } }
+.chat-lateral-abas button { gap: 4px; font-size: 10.5px; padding: 0 4px; }
+.lateral-selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.lateral-metricas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lateral-metricas > div { padding: 10px 12px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--chat-line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lateral-metricas small { color: #64748b; font-size: 10.5px; }
+.lateral-metricas strong { color: #0f172a; font-size: 14px; font-variant-numeric: tabular-nums; }
+.lateral-metricas span { color: #94a3b8; font-size: 10.5px; }
+.lateral-contatos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.lateral-contatos li { padding: 8px 10px 8px 12px; border-radius: 12px; background: #f8fafc; display: flex; align-items: center; gap: 8px; }
+.lateral-contatos li > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.lateral-contatos small { color: #64748b; font-size: 10.5px; }
+.lateral-contatos span { color: #0f172a; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lateral-contatos button { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #64748b; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.08); transition: color .16s ease, transform .16s ease; }
+.lateral-contatos button:hover { color: #0f172a; }
+.lateral-contatos button:active { transform: scale(.92); }
+.chat-dark .lateral-metricas > div, .chat-dark .lateral-contatos li { background: #162236; border-color: rgba(255,255,255,.08); }
+.chat-dark .lateral-metricas strong, .chat-dark .lateral-contatos span { color: #e2e8f0; }

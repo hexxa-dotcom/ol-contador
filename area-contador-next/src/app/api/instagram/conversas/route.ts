@@ -34,8 +34,26 @@ export async function GET() {
   const { data: clientes } = clienteIds.length ? await admin.from("clientes").select("id,name").in("id", clienteIds) : { data: [] };
   const nomeCliente = new Map((clientes || []).map((c) => [c.id, c.name]));
 
+  // Última mensagem de cada conversa, para a prévia na lista.
+  const ultimas = new Map<string, { texto: string; sender: string }>();
+  const ids = (conversas || []).map((c) => c.id);
+  if (ids.length) {
+    const { data: recentes } = await admin
+      .from("instagram_mensagens")
+      .select("conversa_id,sender,texto,created_at")
+      .in("conversa_id", ids)
+      .order("created_at", { ascending: false })
+      .limit(600);
+    for (const m of recentes || []) if (!ultimas.has(m.conversa_id)) ultimas.set(m.conversa_id, { texto: m.texto, sender: m.sender });
+  }
+
   return NextResponse.json(
-    (conversas || []).map((c) => ({ ...c, cliente_nome: c.cliente_id ? nomeCliente.get(c.cliente_id) || null : null })),
+    (conversas || []).map((c) => ({
+      ...c,
+      cliente_nome: c.cliente_id ? nomeCliente.get(c.cliente_id) || null : null,
+      ultima_texto: ultimas.get(c.id)?.texto ?? null,
+      ultima_sender: ultimas.get(c.id)?.sender ?? null,
+    })),
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }
