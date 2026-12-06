@@ -10527,3 +10527,6 @@ details.public-cobre summary span { font-size: 13px; text-decoration: underline;
 .view-transition .fila-cartao:nth-child(n+5) { animation-delay: .16s; }
 .tabs button, .settings-layout > .tabs button, .queue-real-list > button, .sidebar nav button { transition: background .25s cubic-bezier(.22,1,.36,1), color .25s ease, box-shadow .25s ease, transform .25s cubic-bezier(.22,1,.36,1); }
 .card, .button { transition-timing-function: cubic-bezier(.22,1,.36,1); }
+.erro-tela { max-width: 460px; margin: 12vh auto 0; padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; background: #fff; border: 1px solid #ECE6DC; border-radius: 22px; }
+.erro-tela strong { font-size: 17px; color: #22312F; }
+.erro-tela p { margin: 0 0 6px; color: #5A6B69; font-size: 13.5px; line-height: 1.5; }

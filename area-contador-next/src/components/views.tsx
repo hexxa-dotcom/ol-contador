@@ -105,7 +105,9 @@ import {
   type OperationsData,
   type ServicePlan,
 } from "@/lib/operations";
-import { InsightChart } from "@/components/insight-chart";
+import dynamic from "next/dynamic";
+// Gráficos (recharts, ~450 KB) só carregam quando a tela de Insights abre.
+const InsightChart = dynamic(() => import("@/components/insight-chart").then((m) => m.InsightChart), { ssr: false, loading: () => <div style={{ minHeight: 220 }} /> });
 import {
   announceChatDocument,
   atualizarParcelamentoManual,
@@ -7125,6 +7127,11 @@ const settingsContent: Record<string, [string, string, string[]]> = {
       "Assuntos da triagem",
     ],
   ],
+  "Processos por Serviço": [
+    "Processos por Serviço",
+    "Passo a passo de cada tipo de atendimento, usado como checklist no card da tarefa.",
+    [],
+  ],
   "Radar Fiscal": [
     "Radar Fiscal",
     "Regras de consulta e clientes liberados.",
@@ -7670,8 +7677,8 @@ export function ConfiguracoesIntegralView({
       <div className="settings-layout">
         <Tabs view="configuracoes" active={tab} onChange={setTab} />
         <Card className="settings-card integral-settings">
-          <h2>{settingsContent[tab][0]}</h2>
-          <p className="muted">{settingsContent[tab][1]}</p>
+          <h2>{settingsContent[tab]?.[0] ?? tab}</h2>
+          {settingsContent[tab]?.[1] ? <p className="muted">{settingsContent[tab][1]}</p> : null}
           {tab === "Geral & Notificações" && (
             <>
               <div className="settings-list">

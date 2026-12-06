@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ElementType } from "react";
 import Image from "next/image";
+import { ErroDeTela } from "@/components/erro-tela";
 import Link from "next/link";
 import {
   Bell, CalendarDays, CheckCircle2, ChevronDown, ClipboardList, FolderOpen,
@@ -467,6 +468,7 @@ export function ClientShell({ data }: { data: PortalData }) {
         )}
         <div className="workspace-scroll">
           <div className="view-transition" key={active}>
+            <ErroDeTela resetKey={active}>
             {active === "dashboard" ? (
               <PortalDashboardView data={data} onNavigate={navigate} />
             ) : active === "atendimento" ? (
@@ -508,6 +510,7 @@ export function ClientShell({ data }: { data: PortalData }) {
             ) : (
               <PortalDashboardView data={data} onNavigate={navigate} />
             )}
+            </ErroDeTela>
           </div>
         </div>
       </main>

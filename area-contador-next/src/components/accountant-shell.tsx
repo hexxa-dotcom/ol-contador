@@ -39,6 +39,7 @@ import { signOut, saveSystemSetting } from "@/app/auth/actions";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { playNotificationChime } from "@/lib/notificationSound";
 import { ContatosView } from "@/components/contatos-view";
+import { ErroDeTela } from "@/components/erro-tela";
 
 type NavItem = { id: string; label: string; icon: ElementType; badge?: number };
 
@@ -586,6 +587,7 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
         </header>
         <div className="workspace-scroll">
           <div className="view-transition" key={active}>
+            <ErroDeTela resetKey={active}>
             {active === "dashboard" ? (
               <DashboardView data={dashboardData} onNavigate={navigate} />
             ) : active === "clientes" ? (
@@ -617,6 +619,7 @@ export function AccountantShell({ dashboardData, clientsData, operationsData, us
             ) : (
               <DashboardView data={dashboardData} onNavigate={navigate} />
             )}
+            </ErroDeTela>
           </div>
         </div>
       </main>
