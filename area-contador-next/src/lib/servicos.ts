@@ -135,6 +135,7 @@ export const SERVICOS: ServicoItem[] = [
         answer: "Após a transmissão da declaração pelo nosso contador, o sistema da Receita processa a informação em 24 a 48 horas úteis, atualizando a situação para 'Regular'. Com o protocolo fornecido por nós, muitos bancos antecipam o desbloqueio."
       }
     ],
+    guia: { href: "/blog/cpf-suspenso-ou-pendente-regularizacao-como-resolver", label: "Leia o guia: CPF suspenso ou pendente" },
     serviceParam: "pf"
   },
   {
@@ -179,6 +180,7 @@ export const SERVICOS: ServicoItem[] = [
         answer: "Sim! Assim que a declaração retificada é processada e sai da malha, a Receita Federal inclui o contribuinte nos lotes residuais mensais de restituição com correção pela taxa SELIC."
       }
     ],
+    guia: { href: "/blog/como-sair-da-malha-fina-irpf", label: "Leia o guia: como sair da malha fina" },
     serviceParam: "pf"
   },
   {
@@ -683,6 +685,7 @@ export const SERVICOS: ServicoItem[] = [
         answer: "As instituições financeiras são obrigadas por lei a exigir o CRF da Caixa para liberar financiamentos PJ. Para quem não tem funcionário, emitimos a declaração e o certificado de inexistência de débitos junto à Caixa."
       }
     ],
+    guia: { href: "/blog/cnd-mei-como-tirar-certidao-negativa", label: "Leia o guia: como tirar a CND do MEI" },
     serviceParam: "pj-atendimento"
   },
   {
@@ -722,6 +725,7 @@ export const SERVICOS: ServicoItem[] = [
         answer: "Sim! Por ser empresário individual, o patrimônio do MEI e o patrimônio da pessoa física são juridicamente unificados. A PGFN pode solicitar penhora de contas bancárias (Sisbajud) no CPF do titular se a dívida não for negociada."
       }
     ],
+    guia: { href: "/blog/divida-ativa-da-uniao-como-consultar-e-parcelar-pgfn", label: "Leia o guia: como consultar e parcelar a dívida ativa" },
     serviceParam: "pj-atendimento"
   },
 
@@ -859,6 +863,7 @@ export const SERVICOS: ServicoItem[] = [
         answer: "Não. Pergunte no chat do site: a gente indica o serviço certo antes de qualquer cobrança, mesmo que não seja este. A análise do caso é feita depois da contratação."
       }
     ],
+    guia: { href: "/blog/divida-ativa-da-uniao-como-consultar-e-parcelar-pgfn", label: "Leia o guia: como consultar e parcelar a dívida ativa" },
     serviceParam: "sob-demanda"
   },
   {

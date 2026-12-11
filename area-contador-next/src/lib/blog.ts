@@ -508,12 +508,12 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Inscrição em Dívida Ativa da União: O que significa, prazos e como parcelar no portal REGULARIZE",
     seoTitle: "Dívida ativa da União: como consultar e parcelar",
     subtitle: "Tudo o que você precisa saber sobre débitos transferidos para a PGFN e as vantagens da Transação Tributária.",
-    excerpt: "Quando a dívida sai da Receita Federal e entra na Dívida Ativa da PGFN, o débito aumenta 20% e vai para cobrança judicial. Saiba como consultar e conseguir até 70% de desconto.",
+    excerpt: "Quando a dívida sai da Receita Federal e entra na Dívida Ativa da PGFN, o débito aumenta 20% e vai para cobrança judicial. Veja como consultar de graça no REGULARIZE e quais são as condições de parcelamento e desconto.",
     description: "Guia passo a passo sobre Dívida Ativa da União na PGFN: consulta pelo portal REGULARIZE, negociação por transação tributária, prazos antes do protesto e parcelamento.",
     category: "Dívida Ativa & Regularização",
     categorySlug: "divida-ativa-regularizacao",
     publishedAt: "2026-09-04T14:00:00-03:00",
-    updatedAt: "2026-09-04T18:00:00-03:00",
+    updatedAt: "2026-12-11T12:00:00-03:00",
     readTime: "6 min de leitura",
     author: {
       name: "Equipe Técnica Olá, Contador",
@@ -524,9 +524,9 @@ export const BLOG_POSTS: BlogPost[] = [
     tags: ["divida ativa", "pgfn", "regularize", "transacao tributaria", "sispar", "desconto multas", "protesto"],
     keyTakeaways: [
       "A dívida ativa é a fase em que o crédito tributário é encaminhado pela Receita Federal aos procuradores da Fazenda Nacional para cobrança judicial.",
-      "A inscrição automática acresce imediatamente 20% de Encargo Legal (Decreto-Lei 1.025/69) sobre o valor total consolidado.",
+      "A inscrição acrescenta o Encargo Legal de 20% (Decreto-Lei 1.025/69), reduzido para 10% se o débito for pago antes do ajuizamento da execução fiscal.",
       "O órgão de negociação deixa de ser o e-CAC e passa a ser o portal REGULARIZE da PGFN.",
-      "Programas de Transação Tributária permitem descontos de até 70% em juros e multas e prazos de pagamento de até 145 meses para ME, EPP e pessoas físicas.",
+      "No Edital PGDAU nº 6/2026, com adesão até 29 de janeiro de 2027, o saldo pode ser pago em até 133 meses por pessoas físicas, MEI, ME e EPP, e o desconto pode chegar a 70% do total, conforme o caso.",
       "Negociar a dívida antes da citação judicial da Execução Fiscal evita custos adicionais com custas judiciais e penhora eletrônica."
     ],
     content: [
@@ -541,7 +541,7 @@ export const BLOG_POSTS: BlogPost[] = [
         callout: {
           type: "warning",
           title: "O Custo Adicional dos 20%",
-          text: "Pela legislação brasileira, toda inscrição em Dívida Ativa sofre a incidência imediata de 20% de encargos legais. Uma dívida de R$ 10.000 sobe imediatamente para R$ 12.000 antes mesmo de qualquer negociação."
+          text: "A inscrição em Dívida Ativa da União acrescenta o encargo legal de 20%. Se o débito for pago antes do ajuizamento da execução fiscal, o encargo cai para 10%. Por isso, agir cedo custa menos."
         }
       },
       {
@@ -564,7 +564,7 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           "A consulta de inscrições em Dívida Ativa pode ser feita diretamente no portal oficial REGULARIZE (regularize.pgfn.gov.br) através de certificado digital ou login gov.br nível Prata/Ouro.",
           "A grande vantagem de ter o débito na PGFN é a possibilidade de adesão à **Transação Tributária** por Adesão:",
-          "Diferente do parcelamento convencional da Receita Federal (que apenas parcela o valor cheio com juros Selic), os editais de Transação da PGFN oferecem reduções reais de até 70% sobre os juros, multas e encargos legais para pessoas físicas, microempresas (ME) e empresas de pequeno porte (EPP), com entrada facilitada e pagamento em até 145 parcelas."
+          "No Edital PGDAU nº 6/2026, prorrogado pelo Edital nº 10/2026, a adesão vai até 29 de janeiro de 2027. O desconto incide sobre juros, multas e encargo legal, nunca sobre o principal, e depende da situação de cada dívida e da capacidade de pagamento. O limite é de 65% do valor total, ou 70% para pessoas físicas, MEI, microempresas e empresas de pequeno porte, que também podem pagar o saldo em até 133 parcelas."
         ]
       },
       {
@@ -576,12 +576,16 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
         callout: {
           type: "tip",
-          title: "Emissão de CPEND Imediata",
-          text: "Assim que a primeira parcela da negociação é paga e compensada no sistema da PGFN, a Certidão Positiva com Efeitos de Negativa (CPEND) é liberada em até 48 horas úteis."
+          title: "Certidão depois do acordo",
+          text: "Com a negociação em dia e a primeira parcela compensada, é possível emitir a Certidão Positiva com Efeitos de Negativa, desde que não haja outras pendências."
         }
       }
     ],
     faqs: [
+      {
+        question: "Como consultar se tenho dívida ativa da União?",
+        answer: "A consulta é gratuita no portal REGULARIZE (regularize.pgfn.gov.br), com a conta gov.br. Lá aparecem as inscrições do seu CPF ou CNPJ, os valores atualizados e as opções de negociação disponíveis."
+      },
       {
         question: "Dívida no MEI também vai para a Dívida Ativa da União?",
         answer: "Sim. Os débitos acumulados de DAS do MEI são repassados periodicamente pela Receita Federal para a PGFN e passam a ser cobrados com os acréscimos legais no portal REGULARIZE."
@@ -597,13 +601,14 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
     relatedSlugs: [
       "radar-fiscal-consultar-dividas-receita-pgfn",
+      "cnd-mei-como-tirar-certidao-negativa",
       "como-sair-da-malha-fina-irpf",
       "contabilidade-sob-demanda-sem-mensalidade"
     ],
     cta: {
       badge: "Negociação PGFN",
       title: "Possui débitos inscritos em Dívida Ativa?",
-      description: "Simulamos as melhores condições de parcelamento e descontos de até 70% da Transação Tributária para o seu CPF ou CNPJ.",
+      description: "Simulamos as condições de parcelamento e desconto da Transação Tributária disponíveis para o seu CPF ou CNPJ.",
       buttonText: "Negociar minha dívida ativa",
       buttonHref: "/radar"
     }
@@ -926,6 +931,104 @@ export const BLOG_POSTS: BlogPost[] = [
       description: "Descubra a causa imediatamente e receba auxílio de um contador com CRC para regularizar seu documento e liberar suas contas.",
       buttonText: "Regularizar meu CPF agora",
       buttonHref: "/radar"
+    }
+  },
+  {
+    slug: "cnd-mei-como-tirar-certidao-negativa",
+    title: "CND MEI: como tirar a certidão negativa do microempreendedor",
+    seoTitle: "CND MEI: como tirar a certidão negativa grátis",
+    subtitle: "Quais certidões o MEI pode precisar, onde emitir cada uma e o que fazer quando ela não sai.",
+    excerpt: "A certidão federal do MEI sai de graça pelo CNPJ. Veja onde emitir também as certidões do FGTS, trabalhista, estadual e municipal.",
+    description: "CND MEI: como emitir de graça a certidão negativa federal pelo CNPJ, onde tirar FGTS, trabalhista, estadual e municipal, e o que fazer se houver pendência.",
+    category: "Empresas & MEI",
+    categorySlug: "empresas-mei",
+    publishedAt: "2026-12-11T12:00:00-03:00",
+    updatedAt: "2026-12-11T12:00:00-03:00",
+    readTime: "4 min de leitura",
+    author: {
+      name: "Equipe Técnica Olá, Contador",
+      role: "Contadores Certificados com CRC Ativo",
+      crc: "CRC/SC 047967-O-2",
+      bio: "Especialistas em regularização de MEI e certidões fiscais.",
+    },
+    tags: ["cnd mei", "certidao negativa mei", "cnd federal mei", "certidao municipal mei", "crf mei"],
+    keyTakeaways: [
+      "Não existe uma certidão única: federal, FGTS, trabalhista, estadual e municipal são emitidas por órgãos diferentes.",
+      "A certidão federal (Receita Federal e PGFN) é gratuita, sai pelo CNPJ e vale 180 dias.",
+      "Peça a quem exigiu o documento a lista exata: muitas vezes só uma ou duas certidões são necessárias.",
+      "Se a certidão não sair, é preciso identificar e regularizar a pendência antes."
+    ],
+    content: [
+      {
+        id: "o-que-e-cnd-mei",
+        heading: "1. O que é a CND do MEI",
+        paragraphs: [
+          "CND é a Certidão Negativa de Débitos, o documento que mostra que não há pendências em aberto no órgão que a emitiu. Ela costuma ser pedida em licitações, contratos com empresas e prefeituras e pedidos de crédito.",
+          "Quando há dívida parcelada ou com cobrança suspensa, o que sai é a Certidão Positiva com Efeitos de Negativa, que em geral é aceita para as mesmas finalidades."
+        ]
+      },
+      {
+        id: "cnd-federal-mei",
+        heading: "2. Como tirar a certidão federal",
+        paragraphs: [
+          "A certidão federal cobre os débitos com a Receita Federal e a Dívida Ativa da União. Para emitir, acesse o serviço de certidão de regularidade fiscal no site da Receita Federal, informe o CNPJ do MEI e baixe o documento.",
+          "Não há cobrança, e a validade é de 180 dias."
+        ]
+      },
+      {
+        id: "outras-certidoes-mei",
+        heading: "3. FGTS, trabalhista, estadual e municipal",
+        paragraphs: [
+          "Dependendo de quem pede, podem ser exigidas outras certidões:"
+        ],
+        table: {
+          headers: ["Certidão", "Onde emitir", "Validade"],
+          rows: [
+            ["FGTS (CRF)", "Site da Caixa, em Consulta Regularidade do Empregador", "30 dias"],
+            ["Trabalhista (CNDT)", "Site do Tribunal Superior do Trabalho (TST)", "180 dias"],
+            ["Estadual", "Secretaria da Fazenda (SEFAZ) do estado", "Varia por estado"],
+            ["Municipal", "Prefeitura onde o MEI está registrado", "Varia por município"]
+          ]
+        }
+      },
+      {
+        id: "certidao-nao-saiu",
+        heading: "4. O que fazer se a certidão não sair",
+        paragraphs: [
+          "Causas comuns são guias DAS em atraso e a declaração anual (DASN-SIMEI) não entregue. Consulte a situação do CNPJ nos canais da Receita Federal e, se o débito já estiver em Dívida Ativa, no portal REGULARIZE.",
+          "Depois de pagar ou parcelar, aguarde a baixa no sistema e tente emitir novamente."
+        ],
+        links: [
+          { href: "/servicos/certidoes-negativas-cnd-mei", label: "Quer receber as certidões reunidas? Veja o serviço" },
+          { href: "/servicos/parcelamento-divida-ativa-mei-pgfn", label: "Dívida do MEI na PGFN: como negociamos" }
+        ]
+      }
+    ],
+    faqs: [
+      {
+        question: "MEI tem CND federal?",
+        answer: "Sim. A certidão é emitida pelo CNPJ do MEI no site da Receita Federal, sem custo, desde que não haja pendências que impeçam a emissão."
+      },
+      {
+        question: "MEI sem funcionário precisa da certidão do FGTS?",
+        answer: "Depende de quem está pedindo. Bancos e órgãos públicos podem exigir o CRF mesmo sem funcionários. Confirme a lista de documentos antes."
+      },
+      {
+        question: "A certidão negativa do MEI é paga?",
+        answer: "A emissão nos sites oficiais é, em regra, gratuita. Alguns estados ou municípios podem cobrar taxa. O que se paga a um contador é o trabalho de reunir os documentos e resolver pendências."
+      }
+    ],
+    relatedSlugs: [
+      "divida-ativa-da-uniao-como-consultar-e-parcelar-pgfn",
+      "radar-fiscal-consultar-dividas-receita-pgfn",
+      "autonomo-mei-ou-simples-nacional-qual-escolher"
+    ],
+    cta: {
+      badge: "Certidões do MEI",
+      title: "Precisa das certidões e há pendências?",
+      description: "Reunimos as certidões do seu MEI e apontamos o que precisa ser regularizado.",
+      buttonText: "Ver o serviço de certidões",
+      buttonHref: "/servicos/certidoes-negativas-cnd-mei"
     }
   }
 ];
