@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `https://www.olacontador.com.br/servicos/${servico.slug}`;
 
   return {
-    title: tituloBusca(servico.shortTitle, servico.categorySlug === "pequenas-empresas", servico.priceCents),
+    title: tituloBusca(servico.nomeBusca ?? servico.shortTitle, servico.categorySlug === "pequenas-empresas", servico.priceCents),
     description: descricaoBusca(servico.description),
     alternates: {
       canonical: url,
