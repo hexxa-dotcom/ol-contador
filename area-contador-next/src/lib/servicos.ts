@@ -9,6 +9,7 @@ export interface ServicoItem {
   slug: string;
   title: string;
   shortTitle: string;
+  nomeBusca?: string; // título no Google, quando as pessoas buscam por outro nome
   subtitle: string;
   category: CategoriaServico;
   categorySlug: "pessoa-fisica" | "mei" | "pequenas-empresas";
@@ -94,6 +95,7 @@ export const SERVICOS: ServicoItem[] = [
     slug: "regularizar-cpf-suspenso-pendente",
     title: "Regularização de CPF Suspenso, Cancelado ou Pendente na Receita Federal",
     shortTitle: "Regularização de CPF",
+    nomeBusca: "CPF suspenso ou pendente",
     subtitle: "Desbloqueie suas contas bancárias, chave Pix e situação fiscal com parecer formal e protocolo oficial.",
     category: "Para Você",
     categorySlug: "pessoa-fisica",
@@ -639,6 +641,7 @@ export const SERVICOS: ServicoItem[] = [
     slug: "certidoes-negativas-cnd-mei",
     title: "Emissão de CNDs e Regularidade Completa do MEI (Federal, Estadual, Municipal e FGTS)",
     shortTitle: "Certidões Negativas do MEI (CND)",
+    nomeBusca: "CND MEI (certidão negativa)",
     subtitle: "Pacote completo de certidões negativas de débito para licitações, empréstimos bancários e credenciamento de fornecedores.",
     category: "MEI e Simples",
     categorySlug: "mei",
@@ -667,6 +670,14 @@ export const SERVICOS: ServicoItem[] = [
       { passo: "3", titulo: "Entrega do Pacote", descricao: "Você recebe todas as certidões reunidas em um único arquivo PDF organizado." }
     ],
     faqs: [
+      {
+        question: "MEI tem CND federal? Dá para emitir de graça?",
+        answer: "Sim. A certidão federal (Receita Federal e PGFN) é emitida gratuitamente pelo CNPJ no site da Receita Federal. Se houver pendência, como DAS em atraso, ela pode não ser emitida até a regularização. Nosso pacote reúne essa certidão com as demais e aponta o que precisa ser resolvido."
+      },
+      {
+        question: "Onde sai a certidão municipal e a estadual do MEI?",
+        answer: "A municipal é emitida pela prefeitura da cidade onde o MEI está registrado, e a estadual pela Secretaria da Fazenda (SEFAZ) do estado. Cada órgão tem seu próprio site e suas próprias regras."
+      },
       {
         question: "Por que o banco exige a Certidão do FGTS se não tenho funcionário no MEI?",
         answer: "As instituições financeiras são obrigadas por lei a exigir o CRF da Caixa para liberar financiamentos PJ. Para quem não tem funcionário, emitimos a declaração e o certificado de inexistência de débitos junto à Caixa."
@@ -1155,10 +1166,11 @@ export function getRelatedServicos(currentSlug: string, limit = 3): ServicoItem[
   const current = getServicoBySlug(currentSlug);
   if (!current) return SERVICOS.slice(0, limit);
 
-  // Primeiro serviços da mesma categoria
-  const sameCategory = SERVICOS.filter(
-    (s) => s.categorySlug === current.categorySlug && s.slug !== currentSlug
-  );
+  // Primeiro serviços da mesma categoria, começando pelo seguinte ao atual:
+  // assim todas as páginas recebem link, e não só as primeiras da lista.
+  const daCategoria = SERVICOS.filter((s) => s.categorySlug === current.categorySlug);
+  const posicao = daCategoria.findIndex((s) => s.slug === currentSlug);
+  const sameCategory = [...daCategoria.slice(posicao + 1), ...daCategoria.slice(0, posicao)];
 
   if (sameCategory.length >= limit) {
     return sameCategory.slice(0, limit);
