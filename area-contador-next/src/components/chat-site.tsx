@@ -9,7 +9,7 @@ import styles from "./chat-site.module.css";
 
 const EVENTO = "oc-abrir-chat";
 const GUARDADO = "oc_chat";
-const SAUDACAO = "Olá! Sou o assistente virtual da Olá, Contador. Posso explicar os serviços, preços, documentos e prazos. Qual é a sua dúvida?";
+const SAUDACAO = "Olá! Sou o assistente virtual da Olá, Contador. Me conte o que está acontecendo com seu imposto de renda, CPF ou MEI, que eu te ajudo a entender e a resolver.";
 const ATALHOS = ["Quanto custa?", "Como funciona?", "O que está incluído no valor?", "Não sei qual é o meu caso"];
 
 type Pedido = { contexto?: string; equipe?: boolean; nome?: string; telefone?: string };

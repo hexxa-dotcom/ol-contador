@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         { role: "system", content: instrucoes(conversa, await precos(admin)) },
         ...conversa.map((f) => ({ role: f.de === "pessoa" ? ("user" as const) : ("assistant" as const), content: f.texto })),
       ],
-      { temperature: 0.2, maxTokens: 700, funcao: "site" },
+      { temperature: 0.3, maxTokens: 900, funcao: "site" },
     );
     const equipe = bruta.includes(MARCA_EQUIPE);
     const resposta = bruta.split(MARCA_EQUIPE).join("").replace(/\*\*/g, "").trim();
