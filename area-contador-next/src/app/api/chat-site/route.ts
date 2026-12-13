@@ -48,7 +48,13 @@ export async function POST(request: Request) {
       { temperature: 0.3, maxTokens: 900, funcao: "site" },
     );
     const equipe = bruta.includes(MARCA_EQUIPE);
-    const resposta = bruta.split(MARCA_EQUIPE).join("").replace(/\*\*/g, "").trim();
+    // O link da página aparece como "ver página": o endereço completo sobraria
+    // como texto colado ("https://olacontador.com.brver página").
+    const resposta = bruta
+      .split(MARCA_EQUIPE).join("")
+      .replace(/\*\*/g, "")
+      .replace(/https?:\/\/(?:www\.)?olacontador\.com\.br(?=\/)/gi, "")
+      .trim();
     if (!resposta) return NextResponse.json({ error: "ia_indisponivel" }, { status: 502 });
     return NextResponse.json({ resposta, equipe });
   } catch (e) {
