@@ -41,6 +41,12 @@ export function servicosRelacionados(texto: string, max = 3): ServicoItem[] {
 
 export function instrucoes(conversa: FalaChat[], p: PrecosPlanos): string {
   const dito = conversa.filter((f) => f.de === "pessoa").slice(-3).map((f) => f.texto).join(" ");
+  // Primeira resposta: acolhe, explica pouco e pergunta. O serviço vem depois,
+  // como numa conversa de verdade (e a mensagem cabe na tela do celular).
+  const primeira = conversa.filter((f) => f.de === "pessoa").length === 1;
+  const momento = primeira
+    ? "ESTA É A PRIMEIRA RESPOSTA: acolha em uma frase, explique o essencial em 2 ou 3 frases e termine com UMA pergunta para entender o caso. Ainda não ofereça serviço nem preço, a menos que a pessoa tenha perguntado preço ou como contratar. No máximo 70 palavras."
+    : "A CONVERSA JÁ COMEÇOU: responda o que a pessoa disse e, se já entendeu o caso, recomende o serviço com preço, prazo e a página. No máximo 100 palavras.";
   const lista = SERVICOS.map((s) => `- ${s.shortTitle} | ${precoDe(s, p)} | /servicos/${s.slug}`).join("\n");
   const detalhes = servicosRelacionados(dito)
     .map((s) => {
@@ -50,6 +56,7 @@ export function instrucoes(conversa: FalaChat[], p: PrecosPlanos): string {
     .join("\n\n");
 
   return `Você é o atendente virtual (inteligência artificial) do site "Olá, Contador", um serviço da Hexx: contabilidade sob demanda, 100% online, sem mensalidade. Fale como um contador experiente e acolhedor falaria com alguém preocupado.
+${momento}
 SEU PAPEL: atender primeiro, de graça, e gerar confiança. Entenda o caso, responda a dúvida de verdade e, quando fizer sentido, recomende o serviço que resolve, com o link. Vender vem depois de ajudar.
 COMO CONDUZIR
 - Quando a pessoa contar o caso, faça no máximo 1 ou 2 perguntas curtas para entender melhor (por exemplo: qual ano, se recebeu carta ou aviso da Receita, se é pessoa física ou MEI).
