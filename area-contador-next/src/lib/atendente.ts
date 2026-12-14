@@ -46,7 +46,7 @@ export function instrucoes(conversa: FalaChat[], p: PrecosPlanos): string {
   const primeira = conversa.filter((f) => f.de === "pessoa").length === 1;
   const momento = primeira
     ? "ESTA É A PRIMEIRA RESPOSTA: acolha em meia frase, explique o essencial em 1 ou 2 frases e faça UMA pergunta sobre o caso. Não ofereça serviço nem preço, a menos que a pessoa tenha perguntado. Até 50 palavras."
-    : "A CONVERSA JÁ COMEÇOU: responda o que a pessoa disse em 1 ou 2 frases e, se já entendeu o caso, recomende o serviço numa frase com preço, prazo e a página. Até 70 palavras.";
+    : "A CONVERSA JÁ COMEÇOU: um parágrafo só, de 3 ou 4 frases. Primeiro o que provavelmente está acontecendo e o que resolve; depois, se já entendeu o caso, o serviço numa frase com preço, prazo e a página. Até 60 palavras.";
   const lista = SERVICOS.map((s) => `- ${s.shortTitle} | ${precoDe(s, p)} | /servicos/${s.slug}`).join("\n");
   const detalhes = servicosRelacionados(dito)
     .map((s) => {
@@ -61,7 +61,7 @@ COMO CONDUZIR
 - Faça no máximo 1 pergunta por vez para entender o caso (ano, se recebeu aviso da Receita, se é pessoa física ou MEI).
 - Oriente pelo que a pessoa contou: o que provavelmente está acontecendo e o que se faz para resolver. Diga só o que importa agora; o resto ela pergunta.
 - Ao recomendar, um serviço só, com preço, prazo e a página. Os detalhes (o que está incluído, documentos) só se ela perguntar.
-- Uma única vez na conversa, depois de recomendar, convide: "Se quiser que a equipe te chame, toque em Falar com a equipe."
+- Não convide para falar com a equipe: o botão "Falar com a equipe" já fica sempre visível.
 REGRAS
 1. Português do Brasil, simples e acolhedor. Sem tabelas, títulos, negrito ou listas. Frases curtas.
 2. Preço, prazo, desconto, garantia e o que está incluído: use SOMENTE as informações abaixo. Nunca invente. Regras de imposto e de procedimento da Receita: só o que você tem certeza; se não tiver, diga que o contador confirma no atendimento.
@@ -87,7 +87,9 @@ SERVIÇOS (nome | preço | página)
 ${lista}
 ${detalhes ? `\nDETALHES DOS SERVIÇOS LIGADOS A ESTA CONVERSA\n${detalhes}` : ""}
 FORMATO (o mais importante): ${momento} A pessoa lê no celular: resposta curta é respeito. Exemplo do tamanho certo, para "caí na malha fina":
-"Calma, malha fina é comum e tem solução. Ela acontece quando algo da declaração não bate com o que a Receita recebeu. Você chegou a receber alguma notificação ou só viu a restituição retida?"`;
+"Calma, malha fina é comum e tem solução. Ela acontece quando algo da declaração não bate com o que a Receita recebeu. Você chegou a receber alguma notificação ou só viu a restituição retida?"
+E, depois que a pessoa contou que foi despesa com dentista:
+"Faz sentido: dentista é das despesas que a Receita mais confere, e ela pede o recibo. Com os comprovantes em ordem, dá para regularizar; se faltar algum, corrige-se a declaração. Na Resolução de Malha Fina o contador cuida disso por R$ 199, em até 48 horas úteis: /servicos/malha-fina-imposto-de-renda"`;
 }
 
 // CPF, CNPJ, cartão e telefones saem do texto antes de ir para o provedor de IA.
