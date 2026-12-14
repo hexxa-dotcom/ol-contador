@@ -2,15 +2,16 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { MessageCircle, Send, X } from "lucide-react";
+import { ArrowRight, ChevronRight, MessageCircle, Send, UserRound, X } from "lucide-react";
 import { OLA_EMAIL } from "@/lib/contato";
 import type { FalaChat } from "@/lib/atendente";
 import styles from "./chat-site.module.css";
 
 const EVENTO = "oc-abrir-chat";
 const GUARDADO = "oc_chat";
-const SAUDACAO = "Olá! Sou o assistente virtual da Olá, Contador. Me conte o que está acontecendo com seu imposto de renda, CPF ou MEI, que eu te ajudo a entender e a resolver.";
-const ATALHOS = ["Quanto custa?", "Como funciona?", "O que está incluído no valor?", "Não sei qual é o meu caso"];
+const SAUDACAO = "Oi! Eu sou a Clara, da Olá, Contador. Me conta o que está acontecendo com seu imposto de renda, CPF ou MEI, que eu te ajudo a entender e resolver.";
+// Os atalhos falam do problema da pessoa, não do nosso serviço.
+const ATALHOS = ["Caí na malha fina", "Meu CPF está pendente", "Sou MEI e atrasei o DAS", "Não sei qual é o meu caso"];
 
 type Pedido = { contexto?: string; equipe?: boolean; nome?: string; telefone?: string };
 
@@ -31,7 +32,12 @@ export function AbrirChat({ children, className, contexto, equipe, nome, telefon
 // Caminhos do próprio site viram link; o resto continua texto.
 function comLinks(texto: string) {
   return texto.split(/(\/(?:descubra|precos|servicos(?:\/[a-z0-9-]+)?|agendar|termos|privacidade|login))\b/g).map((parte, i) =>
-    i % 2 ? <a key={i} href={parte}>{parte === "/descubra" ? "descobrir meu caso" : parte === "/precos" ? "ver preços" : "ver página"}</a> : parte,
+    i % 2 ? (
+      <a key={i} href={parte} className={styles.linkBotao}>
+        {parte === "/descubra" ? "Descobrir meu caso" : parte === "/precos" ? "Ver preços" : parte.startsWith("/servicos/") ? "Ver o serviço" : "Abrir a página"}
+        <ArrowRight size={15} aria-hidden="true" />
+      </a>
+    ) : parte,
   );
 }
 
@@ -151,9 +157,14 @@ export function ChatSite() {
   return (
     <div className={styles.janela} role="dialog" aria-label="Chat de atendimento">
       <header className={styles.topo}>
-        <div>
-          <b>{tela === "conversa" ? "Assistente virtual" : "Falar com a equipe"}</b>
-          <small>{tela === "conversa" ? "Respostas automáticas com inteligência artificial" : "Respondemos por e-mail em até 48 horas úteis"}</small>
+        <div className={styles.quem}>
+          <span className={styles.foto} aria-hidden="true"><img src="/logo-white.svg" alt="" /></span>
+          <div>
+            <b>{tela === "conversa" ? "Clara · Olá, Contador" : "Falar com a equipe"}</b>
+            <small>
+              {tela === "conversa" ? <><i className={styles.online} aria-hidden="true" />Assistente com IA · responde na hora</> : "Contadores respondem por e-mail em até 48 horas úteis"}
+            </small>
+          </div>
         </div>
         <button type="button" aria-label="Fechar o chat" onClick={() => setAberto(false)}><X size={20} /></button>
       </header>
@@ -165,11 +176,16 @@ export function ChatSite() {
             {conversa.map((f, i) => (
               <p key={i} className={f.de === "pessoa" ? styles.minha : styles.dele}>{f.de === "pessoa" ? f.texto : comLinks(f.texto)}</p>
             ))}
-            {pensando && <p className={styles.dele}>Escrevendo…</p>}
+            {pensando && <p className={`${styles.dele} ${styles.digitando}`} aria-label="Clara está escrevendo"><span /><span /><span /></p>}
             {aviso && <p className={styles.aviso}>{aviso}</p>}
             {!conversa.length && (
               <div className={styles.atalhos}>
-                {ATALHOS.map((a) => <button key={a} type="button" onClick={() => void perguntar(a)}>{a}</button>)}
+                {ATALHOS.map((a) => (
+                  <button key={a} type="button" onClick={() => void perguntar(a)}>
+                    {a}
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                ))}
               </div>
             )}
             <div ref={fim} />
@@ -179,7 +195,8 @@ export function ChatSite() {
             <button type="submit" aria-label="Enviar" disabled={pensando || !texto.trim()}><Send size={18} /></button>
           </form>
           <button type="button" className={styles.equipe} onClick={() => { setAviso(""); setMensagem((m) => m || [...conversa].reverse().find((f) => f.de === "pessoa")?.texto || ""); setTela("equipe"); }}>
-            Ainda com dúvida? Deixar mensagem para a equipe
+            <UserRound size={16} aria-hidden="true" />
+            Falar com a equipe
           </button>
           <p className={styles.nota}>Não envie CPF, senhas ou documentos aqui. <a href="/privacidade">Privacidade</a></p>
         </>

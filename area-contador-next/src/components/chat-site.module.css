@@ -1,23 +1,38 @@
 .balao { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 13px 18px; background: #093726; color: #fff; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1; box-shadow: 0 8px 24px rgba(0, 0, 0, .22); cursor: pointer; }
 .janela { position: fixed; right: 16px; bottom: 16px; z-index: 1000; display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(580px, calc(100dvh - 32px)); background: #fff; color: #1b2520; border: 1px solid #e8e5dd; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); text-align: left; }
-.topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: #093726; color: #fff; }
+.topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; background: #093726; color: #fff; }
+.quem { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.foto { flex: none; width: 40px; height: 40px; border-radius: 999px; background: #ee5f3a; display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
+.foto img { width: 21px; height: 21px; }
+.online { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 999px; background: #5fd38d; vertical-align: 1px; }
 .topo b { display: block; font-size: 15px; }
 .topo small { display: block; font-size: 12px; opacity: .8; }
-.topo button { background: none; border: 0; color: #fff; padding: 6px; cursor: pointer; }
+.topo button { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: rgba(255,255,255,.1); border: 0; border-radius: 999px; color: #fff; cursor: pointer; }
 .corpo { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #f7f5ef; }
 .corpo p { margin: 0; font-size: 14px; line-height: 1.5; }
 .dele, .minha { max-width: 85%; padding: 10px 13px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .dele { align-self: flex-start; background: #fff; border: 1px solid #e8e5dd; border-bottom-left-radius: 4px; }
-.dele a { color: #c4441f; font-weight: 700; text-decoration: underline; }
+.linkBotao { display: inline-flex; align-items: center; gap: 6px; margin: 6px 2px 2px 0; padding: 9px 14px; border-radius: 999px; background: #093726; color: #fff !important; font-weight: 700; font-size: 13.5px; text-decoration: none; white-space: nowrap; }
+.linkBotao:active { transform: scale(.97); }
+.digitando { display: flex; gap: 5px; align-items: center; padding: 14px 16px; }
+.digitando span { width: 7px; height: 7px; border-radius: 999px; background: #8a958f; animation: pulo 1.2s infinite ease-in-out; }
+.digitando span:nth-child(2) { animation-delay: .15s; }
+.digitando span:nth-child(3) { animation-delay: .3s; }
+@keyframes pulo { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .digitando span { animation: none; } }
 .minha { align-self: flex-end; background: #093726; color: #fff; border-bottom-right-radius: 4px; }
 .corpo p.aviso, .formulario p.aviso { color: #9a3412; font-size: 13px; }
-.atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.atalhos button { background: #fff; border: 1px solid #093726; color: #093726; border-radius: 999px; padding: 8px 12px; font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1.2; cursor: pointer; }
+.atalhos { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.atalhos button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; width: 100%; background: #fff; border: 1px solid #e3dfd4; color: #093726; border-radius: 14px; padding: 12px 14px 12px 16px; font-family: inherit; font-weight: 600; font-size: 15px; line-height: 1.25; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(9,55,38,.06); transition: border-color .15s ease, background .15s ease, transform .1s ease; }
+.atalhos button svg { flex: none; color: #ee5f3a; }
+.atalhos button:active { transform: scale(.98); background: #f1efe8; }
+@media (hover: hover) { .atalhos button:hover { border-color: #093726; } }
 .escrever { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #e8e5dd; }
-.escrever input { flex: 1; min-width: 0; border: 1px solid #d9d5cb; border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 16px; background: #fff; color: inherit; }
-.escrever button { border: 0; border-radius: 10px; width: 44px; display: grid; place-items: center; background: #ee5f3a; color: #fff; cursor: pointer; }
+.escrever input { flex: 1; min-width: 0; border: 1px solid #d9d5cb; border-radius: 999px; padding: 11px 16px; font-family: inherit; font-size: 16px; background: #fff; color: inherit; }
+.escrever button { flex: none; border: 0; border-radius: 999px; width: 46px; height: 46px; display: grid; place-items: center; background: #ee5f3a; color: #fff; cursor: pointer; }
 .escrever button:disabled { opacity: .5; cursor: default; }
-.equipe { margin: 0 12px; border: 0; background: none; color: #093726; font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1.3; text-decoration: underline; padding: 6px; cursor: pointer; }
+.equipe { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 12px 0; min-height: 44px; border: 1px solid #093726; border-radius: 999px; background: #fff; color: #093726; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.2; padding: 10px 14px; cursor: pointer; }
+.equipe:active { transform: scale(.98); }
 .nota { margin: 0; padding: 4px 12px 10px; font-size: 11.5px; color: #6b756f; text-align: center; }
 .nota a { text-decoration: underline; }
 .formulario { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px; }

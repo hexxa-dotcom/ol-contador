@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         { role: "system", content: instrucoes(conversa, await precos(admin)) },
         ...conversa.map((f) => ({ role: f.de === "pessoa" ? ("user" as const) : ("assistant" as const), content: f.texto })),
       ],
-      { temperature: 0.3, maxTokens: 900, funcao: "site" },
+      { temperature: 0.3, maxTokens: 500, funcao: "site" },
     );
     const equipe = bruta.includes(MARCA_EQUIPE);
     // O link da página aparece como "ver página": o endereço completo sobraria
