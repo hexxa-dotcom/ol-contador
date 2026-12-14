@@ -32,8 +32,14 @@ export async function POST(request: Request) {
 
   const admin = adminClient();
   if (!admin) return NextResponse.json({ error: "ia_indisponivel" }, { status: 503 });
-  // Por pessoa, e um teto por dia para um robô não consumir a cota da IA.
-  if (!(await checarRateLimit(admin, request, "chat-site", 20, 15)) || !(await checarRateLimit(admin, request, "chat-site-dia", 60, 24 * 60))) {
+  // A Clara do Chatwoot vem sempre do mesmo endereço, com a chave combinada:
+  // tem o próprio teto diário. Os visitantes do site seguem com o limite por pessoa.
+  const chave = process.env.CLARA_CHAVE;
+  const doChatwoot = Boolean(chave) && request.headers.get("x-clara-chave") === chave;
+  const liberado = doChatwoot
+    ? await checarRateLimit(admin, request, "chat-chatwoot-dia", 1500, 24 * 60)
+    : (await checarRateLimit(admin, request, "chat-site", 20, 15)) && (await checarRateLimit(admin, request, "chat-site-dia", 60, 24 * 60));
+  if (!liberado) {
     return NextResponse.json({ error: "muitas_tentativas" }, { status: 429 });
   }
 
