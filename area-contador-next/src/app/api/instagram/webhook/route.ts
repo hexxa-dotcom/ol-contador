@@ -256,5 +256,16 @@ export async function POST(request: Request) {
     }
   }
 
+  // Cópia das mensagens para o atendimento (Chatwoot), que confere a mesma
+  // assinatura. Comentários ficam só aqui. Falha não atrapalha o que está acima.
+  if (body.entry?.some((e) => e.messaging?.length)) {
+    await fetch("https://atendimento.hexxdigital.com.br/webhooks/instagram", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": signature! },
+      body: rawBody,
+      signal: AbortSignal.timeout(4000),
+    }).catch(() => {});
+  }
+
   return new NextResponse("ok", { status: 200 });
 }
