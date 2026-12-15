@@ -35,6 +35,10 @@ type InstagramWebhookBody = {
   }[];
 };
 
+// O app da Meta é um só: eventos de outras contas ligadas ao atendimento também
+// chegam aqui. Elas só são repassadas; as campanhas do Olá não respondem por elas.
+const CONTAS_SO_DO_ATENDIMENTO = new Set(["17841415972055156"]); // @hexx.digital
+
 // Handshake de verificação exigido pela Meta ao registrar a URL do webhook.
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -225,6 +229,7 @@ export async function POST(request: Request) {
   const body = JSON.parse(rawBody) as InstagramWebhookBody;
 
   for (const entry of body.entry || []) {
+    if (entry.id && CONTAS_SO_DO_ATENDIMENTO.has(entry.id)) continue;
     for (const evento of entry.messaging || []) {
       const messageId = evento.message?.mid;
       if (!messageId) continue;
