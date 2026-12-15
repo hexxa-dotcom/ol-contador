@@ -65,6 +65,12 @@ export function verifyInstagramWebhookSignature(rawBody: string, signatureHeader
   return false;
 }
 
+// A cópia para o atendimento (Chatwoot) vai assinada com o segredo do Instagram,
+// o que ele conhece: a assinatura da Meta já foi conferida aqui.
+export function assinaturaParaOAtendimento(rawBody: string): string {
+  return "sha256=" + createHmac("sha256", APP_SECRET).update(rawBody, "utf8").digest("hex");
+}
+
 export async function salvarContaInstagram(admin: Admin, dados: { userId: string; username: string | null; accessToken: string; expiraEm: string }) {
   await admin.from("configuracoes").upsert({
     chave: "instagram_conta",

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { registrarErro } from "@/lib/observability";
-import { verifyInstagramWebhookSignature, sendInstagramText, dentroDoLimiteDeEnvio, obterContaInstagram, buscarUsernameInstagram } from "@/lib/instagram";
+import { verifyInstagramWebhookSignature, assinaturaParaOAtendimento, sendInstagramText, dentroDoLimiteDeEnvio, obterContaInstagram, buscarUsernameInstagram } from "@/lib/instagram";
 
 export const runtime = "nodejs";
 
@@ -256,12 +256,11 @@ export async function POST(request: Request) {
     }
   }
 
-  // Cópia das mensagens para o atendimento (Chatwoot), que confere a mesma
-  // assinatura. Comentários ficam só aqui. Falha não atrapalha o que está acima.
+  // Cópia das mensagens para o atendimento (Chatwoot). Comentários ficam só aqui. Falha não atrapalha o que está acima.
   if (body.entry?.some((e) => e.messaging?.length)) {
     await fetch("https://atendimento.hexxdigital.com.br/webhooks/instagram", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": signature! },
+      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": assinaturaParaOAtendimento(rawBody) },
       body: rawBody,
       signal: AbortSignal.timeout(4000),
     }).catch(() => {});
