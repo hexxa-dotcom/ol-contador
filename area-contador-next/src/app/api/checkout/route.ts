@@ -141,6 +141,7 @@ export async function POST(request: Request) {
       cidade: body.cidade || null,
       estado: body.estado || null,
       assunto: body.assunto || null,
+      slug: typeof body.slug === "string" ? body.slug.slice(0, 160) : null,
       summary: body.summary || null,
       modalidade: modo,
       canal_resultado: canal,

@@ -8,6 +8,7 @@ import * as asaas from "./asaas";
 import * as notify from "./notify";
 import { registrarEventoFunil } from "./metricas";
 import { alertarEquipe } from "./alertas";
+import { getServicoBySlug } from "./servicos";
 
 type Admin = SupabaseClient<Database>;
 type Cobranca = Database["public"]["Tables"]["cobrancas"]["Row"];
@@ -112,6 +113,7 @@ type DadosCliente = {
   cidade?: string | null;
   estado?: string | null;
   assunto?: string | null;
+  slug?: string | null;
   summary?: string | null;
   modalidade: string;
   canal_resultado: string;
@@ -357,15 +359,26 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
 
     if (notify.anyConfigured() && cliente) {
       const valor = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cob.valor_cents || 0) / 100);
-      const nomeServico = servico?.name || "atendimento";
+      const item = dadosCliente?.slug ? getServicoBySlug(dadosCliente.slug) : undefined;
+      const perfil = item?.categorySlug || (cob.servico_id === "pf" ? "pessoa-fisica" : cob.servico_id === "consulta" ? "pequenas-empresas" : "mei");
+      const nomeServico = item?.shortTitle || servico?.name || "atendimento";
+      const docs = (item?.documentosNecessarios || []).slice(0, 4);
+      const acessoReceita = perfil === "pessoa-fisica"
+        ? "Se for preciso acessar a Receita em seu nome, usamos o seu gov.br e avisamos antes. Você nunca precisa passar a senha."
+        : "Se for preciso agir pela empresa na Receita, você nos dá uma procuração no e-CAC. Não precisa passar nenhuma senha.";
       const proximos = [
         "Entre na sua área do cliente. O link de acesso chega em outro e-mail, sem precisar de senha.",
-        "Se ainda não enviou, mande os documentos e conte o que aconteceu. É a partir desse envio que o prazo começa a contar.",
-        "Pode relaxar: um contador com CRC vai analisar o seu caso com calma e cuidar de tudo por você.",
-        "Aguarde o prazo combinado. Assim que ficar pronto, avisamos por e-mail e o resultado fica na sua área, para você conferir se o problema foi resolvido.",
+        docs.length
+          ? `Se ainda não enviou, mande o que precisamos e conte o que aconteceu. É a partir desse envio que o prazo começa a contar. Costuma ser:<ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px;color:#5E6A65;">${docs.map((d) => `<li style="margin-bottom:3px;">${d}</li>`).join("")}</ul>`
+          : "Se ainda não enviou, mande os documentos e conte o que aconteceu. É a partir desse envio que o prazo começa a contar.",
+        acessoReceita,
+        `Aguarde o prazo${item?.prazo ? ` (${item.prazo.charAt(0).toLowerCase()}${item.prazo.slice(1)})` : ""}. Um contador com CRC cuida de tudo e, quando ficar pronto, avisamos por e-mail e o resultado fica na sua área, para você conferir se o problema foi resolvido.`,
       ];
-      const mensagem = `<p style="margin:0 0 14px;"><strong>Que bom ter você com a gente!</strong> Obrigado por confiar na Olá, Contador. Recebemos o seu pagamento e você está a um passo de resolver o seu problema.</p>
-        <p style="margin:0 0 16px;">Sabemos que esse tipo de assunto tira o sono, e agora ele deixa de ser só seu: a gente assume daqui para frente.</p>
+      const abertura = perfil === "pessoa-fisica"
+        ? "Sabemos que lidar com a Receita no seu CPF tira o sono, e agora ele deixa de ser só seu: a gente assume daqui para frente."
+        : "Sabemos que pendência de empresa atrapalha a rotina e o caixa, e agora ela deixa de ser só sua: a gente assume daqui para frente.";
+      const mensagem = `<p style="margin:0 0 14px;"><strong>Que bom ter você com a gente!</strong> Obrigado por contratar o serviço <strong>${nomeServico}</strong>. Recebemos o seu pagamento e você está a um passo de resolver o seu problema.</p>
+        <p style="margin:0 0 16px;">${abertura}</p>
         <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 16px;background:#FAF6F0;border-radius:16px;"><tr><td style="padding:14px 16px;">
           <div style="font-size:12px;color:#5E6A65;">Seu pedido</div>
           <div style="font-size:16px;font-weight:700;color:#0E3B30;">${nomeServico}</div>
