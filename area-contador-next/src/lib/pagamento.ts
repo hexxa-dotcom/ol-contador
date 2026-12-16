@@ -9,6 +9,7 @@ import * as notify from "./notify";
 import { registrarEventoFunil } from "./metricas";
 import { alertarEquipe } from "./alertas";
 import { getServicoBySlug } from "./servicos";
+import { HEXX_WHATSAPP_VISIVEL, linkWhatsApp } from "./contato";
 
 type Admin = SupabaseClient<Database>;
 type Cobranca = Database["public"]["Tables"]["cobrancas"]["Row"];
@@ -387,7 +388,7 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
         <p style="margin:0 0 6px;font-weight:700;color:#0E3B30;">Os próximos passos para resolvermos o seu caso</p>
         <ol style="margin:0 0 16px;padding-left:20px;">${proximos.map((t) => `<li style="margin-bottom:4px;">${t}</li>`).join("")}</ol>
         <p style="margin:0 0 6px;font-weight:700;color:#0E3B30;">Para a sua tranquilidade</p>
-        <p style="margin:0;font-size:13.5px;color:#5E6A65;">A Olá, Contador é um serviço da <strong>HEXX Serviços Digitais Ltda</strong> (CNPJ 62.414.421/0001-16). O atendimento é feito por contadores com CRC ativo, e se não conseguirmos ajudar no seu caso, devolvemos o valor. Qualquer dúvida é só responder este e-mail.</p>`;
+        <p style="margin:0;font-size:13.5px;color:#5E6A65;">A Olá, Contador é um serviço da <strong>HEXX Serviços Digitais Ltda</strong> (CNPJ 62.414.421/0001-16). O atendimento é feito por contadores com CRC ativo, e se não conseguirmos ajudar no seu caso, devolvemos o valor. Qualquer dúvida, é só responder este e-mail ou falar com a gente pelo <a href="${linkWhatsApp("Olá! Acabei de contratar um serviço na Olá, Contador e tenho uma dúvida.")}" style="color:#0F6B56;font-weight:700;">WhatsApp ${HEXX_WHATSAPP_VISIVEL}</a>.</p>`;
       void notify.notifyCliente(
         cliente,
         "Pagamento confirmado — recebemos seu pedido",

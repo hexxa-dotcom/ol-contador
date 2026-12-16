@@ -25,7 +25,7 @@ const FAQ = [
   { p: "Preciso agendar? Em quanto tempo fica pronto?", r: "Não precisa agendar. Você contrata e envia o caso na hora. Para pessoa física e MEI, a conclusão é em até 48 horas úteis. Se preferir, também dá para agendar uma conversa." },
   { p: "Minha situação é urgente, tem prazo vencendo. E agora?", r: "Avise isso logo no início do atendimento. Casos com prazo apertado são priorizados pelo contador responsável." },
   { p: "Tenho mais de um CNPJ. Preciso pagar um atendimento pra cada?", r: "Sim, cada CNPJ é tratado separadamente, porque a situação cadastral e fiscal de cada empresa é única." },
-  { p: "Vocês atendem fora do horário comercial?", r: "A Clara responde no chat a qualquer hora e já te diz o serviço e o valor. A análise do contador acontece dentro do prazo do serviço." },
+  { p: "Vocês atendem fora do horário comercial?", r: "A Clara responde no WhatsApp a qualquer hora e já te diz o serviço e o valor. A análise do contador acontece dentro do prazo do serviço." },
 ];
 
 export interface HeroBannerConfig {

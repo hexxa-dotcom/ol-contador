@@ -28,7 +28,7 @@ export function Topicos() {
         </div>
         <p className={styles.outro}>
           Não sabe qual é o seu caso?{" "}
-          <AbrirChat contexto="Não sabe em qual tópico o caso se encaixa.">Pergunte no chat</AbrirChat>
+          <AbrirChat contexto="Não sabe em qual tópico o caso se encaixa.">Pergunte no WhatsApp</AbrirChat>
         </p>
       </div>
     </section>

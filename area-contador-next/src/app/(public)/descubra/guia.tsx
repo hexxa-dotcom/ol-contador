@@ -93,7 +93,7 @@ function Tela({ respostas, params }: { respostas: Record<string, Resposta>; para
                 <span className={styles.icone}><MessageCircle size={22} aria-hidden="true" /></span>
                 <span className={styles.texto}>
                   <b>Meu caso é outro ou não sei explicar</b>
-                  <small>Conte para a gente no chat</small>
+                  <small>Conte para a gente no WhatsApp</small>
                 </span>
                 <ChevronRight size={20} aria-hidden="true" />
               </AbrirChat>

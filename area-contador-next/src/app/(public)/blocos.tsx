@@ -47,7 +47,7 @@ export function ClaraBloco({ contexto, pergunta = "Caí na malha fina, e agora?"
         <div className={v.avatar}>C</div>
         <div>
           <strong>Não sabe qual é o seu?</strong>
-          <span>A Clara responde aqui no chat, 24 h</span>
+          <span>A Clara responde no WhatsApp, 24 h</span>
         </div>
       </div>
       <div className={v.conversa}>

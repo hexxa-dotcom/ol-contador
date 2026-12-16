@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 import { MessageCircle } from "lucide-react";
+import { linkWhatsApp } from "@/lib/contato";
 import styles from "./chat-site.module.css";
 
 // O atendimento é pelo WhatsApp da Hexx (a Clara responde e a equipe assume no Chatwoot).
 // Os botões "Falar com a Clara" e a bolha do site abrem a conversa direto por lá.
-const WHATSAPP = "5547988647305";
 const MENSAGEM = "Olá! Vim pelo site do Olá, Contador e gostaria de conversar sobre o meu caso.";
-export const LINK_WHATSAPP = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(MENSAGEM)}`;
+export const LINK_WHATSAPP = linkWhatsApp(MENSAGEM);
 
 type Pedido = { contexto?: string; equipe?: boolean; nome?: string; telefone?: string };
 
