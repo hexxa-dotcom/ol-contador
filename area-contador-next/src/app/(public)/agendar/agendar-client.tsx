@@ -162,7 +162,7 @@ export function AgendarClient() {
       if (salvo && salvo.servicoId === alvo) {
         setDia(salvo.dia || null);
         setHora(salvo.hora || null);
-        setModalidade(salvo.modalidade === "agendado" ? "agendado" : "sem_agendamento");
+        setModalidade("sem_agendamento");
         if (!assuntoDaUrl) {
           if (salvo.assuntoTitulo) setRelato(salvo.assuntoTitulo);
           if (salvo.assuntoId) setAssuntoItemId(salvo.assuntoId);
@@ -171,7 +171,6 @@ export function AgendarClient() {
     } catch {
       /* ignore */
     }
-    if (searchParams.get("formato") === "horario") setModalidade("agendado");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opcoes]);
 
@@ -233,8 +232,8 @@ export function AgendarClient() {
       <div className={`${vis.pagina} ${f.pagina}`}>
       <TopoEscuro
         selo="Passo 1 de 2 · Atendimento"
-        titulo={servico && modalidade === "agendado" ? <>Quando vamos <em>conversar?</em></> : <>Seu <em>atendimento</em></>}
-        sub={servico ? (modalidade === "agendado" ? "O horário fica reservado assim que o pagamento é confirmado." : "Depois de pagar, você envia o caso pela sua área, no horário que quiser.") : undefined}
+        titulo={<>Seu <em>atendimento</em></>}
+        sub={servico ? "A conversa para entender o seu caso é grátis. O pagamento só confirma o início do serviço." : undefined}
       />
       <main className="public-shell">
         {erroCarregar ? (
@@ -277,21 +276,9 @@ export function AgendarClient() {
                   </a>
                 </div>
               )}
-              <div className={styles.formatos} role="radiogroup" aria-label="Formato do atendimento">
-                {([
-                  ["agendado", "Com conversa", "Até 30 min ao vivo"],
-                  ["sem_agendamento", "Sem conversa", "Você envia e acompanha"],
-                ] as const).map(([valor, titulo, nota]) => (
-                  <label key={valor} className={styles.formato} data-ativo={modalidade === valor}>
-                    <input type="radio" name="modalidade" checked={modalidade === valor} onChange={() => {
-                      setModalidade(valor);
-                      setAlerta("");
-                    }} />
-                    <b>{titulo}</b>
-                    <small>{nota}</small>
-                    <span>{money(precoPorModalidade(servico, valor))}</span>
-                  </label>
-                ))}
+              <div className={styles.escolhido}>
+                <Check size={17} aria-hidden="true" />
+                <span>Valor: <b>{money(precoPorModalidade(servico, "sem_agendamento"))}</b> · pagamento único</span>
               </div>
             </section>
 
@@ -398,9 +385,8 @@ export function AgendarClient() {
             </section>
 
             <ul className={styles.depois} aria-label="O que acontece depois">
-              {(modalidade === "agendado"
-                ? ["Você paga e o horário fica reservado", "Conversa ao vivo com o contador, de até 30 minutos", "O contador executa o serviço e entrega na sua área"]
-                : ["Você paga e recebe o acesso à sua área", "Envia o caso e os documentos, e o prazo começa a contar", "Acompanha pela área do cliente e recebe o aviso por e-mail"]
+              {(
+                ["Você paga e recebe o acesso à sua área", "Envia o caso e os documentos, e o prazo começa a contar", "Acompanha pela área do cliente e recebe o aviso por e-mail"]
               ).map((texto) => (
                 <li key={texto}><Check size={17} aria-hidden="true" /> {texto}</li>
               ))}

@@ -39,34 +39,38 @@ async function sendEmail(to: string, subject: string, html: string, replyTo?: st
 // mais abaixo, colado manualmente no Supabase Auth porque aquele e-mail é
 // disparado pelo próprio Supabase, fora do código deste app).
 function buildEmailHtml(params: { greeting: string; bodyHtml: string; ctaLabel?: string; ctaUrl?: string; preContratacao?: boolean }): string {
+  // Visual do site (16/12/2026): topo verde-escuro, cartão branco arredondado,
+  // botão em pílula verde e rodapé verde. Só estilos em linha e tabelas, que
+  // funcionam nos leitores de e-mail.
   const cta = params.ctaLabel && params.ctaUrl
-    ? `<div style="margin-top:26px;padding-top:18px;border-top:1px solid #EFECE6;text-align:center;">
-        <a href="${params.ctaUrl}" style="display:inline-block;background:#093726;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:13px;padding:11px 24px;border-radius:6px;">${params.ctaLabel}</a>
+    ? `<div style="margin-top:26px;text-align:center;">
+        <a href="${params.ctaUrl}" style="display:inline-block;background:#0F6B56;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:15px;line-height:52px;height:52px;padding:0 32px;border-radius:999px;">${params.ctaLabel}</a>
       </div>`
     : "";
-  return `<div style="background-color:#F7F5EF;padding:32px 16px;font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-    <div style="max-width:540px;margin:0 auto;background:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);border:1px solid #E8E5DD;">
-      <div style="background:#093726;padding:22px 28px;text-align:left;">
-        <div style="font-size:22px;font-weight:800;color:#FFFFFF;letter-spacing:-0.5px;line-height:1.2;">Olá<span style="color:#FF6A45;">,</span> Contador</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;">Seu contador pessoal a um clique de distância.</div>
+  const link = "color:#CFE0D9;text-decoration:none;font-weight:600;";
+  return `<div style="background-color:#FAF6F0;padding:28px 14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+    <div style="max-width:560px;margin:0 auto;">
+      <div style="background-color:#0E3B30;background-image:linear-gradient(135deg,#0E3B30 0%,#14503F 100%);border-radius:28px 28px 0 0;padding:30px 28px 56px;text-align:left;">
+        <div style="font-size:24px;font-weight:800;color:#FFFFFF;letter-spacing:-0.5px;line-height:1.2;">Olá<span style="color:#EE6436;">,</span> Contador<span style="color:#EE6436;">.</span></div>
+        <div style="font-size:13px;color:#CFE0D9;margin-top:6px;line-height:1.4;">Contador de verdade para resolver o seu caso, 100% online.</div>
       </div>
-      <div style="padding:28px;color:#1B2520;font-size:14.5px;line-height:1.6;">
-        <p style="margin-top:0;font-size:15.5px;font-weight:700;color:#093726;">${params.greeting}</p>
+      <div style="background:#FFFFFF;border:1px solid #EAE3D8;border-radius:24px;margin-top:-32px;padding:28px 26px;color:#17201D;font-size:15px;line-height:1.6;box-shadow:0 18px 40px -24px rgba(14,59,48,.35);">
+        <p style="margin-top:0;font-size:18px;font-weight:800;letter-spacing:-0.2px;color:#0E3B30;">${params.greeting}</p>
         <div>${params.bodyHtml}</div>
         ${cta}
       </div>
-      <div style="background:#F2EFE9;padding:18px 28px;text-align:center;font-size:11px;color:#758079;line-height:1.7;">
-        ${params.preContratacao ? "Você recebeu este e-mail porque deixou uma mensagem no" : "Este é um e-mail automático do"} <strong>Olá, Contador</strong>.<br>
-        Acesse <a href="https://www.olacontador.com.br" style="color:#093726;text-decoration:none;font-weight:600;">www.olacontador.com.br</a> para acompanhar seus atendimentos.
-        <div style="margin-top:10px;">
-          <a href="https://instagram.com/olacontador" style="color:#093726;text-decoration:none;font-weight:600;">@olacontador no Instagram</a>
+      <div style="background-color:#0E3B30;border-radius:24px;margin-top:14px;padding:22px 26px;text-align:center;font-size:12.5px;color:#CFE0D9;line-height:1.8;">
+        ${params.preContratacao ? "Você recebeu este e-mail porque deixou uma mensagem no" : "Este é um e-mail automático do"} <strong style="color:#FFFFFF;">Olá, Contador</strong>.<br>
+        <a href="https://www.olacontador.com.br" style="${link}">www.olacontador.com.br</a>
+        <div style="margin-top:8px;">
+          <a href="https://instagram.com/olacontador" style="${link}">@olacontador no Instagram</a>
 ${params.preContratacao ? "" : `&nbsp;·&nbsp;
-          <a href="${linkWhatsApp("Olá! Recebi um e-mail da Olá, Contador e quero falar com vocês.")}" style="color:#093726;text-decoration:none;font-weight:600;">WhatsApp ${HEXX_WHATSAPP_VISIVEL}</a>`}
+          <a href="${linkWhatsApp("Olá! Recebi um e-mail da Olá, Contador e quero falar com vocês.")}" style="${link}">WhatsApp ${HEXX_WHATSAPP_VISIVEL}</a>`}
           &nbsp;·&nbsp;
-          <a href="mailto:${OLA_EMAIL}" style="color:#093726;text-decoration:none;font-weight:600;">${OLA_EMAIL}</a>
+          <a href="mailto:${OLA_EMAIL}" style="${link}">${OLA_EMAIL}</a>
         </div>
-        <div style="margin-top:10px;">
-          Um serviço da <a href="https://hexxdigital.com.br" style="color:#093726;text-decoration:none;font-weight:600;">Hexx Contabilidade Digital</a>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#9DB8AE;">
+          Um serviço da <a href="https://hexxdigital.com.br" style="${link}">Hexx</a> · HEXX Serviços Digitais Ltda · CNPJ 62.414.421/0001-16
         </div>
       </div>
     </div>
@@ -162,7 +166,7 @@ async function notifyCliente(cliente: ClienteNotify | null, subject: string, mes
       const html = buildEmailHtml({
         greeting: `Olá, ${cliente.name || "Cliente"}!`,
         bodyHtml: message,
-        ctaLabel: "Acessar a Plataforma",
+        ctaLabel: "Acessar minha área",
         ctaUrl: "https://www.olacontador.com.br",
       });
       results.email = await sendEmail(cliente.email, subject, html);

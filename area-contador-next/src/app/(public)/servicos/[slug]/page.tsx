@@ -203,9 +203,7 @@ export default async function ServicoDetailPage({ params }: Props) {
                   <OQueCobre slug={servico.slug} />
                   {isSobDemanda ? (
                     <LeadForm servicoSlug={servico.slug} ctaLabel="Não sei se é esse o meu serviço — falar com a gente" />
-                  ) : (
-                    <Link href={hrefContratar} className={s.botaoSec}><CalendarCheck size={16} /> Agendar com horário marcado</Link>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </aside>

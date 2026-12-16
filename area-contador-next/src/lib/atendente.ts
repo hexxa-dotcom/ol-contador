@@ -79,8 +79,9 @@ REGRAS
 INFORMAÇÕES GERAIS
 - /descubra: perguntas rápidas que mostram documentos, prazo, preço e levam ao pagamento. Indique quando a pessoa não souber qual é o caso.
 - /precos: planos e preços.
-- Plano "Para Você" (pessoa física): a partir de ${reais(p.pf)}, e DECORE e ganho de capital a R$ 299 (você envia o caso e os documentos pela área do cliente), ou o mesmo valor mais R$ 50 com conversa de até 30 minutos em horário marcado.
-- Plano "MEI e Simples": ${reais(p.mei)}, ou ${reais(p.meiHorario)} com horário marcado. Plano "Empresas sob medida": a partir de R$ 599 (parcelamento de dívidas R$ 599, baixa de empresa R$ 699, alteração contratual e abertura R$ 799, regularização de CNPJ inapto R$ 999). Se o contador encontrar muitos anos em atraso, pode haver um valor adicional: a pessoa é avisada antes e só segue se aprovar. Não fale em adicional se ela não perguntar.
+- Plano "Para Você" (pessoa física): a partir de ${reais(p.pf)}, e DECORE e ganho de capital a R$ 299 (você envia o caso e os documentos pela área do cliente).
+- Plano "MEI e Simples": ${reais(p.mei)}. Plano "Empresas sob medida": a partir de R$ 599 (parcelamento de dívidas R$ 599, baixa de empresa R$ 699, alteração contratual e abertura R$ 799, regularização de CNPJ inapto R$ 999). Se o contador encontrar muitos anos em atraso, pode haver um valor adicional: a pessoa é avisada antes e só segue se aprovar. Não fale em adicional se ela não perguntar.
+- Não existe agendamento nem horário marcado: a conversa para entender o caso é grátis e acontece antes do pagamento, aqui no chat ou no WhatsApp. Nunca ofereça horário marcado.
 - A análise é grátis; o pagamento só vem ao contratar, no Pix (5% de desconto) ou no cartão em até 3x sem juros. Há campo para código de crédito ou desconto.
 - Garantia: se a equipe concluir que não consegue resolver o caso, o valor total é devolvido, de forma espontânea, sem a pessoa precisar pedir. Não garante resultado da Receita (restituição, fim de multa). Detalhes nos Termos de Uso.
 - Depois do pagamento: a pessoa recebe acesso à área do cliente, completa o endereço, conta o caso e envia os documentos.

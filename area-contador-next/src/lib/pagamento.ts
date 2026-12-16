@@ -356,25 +356,22 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
     if (cliente?.email) await enviarLinkDeAcesso(admin, cliente.email);
 
     if (notify.anyConfigured() && cliente) {
-      const quando = [cob.appt_date, cob.appt_time].filter(Boolean).join(" às ");
       const valor = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cob.valor_cents || 0) / 100);
       const nomeServico = servico?.name || "atendimento";
-      const proximos = modoCobranca === "sem_agendamento"
-        ? ["Entre na sua área (o link de acesso chega em outro e-mail, sem senha).", "Conte o seu caso e envie os documentos: o prazo começa a contar a partir desse envio.", "Um contador com CRC analisa e entrega o resultado na sua área, com aviso por e-mail."]
-        : [`Seu horário${quando ? " (" + quando + ")" : ""} está reservado.`, "Antes da conversa, entre na sua área (o link de acesso chega em outro e-mail, sem senha) e deixe os documentos à mão.", "Na conversa, o contador resolve o seu caso e entrega o resultado na sua área."];
+      const proximos = ["Entre na sua área (o link de acesso chega em outro e-mail, sem senha).", "Conte o seu caso e envie os documentos: o prazo começa a contar a partir desse envio.", "Um contador com CRC analisa e entrega o resultado na sua área, com aviso por e-mail."];
       const mensagem = `<p style="margin:0 0 14px;">Recebemos o seu pagamento. <strong>Obrigado pela confiança!</strong> Seu pedido está confirmado e nós já estamos cuidando dele.</p>
-        <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 16px;background:#F7F5EF;border-radius:10px;"><tr><td style="padding:14px 16px;">
-          <div style="font-size:12px;color:#758079;">Seu pedido</div>
-          <div style="font-size:16px;font-weight:700;color:#093726;">${nomeServico}</div>
+        <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 16px;background:#FAF6F0;border-radius:16px;"><tr><td style="padding:14px 16px;">
+          <div style="font-size:12px;color:#5E6A65;">Seu pedido</div>
+          <div style="font-size:16px;font-weight:700;color:#0E3B30;">${nomeServico}</div>
           <div style="font-size:13px;color:#5E6A65;margin-top:2px;">Valor pago: ${valor}</div>
         </td></tr></table>
-        <p style="margin:0 0 6px;font-weight:700;color:#093726;">O que acontece agora</p>
+        <p style="margin:0 0 6px;font-weight:700;color:#0E3B30;">O que acontece agora</p>
         <ol style="margin:0 0 16px;padding-left:20px;">${proximos.map((t) => `<li style="margin-bottom:4px;">${t}</li>`).join("")}</ol>
-        <p style="margin:0 0 6px;font-weight:700;color:#093726;">Para a sua tranquilidade</p>
+        <p style="margin:0 0 6px;font-weight:700;color:#0E3B30;">Para a sua tranquilidade</p>
         <p style="margin:0;font-size:13.5px;color:#5E6A65;">A Olá, Contador é um serviço da <strong>HEXX Serviços Digitais Ltda</strong> (CNPJ 62.414.421/0001-16). O atendimento é feito por contadores com CRC ativo, e se não conseguirmos ajudar no seu caso, devolvemos o valor. Qualquer dúvida é só responder este e-mail.</p>`;
       void notify.notifyCliente(
         cliente,
-        modoCobranca === "sem_agendamento" ? "Pagamento confirmado — recebemos seu pedido" : "Pagamento confirmado — seu horário está reservado",
+        "Pagamento confirmado — recebemos seu pedido",
         mensagem,
         { channel: cob.canal_resultado || "email" }
       );
