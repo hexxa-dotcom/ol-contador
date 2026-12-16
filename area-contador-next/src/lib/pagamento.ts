@@ -358,14 +358,20 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
     if (notify.anyConfigured() && cliente) {
       const valor = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cob.valor_cents || 0) / 100);
       const nomeServico = servico?.name || "atendimento";
-      const proximos = ["Entre na sua área (o link de acesso chega em outro e-mail, sem senha).", "Conte o seu caso e envie os documentos: o prazo começa a contar a partir desse envio.", "Um contador com CRC analisa e entrega o resultado na sua área, com aviso por e-mail."];
-      const mensagem = `<p style="margin:0 0 14px;">Recebemos o seu pagamento. <strong>Obrigado pela confiança!</strong> Seu pedido está confirmado e nós já estamos cuidando dele.</p>
+      const proximos = [
+        "Entre na sua área do cliente. O link de acesso chega em outro e-mail, sem precisar de senha.",
+        "Se ainda não enviou, mande os documentos e conte o que aconteceu. É a partir desse envio que o prazo começa a contar.",
+        "Pode relaxar: um contador com CRC vai analisar o seu caso com calma e cuidar de tudo por você.",
+        "Aguarde o prazo combinado. Assim que ficar pronto, avisamos por e-mail e o resultado fica na sua área, para você conferir se o problema foi resolvido.",
+      ];
+      const mensagem = `<p style="margin:0 0 14px;"><strong>Que bom ter você com a gente!</strong> Obrigado por confiar na Olá, Contador. Recebemos o seu pagamento e você está a um passo de resolver o seu problema.</p>
+        <p style="margin:0 0 16px;">Sabemos que esse tipo de assunto tira o sono, e agora ele deixa de ser só seu: a gente assume daqui para frente.</p>
         <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 16px;background:#FAF6F0;border-radius:16px;"><tr><td style="padding:14px 16px;">
           <div style="font-size:12px;color:#5E6A65;">Seu pedido</div>
           <div style="font-size:16px;font-weight:700;color:#0E3B30;">${nomeServico}</div>
           <div style="font-size:13px;color:#5E6A65;margin-top:2px;">Valor pago: ${valor}</div>
         </td></tr></table>
-        <p style="margin:0 0 6px;font-weight:700;color:#0E3B30;">O que acontece agora</p>
+        <p style="margin:0 0 6px;font-weight:700;color:#0E3B30;">Os próximos passos para resolvermos o seu caso</p>
         <ol style="margin:0 0 16px;padding-left:20px;">${proximos.map((t) => `<li style="margin-bottom:4px;">${t}</li>`).join("")}</ol>
         <p style="margin:0 0 6px;font-weight:700;color:#0E3B30;">Para a sua tranquilidade</p>
         <p style="margin:0;font-size:13.5px;color:#5E6A65;">A Olá, Contador é um serviço da <strong>HEXX Serviços Digitais Ltda</strong> (CNPJ 62.414.421/0001-16). O atendimento é feito por contadores com CRC ativo, e se não conseguirmos ajudar no seu caso, devolvemos o valor. Qualquer dúvida é só responder este e-mail.</p>`;
