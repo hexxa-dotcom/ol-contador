@@ -62,3 +62,26 @@
 .bloco summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--pub-line, #e4ddd3); color: var(--pub-green, #0c5446); font-weight: 500; line-height: 1; transition: transform 0.2s ease; }
 .bloco details[open] summary::after { transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { .bloco summary::after { transition: none; } }
+
+/* Estilo visual de 16/12/2026: blocos brancos com sombra, verde-escuro, sem bordas. */
+.pagina { background: #FAF6F0; padding-top: 28px; }
+.barra span { height: 6px; background: #EAE3D8; }
+.barra .cheio { background: #0E3B30; }
+.voltar { color: #0E3B30; }
+.titulo { font-family: inherit; font-size: clamp(1.65rem, 4.5vw, 2.3rem); letter-spacing: -.02em; color: #17201D; }
+.sub { color: #5E6A65; font-size: 15.5px; }
+.opcao { border: 0; border-radius: 22px; padding: 16px; box-shadow: 0 1px 2px rgba(14,59,48,.05), 0 14px 32px -24px rgba(14,59,48,.35); }
+.opcao:hover, .opcao:focus-visible { background: #fff; box-shadow: 0 1px 2px rgba(14,59,48,.05), 0 22px 40px -24px rgba(14,59,48,.45); }
+.icone { border-radius: 14px; width: 46px; height: 46px; background: #E4F2ED; color: #0F6B56; }
+.opcao > svg { color: #5E6A65; }
+.resumo > div { border-radius: 22px; padding: 20px; background: radial-gradient(120% 90% at 100% 0%, rgba(238,100,54,.25), transparent 55%), #0E3B30; }
+.resumo strong { font-family: inherit; letter-spacing: -.03em; }
+.bloco { border: 0; border-radius: 22px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(14,59,48,.05), 0 14px 32px -24px rgba(14,59,48,.35); }
+.bloco li svg { color: #0F6B56; }
+.principal { background: #0E3B30; height: 56px; box-shadow: 0 10px 22px -12px #0E3B30; }
+.principal:hover { background: #155443; }
+.secundario { border-color: #EAE3D8; color: #0E3B30 !important; height: 52px; }
+.agendar { border-color: #EAE3D8; color: #0E3B30 !important; background: #fff; }
+.agendar:hover, .agendar:focus-visible { background: #fff; border-color: #0E3B30; }
+.agendarIcone { color: #0E3B30; }
+.agendarPreco { background: #E4F2ED; color: #0D5847; }

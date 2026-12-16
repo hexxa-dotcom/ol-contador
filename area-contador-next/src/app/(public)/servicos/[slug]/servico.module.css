@@ -1,0 +1,58 @@
+/* Página de cada serviço no estilo de 16/12/2026. */
+.pf { --cor: #0F6B56; --cor-clara: #E4F2ED; --cor-texto: #0D5847; }
+.mei { --cor: #E05A2C; --cor-clara: #FDEBE3; --cor-texto: #B3441D; }
+.emp { --cor: #2C4A8C; --cor-clara: #E7EDF8; --cor-texto: #243F7C; }
+
+.migalhas { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 18px; font-size: 12.5px; color: #CFE0D9; }
+.migalhas a { color: #CFE0D9; text-decoration: none; }
+.migalhas span { color: #fff; font-weight: 600; }
+
+.layout { display: flex; flex-direction: column; gap: 20px; }
+.principal { display: flex; flex-direction: column; gap: 16px; }
+
+.compra { background: #fff; border-radius: 26px; overflow: hidden; box-shadow: var(--sombra); }
+.faixa { background: var(--cor); color: #fff; padding: 18px 20px; display: flex; gap: 12px; align-items: center; position: relative; overflow: hidden; }
+.faixa::after { content: ""; position: absolute; right: -40px; top: -50px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.09); }
+.bola { width: 42px; height: 42px; border-radius: 13px; background: rgba(255,255,255,.16); display: grid; place-items: center; flex: none; }
+.faixa small { display: block; font-size: 12.5px; font-weight: 600; opacity: .82; }
+.faixa strong { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; }
+.compraCorpo { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 16px; }
+
+.preco { background: var(--cor-clara); border-radius: 18px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.apartir { font-size: 12.5px; font-weight: 600; color: var(--cor-texto); }
+.valor { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--cor-texto); margin-top: 2px; }
+.valor small { font-size: 17px; margin-right: 3px; }
+.formas { text-align: right; font-size: 13px; line-height: 1.55; color: var(--texto); }
+.botao { display: flex; justify-content: center; align-items: center; height: 56px; border-radius: 999px; font-weight: 700; font-size: 16px; text-decoration: none; background: var(--cor); color: #fff !important; box-shadow: 0 10px 22px -12px var(--cor); }
+.botaoSec { display: flex; justify-content: center; align-items: center; gap: 8px; height: 50px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; color: var(--cor-texto) !important; border: 1.5px solid var(--linha); }
+.gratis { text-align: center; font-size: 13.5px; color: var(--suave); margin: -6px 0 0; }
+.gratis b { color: var(--texto); }
+.beneficios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--texto); }
+.beneficios li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.beneficios svg { color: var(--cor); flex: none; margin-top: 1px; }
+.beneficios a { color: var(--cor-texto); font-weight: 700; }
+
+.titulo { font-size: 18px; font-weight: 800; margin: 0 0 12px; color: var(--texto); }
+.tituloFora { font-size: 20px; font-weight: 800; margin: 8px 0 12px; color: var(--texto); text-align: center; }
+.texto { font-size: 15px; line-height: 1.6; color: var(--suave); margin: 0 0 12px; }
+.link { color: var(--cor-texto); font-weight: 700; }
+.indicado { margin: 0; background: var(--cor-clara); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: var(--texto); }
+.checks, .docs, .etapas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.checks li { display: flex; gap: 11px; font-size: 15px; line-height: 1.45; color: var(--texto); }
+.checks li i { width: 22px; height: 22px; border-radius: 50%; background: var(--cor-clara); color: var(--cor); display: grid; place-items: center; flex: none; margin-top: 1px; }
+.docs li { display: flex; gap: 11px; align-items: flex-start; font-size: 15px; line-height: 1.45; background: var(--creme); border-radius: 14px; padding: 12px 14px; }
+.docs svg { color: var(--cor); flex: none; margin-top: 1px; }
+.etapas li { display: flex; gap: 12px; align-items: flex-start; }
+.etapas li i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; background: var(--cor); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13.5px; flex: none; }
+.etapas b { display: block; font-size: 15.5px; color: var(--texto); }
+.etapas span { display: block; font-size: 14.5px; line-height: 1.5; color: var(--suave); margin-top: 2px; }
+.relacionados a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 2px; font-size: 15px; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--linha); }
+.relacionados a:last-child { border-bottom: 0; }
+.relacionados a span:last-child { font-weight: 700; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+@media (min-width: 961px) {
+  .layout { flex-direction: row-reverse; align-items: flex-start; gap: 24px; }
+  .lateral { width: 380px; flex: none; position: sticky; top: 96px; }
+  .principal { flex: 1; min-width: 0; }
+}
+.unico { white-space: nowrap; font-size: 11.5px; font-weight: 600; color: var(--cor-texto); opacity: .8; margin-top: 4px; }

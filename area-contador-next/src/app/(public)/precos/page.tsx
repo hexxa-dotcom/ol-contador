@@ -1,13 +1,11 @@
 import { textoCobertura } from "@/lib/cobertura";
-import Link from "next/link";
+import { SERVICOS } from "@/lib/servicos";
 import { adminClient } from "@/lib/supabase/admin";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
-import { AbrirChat } from "@/components/chat-site";
 import { FaqAccordion } from "../faq-accordion";
-import { PricingGrid } from "./pricing-grid";
-import { PassosComoFunciona } from "./passos-como-funciona";
-import { ShieldCheck, ArrowRight } from "lucide-react";
-import styles from "./precos.module.css";
+import { EscolhaDePerfil } from "./escolha-de-perfil";
+import { itensDaLista } from "./itens-da-lista";
+import { TopoEscuro, ClaraEGarantias, SecaoTopo, ChamadaFinal, visual } from "../blocos";
 
 export const revalidate = 600; // Cache ISR com revalidação em segundo plano a cada 10 minutos
 
@@ -17,12 +15,15 @@ function formatReais(cents: number): string {
 
 function faqList(consultaCents: number) {
   return [
+    { p: "O valor é mensal?", r: "Não. Você paga uma vez pelo atendimento que contratar e pronto: sem mensalidade e sem fidelidade. Se precisar de novo no futuro, contrata de novo." },
+    { p: "Além do serviço, vou pagar mais alguma coisa?", r: "Só o que é do governo, se houver: impostos, multas e juros em atraso, pagos direto por guia em seu nome, e taxas de Junta ou cartório nos casos de empresa. A gente mostra esses valores antes, junto com o nosso, e nada é feito sem você aprovar." },
     { p: "Preciso entender de imposto para ser atendido?", r: 'Não. Você conta o que aconteceu com as suas palavras — "recebi uma carta assustadora", "vendi meu carro", "não declarei ano passado" — e anexa o que tiver. Traduzir a burocracia é o nosso trabalho, não o seu.' },
     { p: "O que é o relatório do atendimento?", r: "É um PDF assinado por contador com registro CRC dizendo o que aconteceu, o que foi feito e o que vem agora — como uma receita médica, só que do seu imposto. Fica guardado na sua área do cliente para baixar quando quiser." },
     { p: "O que o valor cobre?", r: `${textoCobertura()} Nos anos extras de imposto de renda, o desconto é de 20%.` },
-    { p: "Como funciona o pagamento?", r: `Preço fixo, combinado antes, pago na hora de contratar — no Pix (com 5% de desconto) ou no cartão, em até 3x. Sem mensalidade e sem fidelidade: você paga pelo atendimento que usar. No plano Empresas sob medida, o valor de referência é ${formatReais(consultaCents)}, fechado por escrito antes de qualquer execução.` },
-    { p: "Não sei qual serviço do plano 'Empresas sob medida' é o meu — preciso pagar pra descobrir?", r: "Não. Pergunte no chat do site: a gente indica o serviço antes de qualquer cobrança. A análise do seu caso é feita depois da contratação." },
+    { p: "Como funciona o pagamento?", r: `Preço fixo, combinado antes, pago na hora de contratar — no Pix (com 5% de desconto) ou no cartão, em até 3x. Sem mensalidade e sem fidelidade: você paga pelo atendimento que usar. Nos serviços de empresa, o valor parte de ${formatReais(consultaCents)} e é fechado por escrito antes de qualquer execução.` },
+    { p: "Não sei qual serviço de empresa é o meu — preciso pagar pra descobrir?", r: "Não. Pergunte no chat do site: a gente indica o serviço antes de qualquer cobrança. A análise do seu caso é grátis, antes de qualquer pagamento." },
     { p: "Em quanto tempo meu caso é resolvido?", r: "Para pessoa física e MEI, em até 48 horas úteis, contadas do envio dos documentos. Casos de empresas que dependem de órgãos públicos levam até 5 dias úteis ou mais; o prazo aparece na página do serviço. E você não fica no escuro: pela área do cliente acompanha cada etapa, do pré-atendimento ao relatório entregue." },
+    { p: "E se vocês não conseguirem resolver o meu caso?", r: "Se a nossa equipe concluir que não consegue resolver, devolvemos o valor total que você pagou. A devolução é espontânea: a gente avisa e devolve, sem você precisar pedir. A garantia completa está nos Termos de Uso." },
     { p: "E se eu ficar com dúvida depois?", r: "Você tem retorno grátis em até 7 dias após o atendimento. E como os próximos passos ficam por escrito no relatório, você não depende da memória — nem da nossa, nem da sua." },
     { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), e a equipe é a mesma." },
   ];
@@ -37,7 +38,7 @@ async function precoDe(id: string, fallbackCents: number): Promise<number> {
 
 async function precos() {
   const [pf, pj, consulta] = await Promise.all([
-    precoDe("pf", 19900),
+    precoDe("pf", 24900),
     precoDe("pj-atendimento", 34900),
     precoDe("consulta", 79900),
   ]);
@@ -55,7 +56,7 @@ export async function generateMetadata() {
 
 export default async function PrecosPage() {
   const { pf, pj, consulta } = await precos();
-  const FAQ = faqList(consulta);
+  const FAQ = faqList(Math.min(...SERVICOS.filter((s) => s.categorySlug === "pequenas-empresas").map((s) => s.priceCents)));
   const JSON_LD_FAQ = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -70,67 +71,35 @@ export default async function PrecosPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD_FAQ) }} />
       <SiteHeader active="precos" />
-      <main className={styles.mainWrapper}>
-        <div className={styles.container}>
-          <div className={styles.precosTopo}>
-            <h1 className={styles.passosMainTitle}>Preços por atendimento</h1>
-            <p>Sem mensalidade. Escolha o seu perfil e veja o valor antes de pagar.</p>
+      <main className={visual.pagina}>
+        <TopoEscuro
+          selo="Contadores com CRC ativo"
+          titulo={<>Resolva com a Receita <em>sem sair de casa</em></>}
+          sub="Escolha o seu caso. A análise é grátis e você vê o valor antes de pagar."
+        />
+
+        <div className={visual.conteudo}>
+          <EscolhaDePerfil
+            pf={itensDaLista(SERVICOS, "pessoa-fisica")}
+            mei={itensDaLista(SERVICOS, "mei", pj)}
+            emp={itensDaLista(SERVICOS, "pequenas-empresas")}
+          />
+          <div style={{ marginTop: 20 }}>
+            <ClaraEGarantias contexto="Está na página de preços e quer a análise grátis do caso." />
           </div>
+        </div>
 
-          <PricingGrid pfCents={pf} pjCents={pj} consultaCents={consulta} />
-
-          <PassosComoFunciona />
-
-          {/* CARD DE SEGURANÇA / QUALQUER PENDÊNCIA FISCAL */}
-          <div className={styles.duvidaCasoCard}>
-            <div className={styles.duvidaCasoIconWrap}>
-              <ShieldCheck size={28} />
-            </div>
-            <div className={styles.duvidaCasoContent}>
-              <h3>Não encontrou sua pendência específica nos exemplos acima?</h3>
-              <p>
-                Nossa equipe de contadores cuida de <b>qualquer tipo de caso fiscal</b> com a Receita Federal, CPF ou CNPJ. Mesmo que a sua situação seja atípica ou complexa, basta escolher o plano e descrever o que aconteceu na hora de contratar.
-              </p>
-              <div className={styles.duvidaCasoRodape}>
-                <Link href="/descubra" className={styles.duvidaEmailLink} style={{ color: "#EE5F3A", fontWeight: 700 }}>
-                  Descubra o que você precisa &rarr;
-                </Link>
-                <span className={styles.duvidaDivisor}>·</span>
-                <Link href="/servicos" className={styles.duvidaEmailLink} style={{ color: "#EE5F3A", fontWeight: 700 }}>
-                  Ver catálogo de serviços específicos &rarr;
-                </Link>
-                <span className={styles.duvidaDivisor}>·</span>
-                <AbrirChat className={styles.duvidaEmailLink} contexto="Está na página de preços com dúvida sobre o caso.">Tirar dúvida no chat &rarr;</AbrirChat>
-              </div>
-            </div>
-          </div>
-
-          {/* FAQ */}
-          <section className={styles.faqSection}>
-            <div className={styles.faqHeader}>
-              <h2 className={styles.faqTitle}>Perguntas de quem chegou até aqui</h2>
-              <p className={styles.faqSub}>Tire suas dúvidas antes de contratar</p>
-            </div>
+        <div className={visual.conteudoBaixo}>
+          <section className={visual.secao}>
+            <SecaoTopo titulo="Perguntas de quem chegou até aqui" sub="Tire suas dúvidas antes de contratar" />
             <FaqAccordion faqList={FAQ} />
           </section>
-
-          {/* CTA FINAL */}
-          <section className={styles.ctaFinal}>
-            <h2 className={styles.ctaTitle}>Quanto custa continuar adiando isso?</h2>
-            <p className={styles.ctaDesc}>
-              Multa e juros da Receita não esperam. Um atendimento com preço fixo resolve — e você sai com o caminho por escrito.
-            </p>
-            <div className={styles.ctaActions}>
-              <a className={styles.btnCtaMain} href="#planos">
-                <span>Escolher meu atendimento</span>
-                <ArrowRight size={20} />
-              </a>
-              <div className={styles.ctaSubLink}>
-                ou <AbrirChat contexto="Quer um orçamento sob demanda." equipe>peça um orçamento sob demanda</AbrirChat>
-              </div>
-            </div>
-          </section>
-
+          <ChamadaFinal
+            titulo="Quanto custa continuar adiando isso?"
+            sub="Multa e juros da Receita não esperam. Com preço fechado antes, você resolve e sai com o caminho por escrito."
+            botao="Escolher meu atendimento"
+            href="#planos"
+          />
         </div>
       </main>
       <SiteFooter />

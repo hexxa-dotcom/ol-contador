@@ -10,12 +10,13 @@ import { InstalarApp } from "@/components/instalar-app";
 import { FaixaHexx } from "@/components/faixa-hexx";
 import { AbrirChat, ChatSite } from "@/components/chat-site";
 import { HEXX_SITE, OLA_EMAIL } from "@/lib/contato";
+import r from "./rodape.module.css";
 
 const CHAVE_SESSAO = "oc_funil_sessao";
 
 // Onde a pessoa está pagando, preenchendo dados ou lendo texto legal não entra
 // propaganda: a faixa da Hexx só aparece nas páginas de conteúdo e vitrine.
-const PAGINAS_COM_FAIXA_HEXX = ["/precos", "/servicos", "/blog", "/radar"];
+const PAGINAS_COM_FAIXA_HEXX = ["/precos", "/servicos", "/blog"];
 
 export function useFunilSessao(): string {
   const [sessao, setSessao] = useState("");
@@ -145,9 +146,6 @@ export function SiteHeader({
             <Link className="public-lk" href="/servicos" aria-current={active === "servicos" ? "page" : undefined}>
               Serviços
             </Link>
-            <Link className="public-lk" href="/radar" aria-current={active === "radar" ? "page" : undefined}>
-              Radar Fiscal
-            </Link>
             <Link className="public-lk" href="/blog" aria-current={active === "blog" ? "page" : undefined}>
               Blog
             </Link>
@@ -205,13 +203,6 @@ export function SiteHeader({
                 onClick={() => setMenuMobileAberto(false)}
               >
                 <span>Preços</span>
-              </Link>
-              <Link 
-                className={`public-mobile-lk ${active === "radar" ? "active" : ""}`} 
-                href="/radar" 
-                onClick={() => setMenuMobileAberto(false)}
-              >
-                <span>Radar Fiscal</span>
               </Link>
               <Link 
                 className={`public-mobile-lk ${active === "blog" ? "active" : ""}`} 
@@ -321,21 +312,26 @@ function EntrarMenu() {
 function RodapeEnxuto() {
   return (
     <>
-      <footer className="public-rodape-enxuto">
-        <div className="rodape-assinatura">
-          <span>Olá, Contador é um serviço da</span>
-          <Image src="/marcas/hexx.svg" alt="Hexx" width={92} height={21} />
+      <footer className={r.enxuto}>
+        <div className={r.enxutoDentro}>
+          <Link href="/" className={r.enxutoLogo} aria-label="Olá, Contador">
+            <Image src="/logo-light.svg" alt="" width={30} height={30} />
+            <span>Olá<i>,</i> Contador<i>.</i></span>
+          </Link>
+          <div className={r.enxutoAcoes}>
+            <AbrirChat className={r.botao}><MessageCircle size={17} aria-hidden="true" /> Falar com a Clara</AbrirChat>
+            <a className={r.botaoSec} href={`mailto:${OLA_EMAIL}`}><Mail size={17} aria-hidden="true" /> {OLA_EMAIL}</a>
+          </div>
         </div>
-        <p className="rodape-empresa">
-          <b>HEXX SERVIÇOS DIGITAIS LTDA</b>
-          <span>CNPJ 62.414.421/0001-16</span>
-        </p>
-        <nav aria-label="Links do rodapé">
-          <a href="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
-          <a href="/privacidade" target="_blank" rel="noopener noreferrer">Privacidade</a>
-          <AbrirChat className="rodape-pilula"><MessageCircle size={15} aria-hidden="true" /> Falar no chat</AbrirChat>
-          <a href={`mailto:${OLA_EMAIL}`}><Mail size={15} aria-hidden="true" /> {OLA_EMAIL}</a>
-        </nav>
+        <div className={r.base}>
+          <a className={r.hexx} href={HEXX_SITE} target="_blank" rel="noopener noreferrer">
+            um serviço da <Image src="/marcas/hexx.svg" alt="Hexx" width={62} height={14} />
+          </a>
+          <span>© {new Date().getFullYear()} HEXX Serviços Digitais Ltda · CNPJ 62.414.421/0001-16</span>
+          <span className={r.legais}>
+            <a href="/termos" target="_blank" rel="noopener noreferrer">Termos</a> · <a href="/privacidade" target="_blank" rel="noopener noreferrer">Privacidade</a>
+          </span>
+        </div>
       </footer>
       <ChatSite />
     </>
@@ -349,99 +345,65 @@ export function SiteFooter({ enxuto = false }: { enxuto?: boolean } = {}) {
   return (
     <>
     {mostrarFaixaHexx && <FaixaHexx />}
-    <footer className="public-footer-dark">
-      <div className="public-rodape-grid">
-        {/* COLUNA 1: MARCA */}
-        <div className="public-rodape-brand-col">
-          <div className="public-brand" style={{ marginBottom: "12px" }}>
-            <Image src="/logo-light.svg" alt="Olá, Contador" width={28} height={29} />
-            <span style={{ color: "#FFFFFF", fontSize: "18px" }}>
-              Olá<i>,</i> Contador<i>.</i>
-            </span>
+    <footer className={r.rodape}>
+      <div className={r.dentro}>
+        <div className={r.marca}>
+          <div className={r.logo}>
+            <Image src="/logo-light.svg" alt="" width={30} height={31} />
+            <span>Olá<i>,</i> Contador<i>.</i></span>
           </div>
-          <p className="public-rodape-desc">
-            Atendimento contábil sob demanda com contadores de verdade. Sem mensalidade, sem surpresa.
-          </p>
-          <span className="public-rodape-crc-text">
-            Atendimento 100% online em todo o Brasil
-          </span>
-          <a className="public-rodape-hexx" href={HEXX_SITE} target="_blank" rel="noopener noreferrer">
-            Um serviço da <b>Hexx Contabilidade Digital</b>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          <a
-            href="https://instagram.com/olacontador"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="public-rodape-social-link"
-            aria-label="Instagram da Olá, Contador"
-            style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginTop: "12px" }}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-            </svg>
-            <span>@olacontador</span>
-          </a>
+          <p>Contador de verdade para resolver o seu caso com a Receita, 100% online e sem mensalidade.</p>
+          <div className={r.acoes}>
+            <AbrirChat className={r.botao}><MessageCircle size={17} aria-hidden="true" /> Falar com a Clara</AbrirChat>
+            <InstalarApp className={r.botaoSec} />
+          </div>
+          <ul className={r.selos}>
+            <li><ShieldCheck size={15} aria-hidden="true" /> Contadores com CRC ativo</li>
+            <li><ShieldCheck size={15} aria-hidden="true" /> Não resolveu, devolvemos</li>
+          </ul>
+        </div>
+
+        <nav className={r.colunas} aria-label="Links do rodapé">
           <div>
-            <InstalarApp className="public-instalar-rodape" />
+            <h4>Pessoa física</h4>
+            <Link href="/servicos/malha-fina-imposto-de-renda">Malha fina</Link>
+            <Link href="/servicos/regularizar-cpf-suspenso-pendente">Regularizar CPF</Link>
+            <Link href="/servicos/decore-contador-declaracao-renda">DECORE</Link>
+            <Link href="/servicos/ganho-de-capital-gcap-imoveis">Ganho de capital</Link>
+            <Link href="/servicos/carne-leao-autonomos-exterior">Carnê-leão</Link>
           </div>
-        </div>
-
-        {/* COLUNA 2: PESSOA FÍSICA (SEO & Links Diretos) */}
-        <div className="public-rodape-col-servicos">
-          <h4 className="public-rodape-heading">Para Você (PF)</h4>
-          <ul className="public-rodape-links">
-            <li><Link href="/servicos/decore-contador-declaracao-renda">Emissão de DECORE</Link></li>
-            <li><Link href="/servicos/regularizar-cpf-suspenso-pendente">Regularizar CPF</Link></li>
-            <li><Link href="/servicos/malha-fina-imposto-de-renda">Malha Fina IRPF</Link></li>
-            <li><Link href="/servicos/ganho-de-capital-gcap-imoveis">Ganho de Capital (GCAP)</Link></li>
-            <li><Link href="/servicos/carne-leao-autonomos-exterior">Carnê-Leão Mensal</Link></li>
-            <li><Link href="/servicos" style={{ color: "#EE5F3A", fontWeight: 600 }}>Ver todos para PF →</Link></li>
-          </ul>
-        </div>
-
-        {/* COLUNA 3: MEI & EMPRESAS (SEO & Links Diretos) */}
-        <div className="public-rodape-col-servicos">
-          <h4 className="public-rodape-heading">MEI e Empresas</h4>
-          <ul className="public-rodape-links">
-            <li><Link href="/servicos/regularizacao-mei-das-atrasado">Regularizar MEI & DAS</Link></li>
-            <li><Link href="/servicos/baixa-cancelamento-cnpj-mei">Baixa de CNPJ MEI</Link></li>
-            <li><Link href="/servicos/declaracao-anual-dasn-simei-atrasada">Declaração Anual MEI (DASN)</Link></li>
-            <li><Link href="/servicos/desenquadramento-mei-para-microempresa">Desenquadramento de MEI</Link></li>
-            <li><Link href="/servicos/certidoes-negativas-cnd-mei">Certidões Negativas do MEI</Link></li>
-            <li><a href={HEXX_SITE} target="_blank" rel="noopener noreferrer">Contabilidade mensal (Hexx) ↗</a></li>
-            <li><Link href="/servicos" style={{ color: "#EE5F3A", fontWeight: 600 }}>Ver todos para Empresas →</Link></li>
-          </ul>
-        </div>
-
-        {/* COLUNA 4: INSTITUCIONAL & CONTATO */}
-        <div className="public-rodape-col-institucional">
-          <h4 className="public-rodape-heading">Institucional</h4>
-          <ul className="public-rodape-links">
-            <li><Link href="/servicos">Catálogo de Serviços</Link></li>
-            <li><Link href="/blog">Blog & Guias Fiscais</Link></li>
-            <li><Link href="/radar">Radar Fiscal</Link></li>
-            <li><Link href="/validar-relatorio">Validar Relatório</Link></li>
-            <li><Link href="/termos">Termos de Uso</Link></li>
-            <li><Link href="/login">Área do Cliente</Link></li>
-            <li style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-              <AbrirChat className="public-rodape-email-link public-rodape-chat">Falar no chat</AbrirChat>
-            </li>
-            <li>
-              <a href={`mailto:${OLA_EMAIL}`} className="public-rodape-email-link">{OLA_EMAIL}</a>
-            </li>
-          </ul>
-        </div>
+          <div>
+            <h4>MEI e empresa</h4>
+            <Link href="/servicos/regularizacao-mei-das-atrasado">Regularizar MEI</Link>
+            <Link href="/servicos/declaracao-anual-dasn-simei-atrasada">Declaração anual</Link>
+            <Link href="/servicos/baixa-cancelamento-cnpj-mei">Fechar o MEI</Link>
+            <Link href="/servicos/regularizacao-cnpj-inapto-omissao">CNPJ inapto</Link>
+            <Link href="/servicos">Todos os serviços</Link>
+          </div>
+          <div>
+            <h4>Olá, Contador</h4>
+            <Link href="/precos">Preços</Link>
+            <Link href="/blog">Blog</Link>
+            <Link href="/validar-relatorio">Validar relatório</Link>
+            <Link href="/login">Área do cliente</Link>
+            <Link href="/termos">Termos de uso</Link>
+          </div>
+          <div className={r.contato}>
+            <h4>Contato</h4>
+            <a href={`mailto:${OLA_EMAIL}`}>{OLA_EMAIL}</a>
+            <a href="https://instagram.com/olacontador" target="_blank" rel="noopener noreferrer">@olacontador no Instagram</a>
+            <a href={HEXX_SITE} target="_blank" rel="noopener noreferrer">Contabilidade mensal na Hexx <ArrowUpRight size={13} aria-hidden="true" /></a>
+          </div>
+        </nav>
       </div>
 
-      {/* LINHA BASE */}
-      <div className="public-rodape-base">
-        <span>
-          © {new Date().getFullYear()} Olá, Contador · HEXX SERVIÇOS DIGITAIS LTDA · CNPJ 62.414.421/0001-16
-        </span>
-        <span>Atendimento com garantia e preço fixo</span>
+      <div className={r.base}>
+        <a className={r.hexx} href={HEXX_SITE} target="_blank" rel="noopener noreferrer">
+          <span>um serviço da</span>
+          <Image src="/marcas/hexx.svg" alt="Hexx" width={70} height={16} />
+        </a>
+        <span>© {new Date().getFullYear()} HEXX Serviços Digitais Ltda · CNPJ 62.414.421/0001-16</span>
+        <span className={r.legais}><Link href="/termos">Termos</Link> · <Link href="/privacidade">Privacidade</Link></span>
       </div>
     </footer>
     <ChatSite />

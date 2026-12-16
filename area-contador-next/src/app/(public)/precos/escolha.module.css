@@ -1,0 +1,188 @@
+/* Cards de preço com escolha do perfil (16/12/2026). Cores e topo vêm de visual.module.css. */
+
+.pf { --cor: #0F6B56; --cor-clara: #E4F2ED; --cor-texto: #0D5847; }
+.mei { --cor: #E05A2C; --cor-clara: #FDEBE3; --cor-texto: #B3441D; }
+.emp { --cor: #2C4A8C; --cor-clara: #E7EDF8; --cor-texto: #243F7C; }
+
+/* Escolha do perfil */
+.abas, .grade { --linha: #EAE3D8; --texto: #17201D; --suave: #5E6A65; --sombra: 0 1px 2px rgba(14,59,48,.05), 0 18px 40px -24px rgba(14,59,48,.35); }
+.abas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #fff;
+  padding: 6px;
+  border-radius: 22px;
+  box-shadow: var(--sombra);
+  position: sticky;
+  top: 84px;
+  z-index: 5;
+}
+.aba {
+  border: 0;
+  background: transparent;
+  border-radius: 17px;
+  padding: 11px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--suave);
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.bola {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--cor-clara);
+  color: var(--cor);
+  display: grid;
+  place-items: center;
+}
+.aba.ativa { background: var(--cor); color: #fff; }
+.aba.ativa .bola { background: rgba(255, 255, 255, .18); color: #fff; }
+
+.grade { margin-top: 16px; }
+.card {
+  background: #fff;
+  border-radius: 26px;
+  overflow: hidden;
+  display: none;
+  box-shadow: var(--sombra);
+}
+.card.ativa { display: block; }
+
+.faixa {
+  background: var(--cor);
+  color: #fff;
+  padding: 20px 22px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.faixa::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -50px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .09);
+}
+.bolaFaixa {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .16);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.faixa small { display: block; font-size: 12.5px; font-weight: 600; opacity: .82; }
+.faixa strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+
+.corpo { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 18px; }
+
+.praVoce p { font-size: 12.5px; font-weight: 700; color: var(--suave); margin: 0 0 6px; }
+.praVoce ul { list-style: none; margin: 0; padding: 0; }
+.praVoce li { display: flex; gap: 11px; align-items: center; font-size: 15.5px; font-weight: 500; padding: 5px 0; }
+.praVoce li i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cor-clara);
+  color: var(--cor);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.preco {
+  background: var(--cor-clara);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+.apartir { font-size: 12.5px; font-weight: 600; color: var(--cor-texto); }
+.valor { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--cor-texto); margin-top: 2px; }
+.valor small { font-size: 17px; margin-right: 3px; }
+.formas { text-align: right; font-size: 13px; line-height: 1.55; color: var(--texto); }
+.formas b { font-weight: 800; }
+
+.botao {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 56px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  background: var(--cor);
+  color: #fff !important;
+  box-shadow: 0 10px 22px -12px var(--cor);
+  transition: transform .15s, filter .15s;
+}
+.botao:hover { filter: brightness(1.06); }
+.botao:active { transform: scale(.98); }
+.gratis { text-align: center; font-size: 13.5px; color: var(--suave); margin: -6px 0 0; }
+.gratis b { color: var(--texto); }
+
+.detalhes { border-top: 1px solid var(--linha); padding-top: 16px; }
+.detalhes summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+.detalhes summary::-webkit-details-marker { display: none; }
+.detalhes summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-3px);
+  margin-right: 4px;
+}
+.detalhes[open] summary::after { transform: rotate(225deg) translateY(-1px); }
+.lista { margin-top: 8px; }
+.lista a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 2px;
+  font-size: 15px;
+  color: var(--texto);
+  text-decoration: none;
+  border-bottom: 1px solid var(--linha);
+}
+.lista a span:last-child { font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.lista a span:last-child svg { color: var(--suave); }
+.lista a:hover span:first-child { color: var(--cor-texto); }
+.obs { font-size: 12.5px; color: var(--suave); padding-top: 12px; line-height: 1.5; margin: 0; }
+
+
+@media (min-width: 861px) {
+  .abas { display: none; }
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 0; align-items: start; }
+  .card { display: block; }
+}
+
+/* 16/12: clientes perguntaram se o valor era mensal. */
+.unico { white-space: nowrap; font-size: 11.5px; font-weight: 600; color: var(--cor-texto); opacity: .8; margin-top: 4px; }

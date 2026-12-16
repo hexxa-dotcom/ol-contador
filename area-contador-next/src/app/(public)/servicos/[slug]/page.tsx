@@ -9,25 +9,10 @@ import {
 } from "@/lib/servicos";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { LeadForm } from "@/components/lead-form";
-import { ServicoFaqAccordion } from "./servico-faq";
-import { 
-  ShieldCheck, 
-  Clock, 
-  FileCheck2, 
-  CheckCircle2, 
-  ArrowRight, 
-  ChevronRight, 
-  FileText, 
-  Info,
-  Lock,
-  RefreshCcw,
-  CalendarCheck,
-  User,
-  Store,
-  Building2,
-  FolderOpen
-} from "lucide-react";
-import styles from "../servicos.module.css";
+import { ShieldCheck, Clock, FileCheck2, ChevronRight, FileText, RefreshCcw, CalendarCheck, User, Store, Building2, Check } from "lucide-react";
+import { FaqAccordion } from "../../faq-accordion";
+import { TopoEscuro, ClaraBloco, visual as v } from "../../blocos";
+import s from "./servico.module.css";
 import { descricaoBusca } from "@/lib/seo";
 
 interface Props {
@@ -87,9 +72,6 @@ export default async function ServicoDetailPage({ params }: Props) {
 
   const related = getRelatedServicos(servico.slug, 3);
   const pageUrl = `https://www.olacontador.com.br/servicos/${servico.slug}`;
-
-  const money = (cents: number) => 
-    new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(cents / 100);
 
   // Triple Schema.org Graph
   const jsonLd = {
@@ -163,23 +145,13 @@ export default async function ServicoDetailPage({ params }: Props) {
     ],
   };
 
-  const getCategoryClass = (catSlug: string) => {
-    switch (catSlug) {
-      case "pessoa-fisica": return styles.catPF;
-      case "mei": return styles.catMEI;
-      case "pequenas-empresas": return styles.catEmpresas;
-      default: return "";
-    }
-  };
-
-  const getCategoryIcon = (catSlug: string) => {
-    switch (catSlug) {
-      case "pessoa-fisica": return <User size={14} />;
-      case "mei": return <Store size={14} />;
-      case "pequenas-empresas": return <Building2 size={14} />;
-      default: return null;
-    }
-  };
+  const perfil = servico.categorySlug === "pessoa-fisica" ? s.pf : servico.categorySlug === "mei" ? s.mei : s.emp;
+  const IconePerfil = servico.categorySlug === "pessoa-fisica" ? User : servico.categorySlug === "mei" ? Store : Building2;
+  const nomePerfil = servico.categorySlug === "pessoa-fisica" ? "Pessoa física" : servico.categorySlug === "mei" ? "MEI" : "Empresa";
+  const isSobDemanda = servico.categorySlug === "pequenas-empresas";
+  const targetPlano = servico.serviceParam || (isSobDemanda ? "sob-demanda" : servico.categorySlug === "mei" ? "pj" : "pf");
+  const reais = (c: number) => (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  const hrefContratar = `/agendar?plano=${targetPlano}&caso=${servico.slug}`;
 
   return (
     <>
@@ -187,237 +159,115 @@ export default async function ServicoDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <SiteHeader active="precos" />
+      <SiteHeader active="servicos" />
 
-      <main className={styles.mainWrapper}>
-        <div className={styles.singleContainer}>
-          {/* BREADCRUMBS */}
-          <nav className={styles.singleBreadcrumbs} aria-label="Navegação">
-            <Link href="/">Início</Link>
-            <ChevronRight size={13} />
-            <Link href="/servicos">Serviços</Link>
-            <ChevronRight size={13} />
-            <span style={{ color: "#0F172A", fontWeight: 600 }}>{servico.shortTitle}</span>
+      <main className={`${v.pagina} ${perfil}`}>
+        <TopoEscuro
+          selo={nomePerfil}
+          titulo={servico.title}
+          sub={servico.subtitle}
+        >
+          <nav className={s.migalhas} aria-label="Navegação">
+            <Link href="/">Início</Link> <ChevronRight size={12} /> <Link href="/servicos">Serviços</Link> <ChevronRight size={12} /> <span>{servico.shortTitle}</span>
           </nav>
+        </TopoEscuro>
 
-          {/* LAYOUT PRINCIPAL (CONTEÚDO + SIDEBAR) */}
-          <div className={styles.singleLayout}>
-            
-            {/* CONTEÚDO PRINCIPAL (ESQUERDA) */}
-            <div className={styles.singleMainContent}>
-              <header className={styles.singleHeader}>
-                <div className={styles.singleBadgesRow}>
-                  <span className={`${styles.categoryTag} ${getCategoryClass(servico.categorySlug)}`}>
-                    {getCategoryIcon(servico.categorySlug)}
-                    {servico.category}
-                  </span>
-                  <span className={styles.badgeTag}>{servico.badge}</span>
+        <div className={v.conteudo}>
+          <div className={s.layout}>
+            <aside className={s.lateral}>
+              <div className={s.compra}>
+                <div className={s.faixa}>
+                  <span className={s.bola}><IconePerfil size={20} /></span>
+                  <div><small>{nomePerfil}</small><strong>{servico.shortTitle}</strong></div>
                 </div>
-
-                <h1 className={styles.singleTitle}>{servico.title}</h1>
-                <p className={styles.singleSubtitle}>{servico.subtitle}</p>
-              </header>
-
-              {/* SEÇÃO 1: SOBRE O ATENDIMENTO */}
-              <section className={styles.contentBlock}>
-                <h2 className={styles.sectionHeading}>
-                  <Info size={20} style={{ color: "#0c5446" }} />
-                  Sobre este Atendimento
-                </h2>
-                <p className={styles.sectionParagraph}>{servico.description}</p>
-                {servico.guia && (
-                  <p className={styles.sectionParagraph}>
-                    <Link href={servico.guia.href} style={{ color: "#0c5446", fontWeight: 700, textDecoration: "underline" }}>{servico.guia.label} →</Link>
-                  </p>
-                )}
-                <div style={{ background: "#F1F5F9", padding: "14px 18px", borderRadius: "12px", fontSize: "14px", color: "#334155" }}>
-                  <strong>Indicado para:</strong> {servico.publicoAlvo}
-                </div>
-              </section>
-
-              {/* SEÇÃO 2: O QUE ESTÁ INCLUSO */}
-              <section className={styles.contentBlock}>
-                <h2 className={styles.sectionHeading}>
-                  <CheckCircle2 size={20} style={{ color: "#0c5446" }} />
-                  O que está incluso no serviço
-                </h2>
-                <div className={styles.inclusoBox}>
-                  <ul className={styles.inclusoList}>
-                    {servico.oQueEstaIncluso.map((item, index) => (
-                      <li key={index} className={styles.inclusoItem}>
-                        <CheckCircle2 size={18} className={styles.inclusoIcon} />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
-
-              {/* SEÇÃO 3: DOCUMENTOS NECESSÁRIOS */}
-              <section className={styles.contentBlock}>
-                <h2 className={styles.sectionHeading}>
-                  <FolderOpen size={20} style={{ color: "#0c5446" }} />
-                  Documentos necessários
-                </h2>
-                <div className={styles.documentosBox}>
-                  <ul className={styles.documentosList}>
-                    {servico.documentosNecessarios.map((doc, index) => (
-                      <li key={index} className={styles.documentoItem}>
-                        <FileText size={18} className={styles.documentoIcon} />
-                        <span>{doc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
-
-              {/* SEÇÃO 4: PASSO A PASSO */}
-              <section className={styles.contentBlock}>
-                <h2 className={styles.sectionHeading}>
-                  <Clock size={20} style={{ color: "#0c5446" }} />
-                  Como funciona o atendimento
-                </h2>
-                <div className={styles.timelineWrapper}>
-                  {servico.passoAPasso.map((p, index) => (
-                    <div key={index} className={styles.timelineStep}>
-                      <div className={styles.stepNumber}>{p.passo}</div>
-                      <div className={styles.stepContent}>
-                        <div className={styles.stepTitle}>{p.titulo}</div>
-                        <div className={styles.stepDesc}>{p.descricao}</div>
-                      </div>
+                <div className={s.compraCorpo}>
+                  <div className={s.preco}>
+                    <div>
+                      <div className={s.apartir}>{isSobDemanda ? "a partir de" : "valor fechado"}</div>
+                      <div className={s.valor}><small>R$</small>{reais(servico.priceCents)}</div>
+                      <div className={s.unico}>pagamento único</div>
                     </div>
-                  ))}
+                    <div className={s.formas}>
+                      <b>3x de R$ {reais(Math.round(servico.priceCents / 3))}</b><br />
+                      ou <b>R$ {reais(Math.round(servico.priceCents * 0.95))}</b> no Pix
+                    </div>
+                  </div>
+                  <Link href={hrefContratar} className={s.botao}>Contratar agora</Link>
+                  <p className={s.gratis}>Antes de pagar, <b>a análise é grátis</b></p>
+                  <ul className={s.beneficios}>
+                    <li><Clock size={16} /> Prazo: {servico.prazo}</li>
+                    <li><FileCheck2 size={16} /> Relatório assinado pelo contador, com CRC</li>
+                    <li><RefreshCcw size={16} /> Retorno grátis em até 7 dias</li>
+                    <li><ShieldCheck size={16} /> <span>Não resolveu, devolvemos o valor. <Link href="/termos#garantia">Ver a garantia</Link></span></li>
+                  </ul>
+                  <OQueCobre slug={servico.slug} />
+                  {isSobDemanda ? (
+                    <LeadForm servicoSlug={servico.slug} ctaLabel="Não sei se é esse o meu serviço — falar com a gente" />
+                  ) : (
+                    <Link href={hrefContratar} className={s.botaoSec}><CalendarCheck size={16} /> Agendar com horário marcado</Link>
+                  )}
                 </div>
+              </div>
+            </aside>
+
+            <div className={s.principal}>
+              <section className={v.bloco}>
+                <h2 className={s.titulo}>Sobre este atendimento</h2>
+                <p className={s.texto}>{servico.description}</p>
+                {servico.guia && (
+                  <p className={s.texto}><Link href={servico.guia.href} className={s.link}>{servico.guia.label} →</Link></p>
+                )}
+                <p className={s.indicado}><b>Indicado para:</b> {servico.publicoAlvo}</p>
               </section>
 
-              {/* SEÇÃO 5: FAQ */}
-              <ServicoFaqAccordion faqs={servico.faqs} />
+              <section className={v.bloco}>
+                <h2 className={s.titulo}>O que está incluso</h2>
+                <ul className={s.checks}>
+                  {servico.oQueEstaIncluso.map((item, i) => (
+                    <li key={i}><i><Check size={12} strokeWidth={3.5} /></i><span>{item}</span></li>
+                  ))}
+                </ul>
+              </section>
 
-              {/* SEÇÃO 6: SERVIÇOS RELACIONADOS */}
+              <section className={v.bloco}>
+                <h2 className={s.titulo}>Documentos necessários</h2>
+                <ul className={s.docs}>
+                  {servico.documentosNecessarios.map((doc, i) => (
+                    <li key={i}><FileText size={18} /><span>{doc}</span></li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className={v.bloco}>
+                <h2 className={s.titulo}>Como funciona</h2>
+                <ol className={s.etapas}>
+                  {servico.passoAPasso.map((p, i) => (
+                    <li key={i}><i>{i + 1}</i><div><b>{p.titulo}</b><span>{p.descricao}</span></div></li>
+                  ))}
+                </ol>
+              </section>
+
+              <section>
+                <h2 className={s.tituloFora}>Perguntas sobre este serviço</h2>
+                <FaqAccordion faqList={servico.faqs.map((f) => ({ p: f.question, r: f.answer }))} />
+              </section>
+
+              <ClaraBloco contexto={`Está na página do serviço ${servico.shortTitle} e quer a análise grátis.`} />
+
               {related.length > 0 && (
-                <section style={{ marginTop: "48px", paddingTop: "32px", borderTop: "1px solid #E2E8F0" }}>
-                  <h3 className={styles.sectionHeading}>Outros Serviços Relacionados</h3>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", marginTop: "16px" }}>
+                <section className={v.bloco}>
+                  <h2 className={s.titulo}>Serviços parecidos</h2>
+                  <div className={s.relacionados}>
                     {related.map((rel) => (
-                      <Link 
-                        key={rel.slug} 
-                        href={`/servicos/${rel.slug}`}
-                        style={{
-                          background: "#F8FAFC",
-                          border: "1px solid #E2E8F0",
-                          borderRadius: "14px",
-                          padding: "16px",
-                          textDecoration: "none",
-                          display: "flex",
-                          flexDirection: "column",
-                          justifyContent: "space-between",
-                          transition: "all 0.2s ease"
-                        }}
-                      >
-                        <span style={{ fontSize: "14px", fontWeight: 700, color: "#0F172A", marginBottom: "8px" }}>
-                          {rel.shortTitle}
-                        </span>
-                        <span style={{ fontSize: "12px", color: "#EE5F3A", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                          Ver detalhes <ChevronRight size={13} />
-                        </span>
+                      <Link key={rel.slug} href={`/servicos/${rel.slug}`}>
+                        <span>{rel.shortTitle}</span>
+                        <span>R$ {reais(rel.priceCents)} <ChevronRight size={15} /></span>
                       </Link>
                     ))}
                   </div>
                 </section>
               )}
             </div>
-
-            {/* SIDEBAR FLUTUANTE (DIREITA) */}
-            <aside className={styles.stickySidebar}>
-              {(() => {
-                const isSobDemanda = servico.categorySlug === "pequenas-empresas";
-                const isMEI = servico.categorySlug === "mei";
-                const targetPlano = servico.serviceParam || (isSobDemanda ? "sob-demanda" : isMEI ? "pj" : "pf");
-                const ctaText = isSobDemanda
-                  ? `Contratar por ${money(servico.priceCents)}`
-                  : isMEI
-                    ? "Contratar Atendimento MEI"
-                    : "Contratar Atendimento PF";
-
-                return (
-                  <div className={styles.sidebarCard}>
-                    <div className={styles.sidebarBadge}>
-                      <ShieldCheck size={14} />
-                      {isSobDemanda ? "Valor de Referência" : "Preço Combinado Antes de Começar"}
-                    </div>
-
-                    <div className={styles.sidebarPrice}>
-                      {money(servico.priceCents)}
-                    </div>
-                    <div className={styles.sidebarPriceSub}>
-                      {isSobDemanda
-                        ? "Fechado por escrito · sem diagnóstico prévio pago à parte"
-                        : "Preço fixo combinado antes · Sem mensalidade"}
-                    </div>
-
-                    <ul className={styles.sidebarBenefits}>
-                      <li className={styles.sidebarBenefitItem}>
-                        <CheckCircle2 size={16} style={{ color: "#10B981" }} />
-                        <span>Prazo: {servico.prazo}</span>
-                      </li>
-                      <li className={styles.sidebarBenefitItem}>
-                        <CheckCircle2 size={16} style={{ color: "#10B981" }} />
-                        <span>Contador com CRC dedicado</span>
-                      </li>
-                      <li className={styles.sidebarBenefitItem}>
-                        <CheckCircle2 size={16} style={{ color: "#10B981" }} />
-                        <span>{isSobDemanda ? "Dossiê formal e parecer técnico por escrito" : "Parecer formal em PDF assinado"}</span>
-                      </li>
-                      <li className={styles.sidebarBenefitItem}>
-                        <CheckCircle2 size={16} style={{ color: "#10B981" }} />
-                        <span>Retorno grátis em até 7 dias</span>
-                      </li>
-                    </ul>
-
-                    <OQueCobre slug={servico.slug} />
-
-                    <Link
-                      href={`/agendar?plano=${targetPlano}`}
-                      className={styles.sidebarCtaBtn}
-                    >
-                      {ctaText}
-                      <ArrowRight size={18} />
-                    </Link>
-
-                    {isSobDemanda ? (
-                      <div style={{ marginTop: 10 }}>
-                        <LeadForm servicoSlug={servico.slug} ctaLabel="Não sei se é esse o meu serviço — falar com a gente" />
-                      </div>
-                    ) : (
-                      <Link
-                        href={`/agendar?plano=${targetPlano}`}
-                        className={styles.sidebarSecondaryBtn}
-                      >
-                        <CalendarCheck size={16} />
-                        Agendar com horário marcado
-                      </Link>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {/* BOX DE SEGURANÇA */}
-              <div className={styles.sidebarTrustBox}>
-                <div className={styles.trustMiniItem}>
-                  <Lock size={16} style={{ color: "#0F172A" }} />
-                  <span>Sigilo fiscal e proteção de dados LGPD</span>
-                </div>
-                <div className={styles.trustMiniItem}>
-                  <ShieldCheck size={16} style={{ color: "#0F172A" }} />
-                  <span>Profissionais com registro ativo no CRC</span>
-                </div>
-                <div className={styles.trustMiniItem}>
-                  <RefreshCcw size={16} style={{ color: "#0F172A" }} />
-                  <span>Documentos e conversa protegidos no chat seguro</span>
-                </div>
-              </div>
-            </aside>
-
           </div>
         </div>
       </main>

@@ -1,22 +1,29 @@
-.secao { padding: 64px 0 24px; scroll-margin-top: 72px; }
-.caixa { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-.titulo { font-family: var(--font-sans), "Plus Jakarta Sans", var(--font-hanken), sans-serif; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.03em; text-align: center; color: var(--pub-ink, #22312f); margin: 0 0 10px; text-wrap: balance; }
-.sub { text-align: center; color: var(--pub-ink-soft, #5a6b69); margin: 0 auto 32px; max-width: 520px; line-height: 1.55; }
-.grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.cartao { display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid var(--pub-line, #e4ddd3); border-radius: 20px; padding: 22px; text-decoration: none; color: var(--pub-ink, #22312f); transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
-.cartao:hover, .cartao:focus-visible { transform: translateY(-3px); border-color: var(--pub-green, #0c5446); box-shadow: 0 18px 34px -20px rgba(12, 84, 70, 0.5); }
-.icone { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: var(--pub-green-mist, #e6efed); color: var(--pub-green, #0c5446); margin-bottom: 4px; }
-.cartao b { font-size: 1.1rem; font-weight: 800; line-height: 1.3; }
-.cartao small { font-size: 0.9rem; line-height: 1.5; color: var(--pub-ink-soft, #5a6b69); }
-.comecar { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 0.92rem; color: var(--pub-coral, #ee5f3a); }
-.outro { text-align: center; margin: 24px 0 0; color: var(--pub-ink-soft, #5a6b69); }
-.outro a { color: var(--pub-green, #0c5446); font-weight: 700; text-decoration: underline; }
-@media (max-width: 900px) { .grade { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 560px) {
-  .secao { padding-top: 40px; }
-  .caixa { padding: 0 16px; }
-  .grade { grid-template-columns: 1fr; gap: 10px; }
-  .cartao { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 2px; align-items: center; padding: 16px; }
-  .icone { grid-row: span 2; margin: 0; width: 46px; height: 46px; }
-  .comecar { display: none; }
+/* Porta de entrada do quiz, no estilo de 16/12/2026: bloco branco sobre o topo escuro. */
+.secao { scroll-margin-top: 90px; background: #fff; border-radius: 26px; padding: 22px 18px 18px; box-shadow: 0 1px 2px rgba(14,59,48,.05), 0 18px 40px -24px rgba(14,59,48,.35); }
+.caixa { }
+.titulo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; text-align: center; color: #17201D; margin: 0 0 4px; }
+.sub { text-align: center; color: #5E6A65; margin: 0 auto 16px; max-width: 520px; line-height: 1.5; font-size: 14px; }
+.grade { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.cartao { display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; row-gap: 1px; align-items: center; background: #FAF6F0; border-radius: 18px; padding: 14px; text-decoration: none; color: #17201D; transition: transform .15s, background .15s; }
+.cartao:hover { background: #F3EEE6; }
+.cartao:active { transform: scale(.99); }
+.icone { grid-row: span 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--cor-clara, #E4F2ED); color: var(--cor, #0F6B56); }
+.icone svg { width: 22px; height: 22px; }
+.cartao b { font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+.cartao small { font-size: 13px; line-height: 1.4; color: #5E6A65; grid-column: 2; }
+.comecar { grid-row: 1 / span 2; grid-column: 3; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--cor, #0F6B56); font-size: 0; }
+.comecar svg { width: 16px; height: 16px; }
+.outro { text-align: center; margin: 14px 0 0; color: #5E6A65; font-size: 14px; }
+.outro button { color: #0E3B30; font-weight: 700; text-decoration: underline; }
+.cpf, .ir { --cor: #0F6B56; --cor-clara: #E4F2ED; }
+.mei { --cor: #E05A2C; --cor-clara: #FDEBE3; }
+.empresa { --cor: #2C4A8C; --cor-clara: #E7EDF8; }
+@media (min-width: 861px) {
+  .secao { padding: 28px; }
+  .titulo { font-size: 24px; }
+  .grade { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cartao { grid-template-columns: 1fr; row-gap: 6px; padding: 20px; align-items: start; }
+  .icone { grid-row: auto; margin-bottom: 6px; }
+  .cartao small { grid-column: 1; }
+  .comecar { grid-row: auto; grid-column: 1; width: auto; height: auto; background: none; font-size: 14px; font-weight: 700; display: inline-flex; gap: 6px; justify-content: flex-start; margin-top: 6px; }
 }

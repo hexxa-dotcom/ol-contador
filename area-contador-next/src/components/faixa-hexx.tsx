@@ -1,106 +1,76 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, FileText, MessageCircle, TrendingDown } from "lucide-react";
 import { HEXX_SITE } from "@/lib/contato";
 import styles from "./faixa-hexx.module.css";
 
 // As frases seguem o que o site da Hexx promete (hexxdigital.com.br):
 // mudar aqui só o que também estiver lá.
-const SLIDES = [
-  {
-    chamada: "Tem empresa ou vai abrir uma?",
-    destaque: "Contabilidade digital para quem presta serviço.",
-    texto: "Nota fiscal, guias e cobrança no app, com um contador de verdade no WhatsApp. Preço fixo.",
-  },
-  {
-    chamada: "Presta serviço pelo Simples?",
-    destaque: "Imposto a partir de 6% com o Fator R.",
-    texto: "Pró-labore e faturamento acompanhados todo mês para você pagar o menor imposto que a lei permite.",
-  },
-  {
-    chamada: "Imposto sem e-CAC.",
-    destaque: "A guia chega pronta. Copia o Pix e pronto.",
-    texto: "Todo mês, no menor valor que a lei permite, direto no app da Hexx.",
-  },
+const CARTOES = [
+  { Icone: FileText, destaque: "Nota e guias no app", texto: "Emita a nota fiscal, pague a guia pelo Pix e veja o mês inteiro num lugar só." },
+  { Icone: TrendingDown, destaque: "Imposto a partir de 6%", texto: "Com o Fator R: pró-labore e faturamento acompanhados todo mês, no menor valor que a lei permite." },
+  { Icone: MessageCircle, destaque: "Contador no WhatsApp", texto: "Gente de verdade para tirar dúvidas, com preço fixo e sem você precisar entrar no e-CAC." },
 ];
 
-const INTERVALO_MS = 6000;
-
-// Faixa que apresenta a contabilidade mensal da Hexx (a empresa por trás da
-// Olá, Contador) pra quem tem ou vai abrir CNPJ. Troca de mensagem sozinha,
-// para quando o visitante passa o mouse ou foca, e fica parada para quem
-// pede menos movimento no aparelho. Cores e logo são da Hexx.
+// Banner da contabilidade mensal da Hexx (a empresa por trás da Olá,
+// Contador) para quem tem ou vai abrir CNPJ. No celular os cartões deslizam
+// para o lado com o dedo; no computador ficam os três lado a lado.
 export function FaixaHexx() {
+  const trilho = useRef<HTMLDivElement>(null);
   const [atual, setAtual] = useState(0);
-  const [pausado, setPausado] = useState(false);
-  const [semMovimento, setSemMovimento] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const aplicar = () => setSemMovimento(mq.matches);
-    aplicar();
-    mq.addEventListener("change", aplicar);
-    return () => mq.removeEventListener("change", aplicar);
+    const el = trilho.current;
+    if (!el) return;
+    const aoRolar = () => {
+      const largura = el.firstElementChild ? (el.firstElementChild as HTMLElement).offsetWidth + 12 : el.clientWidth;
+      setAtual(Math.min(CARTOES.length - 1, Math.round(el.scrollLeft / largura)));
+    };
+    el.addEventListener("scroll", aoRolar, { passive: true });
+    return () => el.removeEventListener("scroll", aoRolar);
   }, []);
 
-  useEffect(() => {
-    if (pausado || semMovimento) return;
-    const id = window.setInterval(() => setAtual((i) => (i + 1) % SLIDES.length), INTERVALO_MS);
-    return () => window.clearInterval(id);
-  }, [pausado, semMovimento]);
+  const irPara = (i: number) => {
+    const el = trilho.current;
+    const alvo = el?.children[i] as HTMLElement | undefined;
+    if (el && alvo) el.scrollTo({ left: alvo.offsetLeft - el.offsetLeft, behavior: "smooth" });
+  };
 
   return (
-    <section
-      className={styles.faixa}
-      aria-roledescription="carrossel"
-      aria-label="Conheça a Hexx"
-      onMouseEnter={() => setPausado(true)}
-      onMouseLeave={() => setPausado(false)}
-      onFocus={() => setPausado(true)}
-      onBlur={() => setPausado(false)}
-    >
+    <section className={styles.faixa} aria-label="Conheça a Hexx, a contabilidade mensal">
       <div className={styles.cartao}>
-        <div className={styles.texto}>
-          <Image className={styles.logo} src="/marcas/hexx.svg" alt="Hexx" width={110} height={25} />
-          <div className={styles.slides} aria-live={pausado ? "polite" : "off"}>
-            {SLIDES.map((s, i) => (
-              <div
-                key={s.chamada}
-                className={styles.slide}
-                data-ativo={i === atual}
-                aria-hidden={i !== atual}
-                role="group"
-                aria-roledescription="mensagem"
-                aria-label={`${i + 1} de ${SLIDES.length}`}
-              >
-                <h2 className={styles.titulo}>
-                  {s.chamada} <span>{s.destaque}</span>
-                </h2>
-                <p className={styles.descricao}>{s.texto}</p>
-              </div>
-            ))}
-          </div>
-          <div className={styles.pontos}>
-            {SLIDES.map((s, i) => (
-              <button
-                key={s.chamada}
-                type="button"
-                className={styles.ponto}
-                data-ativo={i === atual}
-                aria-label={`Mostrar mensagem ${i + 1} de ${SLIDES.length}`}
-                aria-current={i === atual}
-                onClick={() => setAtual(i)}
-              />
-            ))}
-          </div>
+        <div className={styles.topo}>
+          <Image className={styles.logo} src="/marcas/hexx.svg" alt="Hexx" width={96} height={22} />
+          <span className={styles.selo}>da mesma equipe do Olá, Contador</span>
         </div>
-        <div className={styles.acoes}>
+        <h2 className={styles.titulo}>
+          Tem empresa ou vai abrir uma? <span>A Hexx cuida da sua contabilidade todo mês.</span>
+        </h2>
+
+        <div className={styles.trilho} ref={trilho}>
+          {CARTOES.map(({ Icone, destaque, texto }) => (
+            <article key={destaque} className={styles.item}>
+              <span className={styles.icone}><Icone size={20} aria-hidden="true" /></span>
+              <b>{destaque}</b>
+              <p>{texto}</p>
+            </article>
+          ))}
+        </div>
+        <div className={styles.pontos}>
+          {CARTOES.map((c, i) => (
+            <button key={c.destaque} type="button" className={styles.ponto} data-ativo={i === atual}
+              aria-label={`Mostrar ${i + 1} de ${CARTOES.length}`} aria-current={i === atual} onClick={() => irPara(i)} />
+          ))}
+        </div>
+
+        <div className={styles.rodape}>
           <a className={styles.principal} href={HEXX_SITE} target="_blank" rel="noopener noreferrer">
             <span>Conhecer a Hexx</span>
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
+          <span className={styles.nota}>Preço fixo por mês, sem surpresa</span>
         </div>
       </div>
     </section>

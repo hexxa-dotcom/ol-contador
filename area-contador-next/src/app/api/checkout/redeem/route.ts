@@ -7,6 +7,7 @@ import { enviarLinkDeAcesso, gerarAutoLogin, registrarAtendimentoExpress } from 
 import * as notify from "@/lib/notify";
 import { registrarErro } from "@/lib/observability";
 import { alertarEquipe } from "@/lib/alertas";
+import { precoDoPlanoParaServico } from "@/lib/preco";
 
 export const runtime = "nodejs";
 
@@ -22,6 +23,7 @@ function nowTime(): string {
 // confirmado no sistema, sem passar pelo pagamento.
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
+    slug?: string;
     codigo?: string;
     name?: string;
     cpfCnpj?: string;
@@ -62,7 +64,8 @@ export async function POST(request: Request) {
   // Atendimento com horário reserva uma conversa ao vivo de até 30min com o
   // contador — por isso custa mais que o Express, e o crédito precisa cobrir
   // esse valor, não o do Express.
-  const precoBaseCents = modo === "agendado" ? (servico.price_agendado_cents ?? servico.price_cents) : servico.price_cents;
+  const precos = precoDoPlanoParaServico(servico, typeof body.slug === "string" ? body.slug : null);
+  const precoBaseCents = modo === "agendado" ? (precos.price_agendado_cents ?? precos.price_cents) : precos.price_cents;
   if (precoBaseCents > credito.valor_cents) return NextResponse.json({ error: "credito_insuficiente" }, { status: 400 });
 
   try {

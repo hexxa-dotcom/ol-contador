@@ -1,0 +1,126 @@
+/* Contratação (agendar e checkout), no padrão do site de 16/12/2026:
+   topo escuro, cartões brancos com sombra, campos e botões grandes (mobile first).
+   Os blocos já existentes usam classes globais "public-*"; aqui só as sobrescrevemos. */
+
+.pagina {
+  --verde: #0E3B30;
+  --verde-cta: #0F6B56;
+  --laranja: #EE6436;
+  --pub-green: #0F6B56;
+  --pub-green-mist: #E9F5F0;
+  --pub-green-deep: #0E3B30;
+  --linha: #EAE3D8;
+  --texto: #17201D;
+  --suave: #5E6A65;
+  --sombra: 0 1px 2px rgba(14, 59, 48, .05), 0 18px 40px -24px rgba(14, 59, 48, .35);
+  padding-bottom: 40px;
+}
+
+/* Topo mais baixo que o das páginas de conteúdo: a pessoa está a caminho do pagamento. */
+.pagina > header { padding: 44px 20px 92px; }
+.pagina > header h1 { font-size: 27px; }
+
+/* O conteúdo sobe sobre o fim do topo escuro. */
+.pagina :global(.public-shell) {
+  position: relative;
+  max-width: 600px;
+  margin-top: -64px;
+  padding: 0 16px 24px;
+}
+.semTopo :global(.public-shell) { margin-top: 0; padding-top: 28px; }
+
+/* Cartões brancos */
+.pagina :global(.public-bloco),
+.pagina :global(.public-resumo),
+.pagina :global(.public-cobre),
+.cartao {
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-radius: 24px;
+  box-shadow: var(--sombra);
+}
+.pagina :global(.public-bloco) { padding: 22px 20px; margin-bottom: 14px; }
+.pagina :global(.public-bloco h2) { font-size: 19px; letter-spacing: -.01em; color: var(--texto); }
+.pagina :global(.public-ajuda) { color: var(--suave); font-size: 14px; }
+.pagina :global(.public-eyebrow) { color: var(--verde-cta); font-size: 12.5px; }
+.pagina :global(.public-note) { color: var(--suave); font-size: 12.5px; }
+
+/* Resumo do pedido */
+.pagina :global(.public-resumo) { padding: 18px 20px; margin-bottom: 14px; }
+.pagina :global(.public-resumo-topo) { color: var(--suave); }
+.pagina :global(.public-resumo-topo a) { color: var(--verde-cta); font-weight: 700; text-decoration: none; }
+.pagina :global(.public-resumo strong) { font-size: 17px; color: var(--texto); }
+.pagina :global(.public-resumo-valor b) { font-family: inherit; font-size: 34px; letter-spacing: -.02em; color: var(--verde); }
+.pagina :global(.public-resumo-valor b.coberto) { color: var(--verde-cta); }
+.pagina :global(.public-resumo-valor em) { color: var(--verde-cta); }
+.pagina :global(.public-resumo-valor) { border-top-color: var(--linha); }
+
+/* "O que cobre": cartão branco discreto, em vez do amarelo */
+.pagina :global(.public-cobre) { padding: 16px 20px; margin-bottom: 14px; color: var(--texto); }
+.pagina :global(details.public-cobre summary span) { color: var(--verde-cta); font-weight: 600; }
+
+/* Campos */
+.pagina :global(.public-field) { margin-bottom: 16px; }
+.pagina :global(.public-field label) { font-size: 13px; color: var(--texto); }
+.pagina :global(.input),
+.pagina input:not([type="radio"]):not([type="checkbox"]),
+.pagina select,
+.pagina textarea {
+  height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid #DCD3C4;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 16px; /* evita o zoom automático no iPhone */
+  color: var(--texto);
+}
+.pagina textarea { height: auto; padding: 14px 16px; }
+.pagina input:focus-visible,
+.pagina select:focus-visible,
+.pagina textarea:focus-visible {
+  outline: none;
+  border-color: var(--verde-cta);
+  box-shadow: 0 0 0 4px rgba(15, 107, 86, .14);
+}
+
+/* Botão principal: pílula verde */
+.pagina :global(.public-btn-full) {
+  height: 56px;
+  padding: 0 20px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: var(--verde-cta);
+  color: #fff;
+  font-size: 16px;
+  box-shadow: 0 10px 22px -12px var(--verde-cta);
+}
+.pagina :global(.public-btn-full:hover:not(:disabled)) { opacity: 1; background: var(--verde-cta); color: #fff; border-color: transparent; filter: brightness(1.08); box-shadow: 0 10px 22px -12px var(--verde-cta); }
+.pagina :global(.public-btn-full:disabled) { box-shadow: none; }
+
+/* Opções de pagamento e parcelas */
+.pagina :global(.public-metodo-opcao) { padding: 16px; border: 1.5px solid #DCD3C4; border-radius: 18px; }
+.pagina :global(.public-metodo-opcao.selecionado) { border-color: var(--verde-cta); background: #E9F5F0; }
+.pagina :global(.public-metodo-opcao input) { accent-color: var(--verde-cta); }
+.pagina :global(.public-parcelas button) { border: 1.5px solid #DCD3C4; border-radius: 16px; padding: 12px 6px; }
+.pagina :global(.public-parcelas button.selecionado) { border-color: var(--verde-cta); background: #E9F5F0; }
+.pagina :global(.public-checkout-confianca svg) { color: var(--verde-cta); }
+.pagina :global(.public-aceite-legal input) { accent-color: var(--verde-cta); }
+.pagina :global(.public-link-credito) { color: var(--verde-cta); }
+.pagina :global(.public-voltar-etapa) { color: var(--suave); font-size: 13.5px; font-weight: 700; margin: 0 4px 12px; min-height: 36px; }
+.pagina :global(.public-alerta) { border-radius: 14px; }
+.pagina :global(.public-status-pag) { color: var(--verde-cta); }
+.pagina :global(.public-qr) { border-radius: 18px; }
+
+/* Tela de pronto / pagamento */
+.pagina :global(.public-pronto-passos),
+.pagina :global(.public-pronto-depois) { background: #FAF6F0; border-color: var(--linha); border-radius: 20px; }
+.pagina :global(.public-passo-numero) { background: var(--verde); }
+
+/* Agendar */
+.pagina .cartao { padding: 20px; margin-bottom: 14px; }
+
+@media (min-width: 861px) {
+  .pagina > header { padding: 56px 40px 104px; }
+  .pagina > header h1 { font-size: 34px; }
+  .pagina :global(.public-shell) { margin-top: -72px; }
+}

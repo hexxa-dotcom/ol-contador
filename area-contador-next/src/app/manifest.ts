@@ -74,13 +74,6 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/icon-192x192.png", sizes: "192x192" }],
       },
       {
-        name: "Radar Fiscal",
-        short_name: "Radar",
-        description: "Consultar situação fiscal e pendências",
-        url: "/radar",
-        icons: [{ src: "/icons/icon-192x192.png", sizes: "192x192" }],
-      },
-      {
         name: "Contratar Atendimento",
         short_name: "Planos",
         description: "Resolver pendência ou contratar atendimento",

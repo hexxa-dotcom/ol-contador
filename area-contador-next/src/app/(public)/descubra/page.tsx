@@ -4,6 +4,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { getServicoBySlug } from "@/lib/servicos";
 import { ITENS_PADRAO } from "@/lib/assuntos";
 import { nomeDoPlano } from "@/lib/planos";
+import { precoDoPlanoParaServico } from "@/lib/preco";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { Guia, GuiaInicial, type Resposta } from "./guia";
 import { TEMAS } from "./roteiro";
@@ -23,7 +24,7 @@ async function planosAtivos() {
   return data || [];
 }
 
-const PRECO_PADRAO: Record<string, number> = { pf: 19900, "pj-atendimento": 34900 };
+const PRECO_PADRAO: Record<string, number> = { pf: 24900, "pj-atendimento": 34900 };
 
 export default async function DescubraPage() {
   const planos = await planosAtivos();
@@ -34,7 +35,8 @@ export default async function DescubraPage() {
     if (!s) continue;
     const sobMedida = s.serviceParam === "sob-demanda";
     const servicoId = sobMedida ? "consulta" : s.serviceParam;
-    const plano = planos.find((p) => p.id === servicoId);
+    const planoBanco = planos.find((p) => p.id === servicoId);
+    const plano = planoBanco ? { ...planoBanco, ...precoDoPlanoParaServico(planoBanco, caso.slug) } : undefined;
     const precoCents = sobMedida ? s.priceCents : (plano?.price_cents ?? PRECO_PADRAO[servicoId] ?? s.priceCents);
     const assunto = ITENS_PADRAO[servicoId]?.find((i) => i.id === caso.assunto);
     respostas[caso.slug] = {

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { adminClient } from "@/lib/supabase/admin";
 import { HomePage, type HeroBannerConfig } from "./home-page";
 import { ServicosDaCapa } from "./servicos-da-capa";
+import { SERVICOS } from "@/lib/servicos";
+import { itensDaLista } from "./precos/itens-da-lista";
 
 export const metadata: Metadata = {
   title: { absolute: "Olá, Contador — Contabilidade sob demanda para seu caso" },
@@ -86,8 +88,8 @@ async function heroConfigDe(): Promise<HeroBannerConfig | null> {
 export const revalidate = 300;
 
 export default async function Page() {
-  const [pf, pj, consulta, heroConfig] = await Promise.all([
-    precoDe("pf", 19900),
+  const [pf, pj, , heroConfig] = await Promise.all([
+    precoDe("pf", 24900),
     precoDe("pj-atendimento", 34900),
     precoDe("consulta", 79900),
     heroConfigDe(),
@@ -97,7 +99,11 @@ export default async function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdServico(pf, pj)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD_FAQ) }} />
-      <HomePage precos={{ pf, pj, consulta }} heroConfig={heroConfig} mapaServicos={<ServicosDaCapa />} />
+      <HomePage
+        heroConfig={heroConfig}
+        listas={{ pf: itensDaLista(SERVICOS, "pessoa-fisica"), mei: itensDaLista(SERVICOS, "mei", pj), emp: itensDaLista(SERVICOS, "pequenas-empresas") }}
+        mapaServicos={<ServicosDaCapa />}
+      />
     </>
   );
 }

@@ -11,6 +11,8 @@ import { DuvidaChamada } from "@/components/duvida-chamada";
 import { OQueCobre } from "@/components/o-que-cobre";
 import { sugerirEmail } from "@/lib/emailSugestao";
 import { MAX_PARCELAS, sobraPagavel, valorFinalCents } from "@/lib/preco";
+import { TopoEscuro, visual as v } from "../blocos";
+import f from "../funil.module.css";
 import { SiteHeader, SiteFooter, useFunilSessao, registrarEventoFunil } from "@/components/site-shell";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { validarCpfCnpj } from "@/lib/documento";
@@ -375,6 +377,7 @@ export function CheckoutClient() {
       cidade: cidade.trim() || null,
       estado: uf.trim().toUpperCase() || null,
       servicoId: pedido.servicoId,
+      slug: pedido.slug || undefined,
       assunto: pedido.assuntoId || null,
       summary: pedido.assuntoTitulo || null,
       date: pedido.dia,
@@ -480,6 +483,7 @@ export function CheckoutClient() {
     return (
       <>
         <SiteHeader />
+        <div className={`${v.pagina} ${f.pagina} ${f.semTopo}`}>
         <main className="public-shell">
           <div className="public-bloco public-pronto">
             <div className="public-ok-selo">
@@ -540,6 +544,7 @@ export function CheckoutClient() {
             )}
           </div>
         </main>
+        </div>
         <SiteFooter enxuto />
       </>
     );
@@ -549,6 +554,7 @@ export function CheckoutClient() {
     return (
       <>
         <SiteHeader />
+        <div className={`${v.pagina} ${f.pagina} ${f.semTopo}`}>
         <main className="public-shell">
           <div className="public-bloco public-pagamento">
             <h2>{pagamento.metodoPagamento === "cartao" ? "Pague com cartão para confirmar" : "Pague com Pix para confirmar"}</h2>
@@ -592,6 +598,7 @@ export function CheckoutClient() {
             <p className="public-note">Pode deixar esta tela aberta — ela confirma sozinha assim que o pagamento cair.</p>
           </div>
         </main>
+        </div>
         <SiteFooter enxuto />
       </>
     );
@@ -600,21 +607,13 @@ export function CheckoutClient() {
   return (
     <>
       <SiteHeader />
+      <div className={`${v.pagina} ${f.pagina}`}>
+      <TopoEscuro
+        selo={etapa === 1 ? "Passo 1 de 2 · Seus dados" : "Passo 2 de 2 · Pagamento"}
+        titulo={etapa === 1 ? <>Quase lá, <em>só seus dados</em></> : <>Agora é só <em>pagar</em></>}
+        sub={etapa === 1 ? "Com eles criamos seu acesso." : "A confirmação é automática, na mesma hora."}
+      />
       <main className="public-shell">
-        <ol className="public-trilha" aria-label="Etapas da contratação">
-          <li className="feita">
-            <span>✓</span>Atendimento
-          </li>
-          <li className="tracinho" aria-hidden="true" />
-          <li className="atual">
-            <span>2</span>Seus dados e pagamento
-          </li>
-        </ol>
-        <div className="public-etapa-topo">
-          <h1>{etapa === 1 ? "Falta só confirmar quem é você." : "Agora é só pagar."}</h1>
-          <p>{pedido.modalidade === "sem_agendamento" ? "Com esses dados criamos seu acesso. Depois do pagamento você segue direto para a triagem e o envio dos documentos." : "Com esses dados criamos seu acesso e o contador já sabe com quem vai falar."}</p>
-        </div>
-
         <div className="public-resumo">
           <div className="public-resumo-topo">
             <span>Seu atendimento</span>
@@ -858,6 +857,7 @@ export function CheckoutClient() {
           </>
         )}
       </main>
+      </div>
       <SiteFooter enxuto />
     </>
   );

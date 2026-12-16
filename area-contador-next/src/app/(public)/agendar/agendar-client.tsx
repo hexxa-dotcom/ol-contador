@@ -7,6 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarCheck, Check, ShieldCheck } from "lucide-react";
 import { DuvidaChamada } from "@/components/duvida-chamada";
 import styles from "./agendar.module.css";
+import { TopoEscuro, visual as vis } from "../blocos";
+import f from "../funil.module.css";
 import { Button } from "@/components/ui/primitives";
 import { SiteHeader, SiteFooter, useFunilSessao, registrarEventoFunil } from "@/components/site-shell";
 import { AbrirChat } from "@/components/chat-site";
@@ -116,7 +118,7 @@ export function AgendarClient() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/agendamento-opcoes")
+    fetch(`/api/agendamento-opcoes${searchParams.get("caso") ? `?caso=${encodeURIComponent(searchParams.get("caso") || "")}` : ""}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data: Opcoes) => setOpcoes(data))
       .catch(() => setErroCarregar("Não consegui carregar as opções agora. Recarregue a página em instantes."));
@@ -212,6 +214,7 @@ export function AgendarClient() {
       CHAVE,
       JSON.stringify({
         servicoId: servico.id,
+        slug: searchParams.get("caso") || undefined,
         servicoNome: servico.name,
         precoCents: precoPorModalidade(servico, modalidade),
         assuntoId: assuntoItemId,
@@ -227,17 +230,13 @@ export function AgendarClient() {
   return (
     <>
       <SiteHeader />
+      <div className={`${vis.pagina} ${f.pagina}`}>
+      <TopoEscuro
+        selo="Passo 1 de 2 · Atendimento"
+        titulo={servico && modalidade === "agendado" ? <>Quando vamos <em>conversar?</em></> : <>Seu <em>atendimento</em></>}
+        sub={servico ? (modalidade === "agendado" ? "O horário fica reservado assim que o pagamento é confirmado." : "Depois de pagar, você envia o caso pela sua área, no horário que quiser.") : undefined}
+      />
       <main className="public-shell">
-        <ol className="public-trilha" aria-label="Etapas da contratação">
-          <li className="atual">
-            <span>1</span>Atendimento
-          </li>
-          <li className="tracinho" aria-hidden="true" />
-          <li>
-            <span>2</span>Seus dados e pagamento
-          </li>
-        </ol>
-
         {erroCarregar ? (
           <p className="public-alerta on">{erroCarregar}</p>
         ) : semPlano ? (
@@ -250,15 +249,6 @@ export function AgendarClient() {
           <p className="public-ajuda">Carregando…</p>
         ) : (
           <>
-            <div className="public-etapa-topo">
-              <h1>{modalidade === "agendado" ? "Quando vamos conversar?" : "Sem horário marcado."}</h1>
-              <p>
-                {modalidade === "agendado"
-                  ? "Escolha o dia e o horário. Ele fica reservado assim que o pagamento é confirmado."
-                  : "Depois de pagar, você envia o caso pela sua área, no horário que quiser."}
-              </p>
-            </div>
-
             <section className={styles.cartao}>
               <div className={styles.plano}>
                 <div>
@@ -430,6 +420,7 @@ export function AgendarClient() {
           </>
         )}
       </main>
+      </div>
       <SiteFooter enxuto />
     </>
   );

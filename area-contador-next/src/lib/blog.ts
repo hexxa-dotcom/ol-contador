@@ -81,7 +81,7 @@ export const BLOG_POSTS: BlogPost[] = [
     tags: ["contabilidade sob demanda", "preço fixo", "sem mensalidade", "contador online", "relatório crc"],
     keyTakeaways: [
       "A contabilidade tradicional cobra mensalidade mesmo nos meses em que o cliente não tem movimentação ou dúvidas.",
-      "No modelo sob demanda, você só paga quando tem um problema real a resolver (R$ 199 para PF, R$ 349 no plano MEI e Simples).",
+      "No modelo sob demanda, você só paga quando tem um problema real a resolver (a partir de R$ 249 para PF e R$ 349 para MEI).",
       "Todo atendimento gera um parecer técnico assinado por contador habilitado no CRC com valor legal.",
       "Se o contador avaliar o caso e constatar que não há solução viável, o valor pago é devolvido em 100% integralmente.",
       "Ideal para autônomos, prestadores de serviço, sócios de empresas inativas e pessoas físicas com pendências fiscais."
@@ -125,7 +125,7 @@ export const BLOG_POSTS: BlogPost[] = [
         table: {
           headers: ["Característica", "Escritório Tradicional", "Plataforma Sob Demanda"],
           rows: [
-            ["Custo Financeiro", "R$ 350 a R$ 900 / mês (R$ 4.200 a R$ 10.800/ano)", "Preço fixo por serviço (R$ 199 a R$ 349)"],
+            ["Custo Financeiro", "R$ 350 a R$ 900 / mês (R$ 4.200 a R$ 10.800/ano)", "Preço fixo por serviço (R$ 249 a R$ 349)"],
             ["Contrato e Fidelidade", "Contrato anual com multa de rescisão", "Sem contrato, sem fidelidade, use quando quiser"],
             ["Assinatura e CRC", "Geralmente apenas em balanços anuais", "Parecer técnico assinado com CRC em cada caso"],
             ["Retorno Pós-Atendimento", "Raramente incluso, cobrado à parte", "Retorno grátis em até 7 dias"],
@@ -282,9 +282,9 @@ export const BLOG_POSTS: BlogPost[] = [
     cta: {
       badge: "Diagnóstico Fiscal Completo",
       title: "Suspeita de dívida no CPF ou CNPJ? Descubra agora",
-      description: "Nosso serviço de Radar Fiscal emite o diagnóstico completo da Receita Federal e PGFN com plano de ação claro para regularização imediata.",
-      buttonText: "Consultar meu caso",
-      buttonHref: "/radar"
+      description: "Conte o seu caso e um contador mostra o que consta na Receita Federal e na PGFN, com o caminho para regularizar. A análise é grátis.",
+      buttonText: "Analisar meu caso grátis",
+      buttonHref: "/descubra"
     }
   },
   {
@@ -364,7 +364,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "4. Por que contar com um contador especialista em IRPF?",
         paragraphs: [
           "Montar um dossiê comprobatório para a Receita Federal exige atenção aos detalhes: comprovantes precisam ser legíveis, notas de telemedicina exigem prescrição associada e declarações retificadoras não podem alterar a opção de tributação (Deduções Legais vs. Desconto Simplificado) após o prazo legal.",
-          "No Olá, Contador, nosso atendimento para Pessoa Física analisa sua notificação, elabora a retificação ou protocola a defesa no e-CAC com parecer técnico assinado por profissional credenciado no CRC por um preço fixo de R$ 199."
+          "No Olá, Contador, nosso atendimento para Pessoa Física analisa sua notificação, elabora a retificação ou protocola a defesa no e-CAC com parecer técnico assinado por profissional credenciado no CRC por um preço fixo de R$ 249."
         ]
       }
     ],
@@ -609,8 +609,8 @@ export const BLOG_POSTS: BlogPost[] = [
       badge: "Negociação PGFN",
       title: "Possui débitos inscritos em Dívida Ativa?",
       description: "Simulamos as condições de parcelamento e desconto da Transação Tributária disponíveis para o seu CPF ou CNPJ.",
-      buttonText: "Negociar minha dívida ativa",
-      buttonHref: "/radar"
+      buttonText: "Analisar meu caso grátis",
+      buttonHref: "/descubra"
     }
   },
   {
@@ -820,7 +820,7 @@ export const BLOG_POSTS: BlogPost[] = [
       badge: "Apuração de Ganho de Capital",
       title: "Vendeu um imóvel ou está planejando vender?",
       description: "Nossa equipe calcula seu ganho de capital no GCAP, verifica as deduções e isenções que cabem no seu caso e entrega o DARF com a memória de cálculo.",
-      buttonText: "Apurar meu ganho de capital (R$ 199)",
+      buttonText: "Apurar meu ganho de capital (R$ 299)",
       buttonHref: "/servicos/ganho-de-capital-gcap-imoveis"
     }
   },
@@ -917,7 +917,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         question: "O Olá, Contador pode resolver meu CPF sem eu ter que ir na Receita Federal?",
-        answer: "Sim! Nossos contadores habilitados identificam a causa exata no e-CAC, confeccionam e transmitem a declaração de regularização e fornecem o comprovante oficial com parecer técnico assinado por R$ 199."
+        answer: "Sim! Nossos contadores habilitados identificam a causa exata no e-CAC, confeccionam e transmitem a declaração de regularização e fornecem o comprovante oficial com parecer técnico assinado por R$ 249."
       }
     ],
     relatedSlugs: [
@@ -929,8 +929,8 @@ export const BLOG_POSTS: BlogPost[] = [
       badge: "Regularização de CPF",
       title: "Seu CPF está suspenso ou com pendências?",
       description: "Descubra a causa imediatamente e receba auxílio de um contador com CRC para regularizar seu documento e liberar suas contas.",
-      buttonText: "Regularizar meu CPF agora",
-      buttonHref: "/radar"
+      buttonText: "Analisar meu CPF grátis",
+      buttonHref: "/descubra"
     }
   },
   {

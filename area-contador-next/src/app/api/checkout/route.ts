@@ -7,7 +7,7 @@ import { registrarEventoFunil } from "@/lib/metricas";
 import { registrarErro } from "@/lib/observability";
 import { alertarEquipe } from "@/lib/alertas";
 import { confirmCobranca, autoLoginSeContaNova } from "@/lib/pagamento";
-import { MAX_PARCELAS, sobraPagavel, valorFinalCents } from "@/lib/preco";
+import { MAX_PARCELAS, precoDoPlanoParaServico, sobraPagavel, valorFinalCents } from "@/lib/preco";
 
 export const runtime = "nodejs";
 
@@ -34,6 +34,7 @@ function linhasDoPedido(body: { name?: string; phone?: string; email?: string; d
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
+    slug?: string;
     name?: string;
     cpfCnpj?: string;
     email?: string;
@@ -83,7 +84,8 @@ export async function POST(request: Request) {
   // Atendimento com horário reserva uma conversa ao vivo de até 30min com o
   // contador — por isso custa mais que o Express (sem reunião). Cai pro
   // price_cents se o serviço não tiver preço diferenciado cadastrado.
-  const precoBaseCents = modo === "agendado" ? (servico.price_agendado_cents ?? servico.price_cents) : servico.price_cents;
+  const precos = precoDoPlanoParaServico(servico, typeof body.slug === "string" ? body.slug : null);
+  const precoBaseCents = modo === "agendado" ? (precos.price_agendado_cents ?? precos.price_cents) : precos.price_cents;
 
   // Código de crédito menor que o preço vale como desconto. (Quando cobre tudo,
   // a tela usa /api/checkout/redeem, sem pagamento.) O valor vem só do banco.

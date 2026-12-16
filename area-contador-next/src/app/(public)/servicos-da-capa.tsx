@@ -4,9 +4,9 @@ import { getAllServicos, type ServicoItem } from "@/lib/servicos";
 import styles from "./servicos-da-capa.module.css";
 
 const GRUPOS: { id: ServicoItem["categorySlug"]; titulo: string; Icone: typeof User }[] = [
-  { id: "pessoa-fisica", titulo: "Para Você", Icone: User },
-  { id: "mei", titulo: "MEI e Simples", Icone: Store },
-  { id: "pequenas-empresas", titulo: "Empresas sob medida", Icone: Building2 },
+  { id: "pessoa-fisica", titulo: "Pessoa física", Icone: User },
+  { id: "mei", titulo: "MEI", Icone: Store },
+  { id: "pequenas-empresas", titulo: "Empresa", Icone: Building2 },
 ];
 
 // Ligações da capa para a página de cada serviço (ajuda quem já sabe o que
@@ -23,7 +23,7 @@ export function ServicosDaCapa() {
         <p className={styles.sub}>Abra a página dele e veja preço, prazo e documentos.</p>
         <div className={styles.grupos}>
           {GRUPOS.map(({ id, titulo, Icone }) => (
-            <div key={id} className={styles.grupo}>
+            <div key={id} className={`${styles.grupo} ${styles[id] ?? ""}`}>
               <input type="checkbox" id={`servicos-${id}`} className={styles.chave} />
               <h3 className={styles.cabeca}>
                 <label htmlFor={`servicos-${id}`}>

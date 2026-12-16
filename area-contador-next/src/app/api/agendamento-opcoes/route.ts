@@ -3,6 +3,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { registrarErro } from "@/lib/observability";
 import { ITENS_PADRAO } from "@/lib/assuntos";
 import { nomeDoPlano } from "@/lib/planos";
+import { precoDoPlanoParaServico } from "@/lib/preco";
 
 export const runtime = "nodejs";
 
@@ -13,7 +14,8 @@ const HORARIOS_PADRAO = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:30"];
 // servicos/agendamentos e a página de agendamento é pública. Devolve num
 // request só tudo que a tela precisa: catálogo, horários e o que já está
 // ocupado — sem isso dois visitantes conseguiriam marcar o mesmo horário.
-export async function GET() {
+export async function GET(request: Request) {
+  const caso = new URL(request.url).searchParams.get("caso");
   const admin = adminClient();
   if (!admin) return NextResponse.json({ error: "service_role_not_configured" }, { status: 503 });
 
@@ -66,6 +68,7 @@ export async function GET() {
     const padrao = ITENS_PADRAO[s.id] || ITENS_PADRAO.pf;
     return {
       ...s,
+      ...precoDoPlanoParaServico(s, caso),
       name: nomeDoPlano(s.name),
       itens: padrao,
     };

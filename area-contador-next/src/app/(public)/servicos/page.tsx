@@ -2,14 +2,7 @@ import type { Metadata } from "next";
 import { getAllServicos } from "@/lib/servicos";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { ServicosClient } from "./servicos-client";
-import { 
-  ShieldCheck, 
-  Clock, 
-  FileCheck2, 
-  RefreshCcw,
-  CheckCircle2
-} from "lucide-react";
-import styles from "./servicos.module.css";
+import { TopoEscuro, ClaraEGarantias, visual as v } from "../blocos";
 
 export const metadata: Metadata = {
   title: "Serviços de contador online com preço fixo",
@@ -79,48 +72,19 @@ export default function ServicosIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <SiteHeader active="precos" />
+      <SiteHeader active="servicos" />
 
-      <main className={styles.mainWrapper}>
-        <div className={styles.container}>
-          {/* HERO SECTION */}
-          <section className={styles.heroSection}>
-            <div className={styles.heroBadge}>
-              Catálogo completo sob demanda
-            </div>
-
-            <h1 className={styles.heroTitle}>
-              Serviços contábeis especializados com{" "}
-              <span className={styles.heroTitleHighlight}>preço fixo</span>
-            </h1>
-
-            <p className={styles.heroSubtitle}>
-              Resolva qualquer demanda eventual de pessoa física, MEI e Simples ou empresas de qualquer porte sem ficar preso a mensalidades contábeis. Parecer formal assinado com CRC.
-            </p>
-
-            {/* TRUST BAR */}
-            <div className={styles.trustBar}>
-              <div className={styles.trustItem}>
-                <ShieldCheck size={18} className={styles.trustIcon} />
-                <span>Contadores com CRC ativo</span>
-              </div>
-              <div className={styles.trustItem}>
-                <Clock size={18} className={styles.trustIcon} />
-                <span>Prazo informado antes de pagar</span>
-              </div>
-              <div className={styles.trustItem}>
-                <FileCheck2 size={18} className={styles.trustIcon} />
-                <span>Parecer formal em PDF</span>
-              </div>
-              <div className={styles.trustItem}>
-                <RefreshCcw size={18} className={styles.trustIcon} />
-                <span>Retorno grátis em até 7 dias</span>
-              </div>
-            </div>
-          </section>
-
-          {/* GRID COM BUSCA E FILTROS */}
+      <main className={v.pagina}>
+        <TopoEscuro
+          selo="Preço fixo, sem mensalidade"
+          titulo={<>Todos os serviços, <em>com preço fechado</em></>}
+          sub="Pessoa física, MEI e empresas. Toque no seu para ver o que está incluso, os documentos e o prazo."
+        />
+        <div className={v.conteudo}>
           <ServicosClient servicos={servicos} />
+          <div style={{ marginTop: 20 }}>
+            <ClaraEGarantias contexto="Está na lista de serviços e não sabe qual é o seu." />
+          </div>
         </div>
       </main>
 

@@ -17,7 +17,7 @@ export function Topicos() {
           {TEMAS.map((t) => {
             const Icone = ICONES[t.id];
             return (
-              <Link key={t.id} href={`/descubra?tema=${t.id}`} className={styles.cartao}>
+              <Link key={t.id} href={`/descubra?tema=${t.id}`} className={`${styles.cartao} ${styles[t.id] ?? ""}`}>
                 <span className={styles.icone}><Icone size={26} aria-hidden="true" /></span>
                 <b>{t.titulo}</b>
                 <small>{t.resumo}</small>

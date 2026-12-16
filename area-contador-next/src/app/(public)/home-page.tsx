@@ -1,60 +1,32 @@
-"use client";
-
-import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle2, ArrowRight } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
-import { AbrirChat } from "@/components/chat-site";
-import { Reveal, Carrossel } from "./carrossel";
-import { CasesShowcase } from "./cases-showcase";
-import { TimelineSteps } from "./timeline-steps";
-import { CountUp } from "./count-up";
-import { ProtocolCard } from "./protocol-card";
-
 import { FaqAccordion } from "./faq-accordion";
-import {
-  ShieldCheck,
-  ArrowRight,
-  Zap,
-  TrendingUp,
-  Clock,
-  CheckCircle2,
-  Smartphone,
-  FileText,
-  Lock,
-} from "lucide-react";
-import styles from "./home.module.css";
 import { Topicos } from "./topicos";
+import { EscolhaDePerfil } from "./precos/escolha-de-perfil";
+import type { ItemDaLista } from "./precos/itens-da-lista";
+import { TopoEscuro, SecaoTopo, Passos, GarantiasBloco, ClaraBloco, ChamadaFinal, visual as v } from "./blocos";
+import styles from "./home-novo.module.css";
 
-const PASSOS = [
-  { n: "01", t: "Escolha o formato ideal", d: "Escolha o Atendimento Express para resolver hoje mesmo por mensagens, ou Agende um horário para conversar com calma por vídeo/chat." },
-  { n: "02", t: "Envie seus dados direto pelo celular", d: "Tire foto dos documentos e conte o que houve direto no navegador — sem baixar nenhum aplicativo e sem formulários chatos." },
-  { n: "03", t: "Receba a solução e o parecer oficial", d: "Acompanhe cada etapa com o contador responsável até a regularização (pessoa física e MEI em até 48 horas úteis)." },
-];
+// Capa no estilo visual de 16/12/2026 (o mesmo da página de preços).
 
 const CASOS = [
-  { titulo: "Caiu na malha fina e não sabia o motivo", fizemos: "Identificamos o erro na declaração e transmitimos a retificadora.", depois: "Situação 100% regularizada, sem multas extras." },
-  { titulo: "CPF cancelado ou com restrição", fizemos: "Levantamos as omissões fiscais e protocolamos a liberação na Receita.", depois: "CPF liberado para contas bancárias, crédito e trabalho." },
-  { titulo: "CNPJ travado ou inapto", fizemos: "Entregamos as declarações em atraso e reativamos o cadastro.", depois: "CNPJ ativo e liberado para emitir notas normalmente." },
-  { titulo: "Venda de imóvel ou ganho de capital", fizemos: "Calculamos as isenções legais (GCAP) e geramos o DARF correto.", depois: "Declaração transmitida sem erros e com comprovante oficial." },
+  { titulo: "Caiu na malha fina e não sabia o motivo", fizemos: "Achamos o erro na declaração e enviamos a retificadora.", depois: "Situação regularizada, sem multa extra." },
+  { titulo: "CPF suspenso ou com restrição", fizemos: "Levantamos as pendências e pedimos a liberação na Receita.", depois: "CPF liberado para banco, crédito e trabalho." },
+  { titulo: "CNPJ inapto", fizemos: "Entregamos as declarações em atraso e reativamos o cadastro.", depois: "Empresa ativa e emitindo nota de novo." },
+  { titulo: "Venda de imóvel", fizemos: "Calculamos as isenções do ganho de capital e o DARF certo.", depois: "Declaração enviada, com comprovante oficial." },
 ];
 
 const FAQ = [
+  { p: "O valor é mensal?", r: "Não. Você paga uma vez pelo atendimento que contratar e pronto: sem mensalidade e sem fidelidade. Se precisar de novo no futuro, contrata de novo." },
+  { p: "Além do serviço, vou pagar mais alguma coisa?", r: "Só o que é do governo, se houver: impostos, multas e juros em atraso, pagos direto por guia em seu nome, e taxas de Junta ou cartório nos casos de empresa. A gente mostra esses valores antes, junto com o nosso, e nada é feito sem você aprovar." },
   { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), e a equipe é a mesma." },
   { p: "Preciso agendar? Em quanto tempo fica pronto?", r: "Não precisa agendar. Você contrata e envia o caso na hora. Para pessoa física e MEI, a conclusão é em até 48 horas úteis. Se preferir, também dá para agendar uma conversa." },
-  { p: "Minha situação é urgente, tem prazo vencendo. E agora?", r: "Avise isso logo no início do atendimento. Casos com prazo apertado são priorizados imediatamente pelo contador responsável." },
+  { p: "Minha situação é urgente, tem prazo vencendo. E agora?", r: "Avise isso logo no início do atendimento. Casos com prazo apertado são priorizados pelo contador responsável." },
   { p: "Tenho mais de um CNPJ. Preciso pagar um atendimento pra cada?", r: "Sim, cada CNPJ é tratado separadamente, porque a situação cadastral e fiscal de cada empresa é única." },
-  { p: "Vocês atendem fora do horário comercial?", r: "Você pode enviar sua mensagem a qualquer hora — a análise do contador acontece dentro do prazo de resposta combinado." },
+  { p: "Vocês atendem fora do horário comercial?", r: "A Clara responde no chat a qualquer hora e já te diz o serviço e o valor. A análise do contador acontece dentro do prazo do serviço." },
 ];
-
-const money = (cents: number) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(cents / 100);
-
-/** Selo estrelado (recorte em CSS, sem SVG) pra destacar uma ação */
-function SeloEstrela({ children }: { children: ReactNode }) {
-  return <div className={styles.seloEstrela}><span>{children}</span></div>;
-}
 
 export interface HeroBannerConfig {
   texture?: "amassado" | "dobras" | "liso";
@@ -65,389 +37,96 @@ export interface HeroBannerConfig {
   ctaText?: string;
 }
 
-const DEFAULT_HERO_CONFIG: Required<HeroBannerConfig> = {
-  texture: "amassado",
-  color: "verde",
-  layout: "com-imagem",
-  title: "A forma mais simples de resolver seus problemas com a Receita",
-  subtitle: "Sem jargões, sem agendamentos demorados. Conectamos você diretamente a um contador especialista para destravar seu CPF, CNPJ ou IRPF em tempo recorde.",
-  ctaText: "Resolver meu caso agora",
-};
+const TITULO_PADRAO = "Resolva seus problemas com a Receita *sem sair de casa*";
+const SUB_PADRAO = "Um contador de verdade cuida do seu CPF, do seu imposto de renda ou da sua empresa. A análise é grátis e você vê o valor antes de pagar.";
 
-function formatHeadline(text: string) {
-  if (text.includes("*")) {
-    const parts = text.split(/\*([^*]+)\*/g);
-    return parts.map((part, i) =>
-      i % 2 === 1 ? (
-        <span key={i} className={styles.heroGradientCoral}>
-          {part}
-        </span>
-      ) : (
-        part
-      )
-    );
-  }
-  if (text === DEFAULT_HERO_CONFIG.title) {
-    return (
-      <>
-        A forma mais simples de resolver seus<br />
-        <span className={styles.heroGradientCoral}>problemas com a Receita</span>
-      </>
-    );
-  }
-  return text;
+// Trechos entre *asteriscos* ganham a cor de destaque (o título vem do painel).
+function titulo(texto: string): ReactNode {
+  if (!texto.includes("*")) return texto;
+  return texto.split(/\*([^*]+)\*/g).map((parte, i) => (i % 2 ? <em key={i}>{parte}</em> : parte));
 }
 
 export function HomePage({
-  precos,
-  heroConfig: serverHeroConfig,
+  heroConfig,
+  listas,
   mapaServicos,
 }: {
-  precos: { pf: number; pj: number; consulta: number };
   heroConfig?: HeroBannerConfig | null;
+  listas: { pf: ItemDaLista[]; mei: ItemDaLista[]; emp: ItemDaLista[] };
   mapaServicos?: ReactNode;
 }) {
-  const currentConfig = { ...DEFAULT_HERO_CONFIG, ...(serverHeroConfig || {}) };
-  const texture = currentConfig.texture;
-  const color = currentConfig.color;
-  const layout = currentConfig.layout;
-  const title = currentConfig.title;
-  const subtitle = currentConfig.subtitle;
-  const ctaText = currentConfig.ctaText;
-
-  const colorClass =
-    color === "creme"
-      ? styles.heroCream
-      : color === "laranja"
-      ? styles.heroOrange
-      : styles.heroGreen;
-
-  const textureClass =
-    texture === "amassado"
-      ? styles.textureAmassado
-      : texture === "dobras"
-      ? styles.textureDobras
-      : "";
-
-  const layoutClass = layout === "sem-imagem" ? styles.heroCentered : "";
+  // O título antigo do painel dava lugar ao novo; textos novos salvos no painel continuam valendo.
+  const tituloPainel = heroConfig?.title && !heroConfig.title.startsWith("A forma mais simples") ? heroConfig.title : null;
+  const subPainel = heroConfig?.subtitle && !heroConfig.subtitle.startsWith("Sem jargões") ? heroConfig.subtitle : null;
 
   return (
     <>
-      <SiteHeader active="home" heroColor={color} />
-
-      {/* =========================================================================
-          HERO BANNER INTEIRIÇO COM TEXTURAS & CORES CONFIGURÁVEIS
-      ========================================================================= */}
-      <section className={`${styles.hero} ${colorClass} ${layoutClass}`}>
-        {/* Imagem de Fundo Inteiriça do Banner (apenas se layout !== "sem-imagem") */}
-        {layout !== "sem-imagem" && (
-          <div className={styles.heroBackdrop}>
-            <Image
-              src="/illustrations/atendimento-hero-pf.png"
-              alt="Atendimento Contábil Sob Demanda — Olá, Contador"
-              fill
-              priority
-              quality={95}
-              className={styles.heroBackdropImage}
-            />
-            {/* Degradê de fusão para garantir contraste do texto à esquerda */}
-            <div className={styles.heroBackdropOverlay} />
+      <SiteHeader active="home" heroColor="verde" transparentOnTop={false} />
+      <main className={v.pagina}>
+        <TopoEscuro selo="Atendimento online com contador de verdade" titulo={titulo(tituloPainel || TITULO_PADRAO)} sub={subPainel || SUB_PADRAO}>
+          <div className={v.heroAcoes}>
+            <Link className={v.heroBotao} href="#resolver">{heroConfig?.ctaText || "Resolver meu caso agora"} <ArrowRight size={18} /></Link>
+            <Link className={v.heroBotaoSec} href="/precos">Ver preços</Link>
           </div>
-        )}
-
-        {/* Camada de Textura de Papel */}
-        {texture !== "liso" && textureClass && (
-          <div className={`${styles.heroPaperTexture} ${textureClass}`} />
-        )}
-
-        <div className={styles.heroContainer}>
-          <div className={styles.heroContent}>
-            <Reveal>
-              <div className={styles.eyebrowSocial}>
-                <CheckCircle2 size={15} style={{ color: "#34D399" }} />
-                <span>Atendimento online com contador de verdade</span>
-              </div>
-            </Reveal>
-
-            <h1 className={styles.heroTitleBold}>
-              {formatHeadline(title)}
-            </h1>
-
-            <p className={styles.heroSub}>
-              {subtitle}
-            </p>
-
-            <div className={styles.heroActions}>
-              <Link className={styles.btnCoralGlow} href="#resolver">
-                <span>{ctaText}</span>
-                <ArrowRight size={18} />
-              </Link>
-              <Link className={styles.btnGhostGlass} href="#como-funciona">
-                Como funciona
-              </Link>
-            </div>
-
-            {/* Micro Badges de Confiança */}
-            <div className={styles.heroTrustBadges}>
-              <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Sem baixar nada</span>
-              <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Prazo informado antes de pagar</span>
-              <span><CheckCircle2 size={15} style={{ color: "#34D399" }} /> Contadores especialistas</span>
-            </div>
-
+          <div className={v.heroSelos}>
+            <span><CheckCircle2 size={15} /> Sem mensalidade</span>
+            <span><CheckCircle2 size={15} /> Preço antes de pagar</span>
+            <span><CheckCircle2 size={15} /> Contadores com CRC</span>
           </div>
-        </div>
-      </section>
+        </TopoEscuro>
 
-      <Topicos />
+        <div className={v.conteudo}>
+          <Topicos />
 
-      {/* COMO FUNCIONA */}
-      <section id="como-funciona" className={styles.section}>
-        <div className={styles.container}>
-          <Reveal>
-            <div className={styles.sectionHead}>
-              <span className={styles.sectionLabel}>Como funciona</span>
-              <h2 className={styles.sectionTitle}>Três passos, do jeito mais simples possível</h2>
+          <section id="precos" className={v.secao}>
+            <SecaoTopo rotulo="Preços" titulo="Sem mensalidade, sem surpresa" sub="Escolha o seu perfil. A análise é grátis e você vê o valor antes de pagar." />
+            <EscolhaDePerfil pf={listas.pf} mei={listas.mei} emp={listas.emp} />
+          </section>
+
+          <section id="como-funciona" className={v.secao}>
+            <SecaoTopo rotulo="Como funciona" titulo="Três passos, tudo pelo celular" />
+            <div className={v.duplo}>
+              <section className={v.bloco}>
+                <h2 className={styles.blocoTitulo}>Do jeito mais simples</h2>
+                <Passos itens={[
+                  ["Escolha o atendimento", "e pague no Pix ou cartão"],
+                  ["Mande os documentos", "foto pelo celular, sem baixar nada"],
+                  ["Receba resolvido", "com relatório assinado pelo contador"],
+                ]} />
+                <p className={styles.prazo}>Pessoa física e MEI: concluído em até 48 horas úteis.</p>
+              </section>
+              <GarantiasBloco comRelatorio />
             </div>
-          </Reveal>
-          <Reveal>
-            <TimelineSteps steps={PASSOS} />
-          </Reveal>
-        </div>
-      </section>
+          </section>
 
-      {/* PREÇOS */}
-      <section id="precos" className={styles.section}>
-        <div className={styles.container}>
-          <Reveal>
-            <div className={styles.sectionHead}>
-              <span className={styles.sectionLabel}>Preços transparentes</span>
-              <h2 className={styles.sectionTitle}>Sem mensalidade, sem surpresas</h2>
+          <section id="casos" className={v.secao}>
+            <SecaoTopo rotulo="Casos resolvidos" titulo="Problemas parecidos com o seu" sub="Sem nomes, com sigilo: o que estava travado e como o contador resolveu." />
+            <div className={styles.casos}>
+              {CASOS.map((c) => (
+                <article key={c.titulo} className={styles.caso}>
+                  <h3>{c.titulo}</h3>
+                  <p><b>O que fizemos</b>{c.fizemos}</p>
+                  <p className={styles.depois}><CheckCircle2 size={16} /> {c.depois}</p>
+                </article>
+              ))}
             </div>
-          </Reveal>
-          <Reveal>
-            <Carrossel className={styles.pricingGrid}>
-              <div className={`${styles.priceCard} ${styles.featured}`}>
-                <span className={styles.featuredBadge}>Regularização de CPF</span>
-                <h3>Para Você</h3>
-                <div className={styles.modalities}>Atendimento Express</div>
-                <div className={styles.priceValue}>R$ {money(precos.pf)}</div>
-                <div className={styles.priceNote}>por atendimento Express — para regularizar CPF pendente, IRPF, malha fina e débitos individuais</div>
-                <Link className={styles.btnPrimary} href="/agendar?plano=pf">Quero regularizar meu CPF</Link>
-              </div>
-              <div className={styles.priceCard}>
-                <span className={styles.featuredBadge}>MEI & Simples Nacional</span>
-                <h3>MEI e Simples</h3>
-                <div className={styles.modalities}>Atendimento Express</div>
-                <div className={styles.priceValue}>R$ {money(precos.pj)}</div>
-                <div className={styles.priceNote}>por atendimento Express — para parcelamentos de dívidas, guias DAS atrasadas e regularização de CNPJ</div>
-                <Link className={styles.btnPrimary} href="/agendar?plano=pj">Quero regularizar meu CNPJ</Link>
-              </div>
-              <div className={styles.priceCard}>
-                <span className={styles.featuredBadge}>Sob medida</span>
-                <h3>Empresas sob medida</h3>
-                <div className={styles.modalities}>Para demandas estruturais e empresas de qualquer porte</div>
-                <div className={styles.priceValue}>R$ {money(precos.consulta)}</div>
-                <div className={styles.priceNote}>valor de referência, fechado por escrito — não sabe qual serviço é o seu? pergunte no chat</div>
-                <Link className={styles.btnPrimary} href="/precos#planos">Ver planos para empresas</Link>
-              </div>
-            </Carrossel>
-          </Reveal>
+          </section>
+
+          <section className={v.secao}>
+            <ClaraBloco contexto="Está na capa do site e quer a análise grátis do caso." />
+          </section>
         </div>
-      </section>
 
-      {/* Banner bold — GARANTIA TOTAL DE DEVOLUÇÃO */}
-      <section className={styles.section} style={{ paddingTop: 0 }}>
-        <div className={styles.container}>
-          <Reveal>
-            <div className={styles.bannerBold}>
-              <h2 className={styles.bannerTitle}>Garantia total de<br />devolução</h2>
-              <p className={styles.bannerSub}>Se o contador analisar seus dados e identificar que não há como ajudar na sua situação, você recebe 100% do valor de volta na hora. Sem burocracia, sem letras miúdas.</p>
-              <div className={styles.pricingFooter}>
-                <div className={styles.pfItem}>
-                  <Clock size={18} style={{ color: "#FF9C7E", flexShrink: 0 }} />
-                  <span><b>Conclusão em até 48h úteis</b> para PF e MEI</span>
-                </div>
-                <div className={styles.pfItem}>
-                  <CheckCircle2 size={18} style={{ color: "#34D399", flexShrink: 0 }} />
-                  <span>Equipe de <b>contadores especialistas</b></span>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+        {mapaServicos}
 
-      {/* CASOS ANTES/DEPOIS — Histórias reais */}
-      <section id="casos" className={styles.section}>
-        <div className={styles.container}>
-          <div className={styles.casesCard}>
-            <Reveal>
-              <div className={styles.sectionHead}>
-                <span className={styles.sectionLabel} style={{ color: 'var(--pub-mint-glow)' }}>Histórias reais</span>
-                <h2 className={styles.sectionTitle} style={{ color: '#fff' }}>Problemas parecidos com o seu, resolvidos</h2>
-                <p className={styles.sectionDesc} style={{ color: 'rgba(255,255,255,0.7)' }}>Sem nomes, com total sigilo — apenas o que estava travado e como o contador resolveu.</p>
-              </div>
-            </Reveal>
-            
-            <Reveal>
-              <CasesShowcase casos={CASOS} />
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* CONFIANÇA */}
-      <section id="confianca" className={styles.section}>
-        <div className={styles.container}>
-          <Reveal>
-            <div className={styles.sectionHead}>
-              <span className={styles.sectionLabel}>Segurança e agilidade</span>
-              <h2 className={styles.sectionTitle}>O que garante a sua tranquilidade</h2>
-              <p className={styles.sectionDesc}>Sem pegadinhas, sem burocracia. Entenda como cuidamos da sua situação do início ao fim.</p>
-            </div>
-          </Reveal>
-          <Reveal>
-            <div className={styles.trustBlock}>
-              <div className={styles.trustCard}>
-                <div className={styles.trustCardHead}>
-                  <div className={styles.check}>
-                    <Zap size={18} />
-                  </div>
-                  <h3>Comece hoje, sem marcar horário</h3>
-                </div>
-                <p className={styles.body}>Envie o caso logo depois de contratar. O contador analisa a documentação e conclui dentro do prazo do serviço.</p>
-              </div>
-
-              <div className={styles.trustCard}>
-                <div className={styles.trustCardHead}>
-                  <div className={styles.check}>
-                    <Smartphone size={18} />
-                  </div>
-                  <h3>100% no navegador, sem baixar nada</h3>
-                </div>
-                <p className={styles.body}>Zero aplicativos ocupando espaço. Acesse sua área protegida por um link simples no celular ou PC com 1 toque.</p>
-              </div>
-
-              <div className={styles.trustCard}>
-                <div className={styles.trustCardHead}>
-                  <div className={styles.check}>
-                    <Lock size={18} />
-                  </div>
-                  <h3>Contadores especialistas e senhas temporárias</h3>
-                </div>
-                <p className={styles.body}>Profissionais dedicados e habilitados para o seu caso. Seus acessos fiscais nunca ficam salvos.</p>
-              </div>
-
-              <div className={styles.trustCard}>
-                <div className={styles.trustCardHead}>
-                  <div className={styles.check}>
-                    <FileText size={18} />
-                  </div>
-                  <h3>Parecer técnico documentado</h3>
-                </div>
-                <p className={styles.body}>Tudo o que é feito vira um relatório formal assinado, com validade jurídica e registro CRC.</p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* PROVA & RELATÓRIO FINAL */}
-      <section className={styles.section}>
-        <div className={styles.container}>
-          <div className={styles.proofStats}>
-            <Reveal>
-              <div className={styles.stat}>
-                <motion.div
-                  initial={{ width: 0 }}
-                  whileInView={{ width: "100%" }}
-                  viewport={{ once: true, margin: "0px 0px -50px 0px" }}
-                  transition={{ duration: 2, ease: "easeOut" }}
-                  style={{ height: "3px", background: "var(--pub-coral)", position: "absolute", top: 0, left: 0, borderRadius: "2px" }}
-                />
-                <div className={styles.statNum}>+<CountUp to={1000} format={(n) => new Intl.NumberFormat("pt-BR").format(n)} /></div>
-                <div className={styles.statLabel}>atendimentos realizados</div>
-              </div>
-            </Reveal>
-            <Reveal>
-              <div className={styles.stat}>
-                <motion.div
-                  initial={{ width: 0 }}
-                  whileInView={{ width: "100%" }}
-                  viewport={{ once: true, margin: "0px 0px -50px 0px" }}
-                  transition={{ duration: 2, ease: "easeOut", delay: 0.1 }}
-                  style={{ height: "3px", background: "var(--pub-coral)", position: "absolute", top: 0, left: 0, borderRadius: "2px" }}
-                />
-                <div className={styles.statNum}><CountUp to={24} />h</div>
-                <div className={styles.statLabel}>tempo de resposta</div>
-              </div>
-            </Reveal>
-            <Reveal>
-              <div className={styles.stat}>
-                <motion.div
-                  initial={{ width: 0 }}
-                  whileInView={{ width: "100%" }}
-                  viewport={{ once: true, margin: "0px 0px -50px 0px" }}
-                  transition={{ duration: 2, ease: "easeOut", delay: 0.2 }}
-                  style={{ height: "3px", background: "var(--pub-coral)", position: "absolute", top: 0, left: 0, borderRadius: "2px" }}
-                />
-                <div className={styles.statNum}><CountUp to={100} />%</div>
-                <div className={styles.statLabel}>segurança e sigilo profissional</div>
-              </div>
-            </Reveal>
-          </div>
-          <Reveal>
-            <div className={styles.reportPreview}>
-              <div className={styles.reportDoc}>
-                <div className={styles.rTitle}>Parecer Técnico</div>
-                <div className={styles.rLine} style={{ width: "80%" }} />
-                <div className={styles.rLine} style={{ width: "90%" }} />
-                <div className={styles.rLine} style={{ width: "60%" }} />
-                <div className={styles.rLine} style={{ width: "85%" }} />
-                <div className={styles.rSeal}>DOC<br />OK</div>
-              </div>
-              <div className={styles.reportText}>
-                <h3>Tudo o que fazemos é comprovado e documentado</h3>
-                <p>Ao final do atendimento, você recebe um parecer formal assinado pelo contador responsável — sua garantia oficial de que tudo está em dia.</p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {mapaServicos}
-
-      {/* DÚVIDAS COMUNS */}
-      <section id="duvidas" className={styles.section}>
-        <div className={styles.container}>
-          <Reveal>
-            <div className={styles.faqHead}>
-              <h2 className={styles.sectionTitle}>Dúvidas comuns</h2>
-              <p className={styles.faqSub}>Não achou sua pergunta aqui? <AbrirChat>Pergunte no chat</AbrirChat>.</p>
-            </div>
-          </Reveal>
-          <Reveal>
+        <div className={v.conteudoBaixo}>
+          <section id="duvidas" className={v.secao}>
+            <SecaoTopo titulo="Dúvidas comuns" />
             <FaqAccordion faqList={FAQ} />
-          </Reveal>
+          </section>
+          <ChamadaFinal titulo="Pronto para tirar essa pendência da cabeça?" sub="Conta o seu caso e resolva ainda hoje, com preço fechado antes." />
         </div>
-      </section>
-
-      {/* CTA FINAL */}
-      <section className={styles.section} style={{ paddingTop: 0 }}>
-        <div className={styles.container}>
-          <Reveal>
-            <div className={styles.finalCta}>
-              <h2>Pronto para tirar essa pendência da cabeça?</h2>
-              <p>Fale agora com nossos contadores e resolva sua situação ainda hoje.</p>
-              <Link className={styles.btnCoralGlow} href="/descubra">
-                <span>Resolver meu caso agora</span>
-                <ArrowRight size={18} />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
+      </main>
       <SiteFooter />
     </>
   );

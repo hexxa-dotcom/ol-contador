@@ -45,7 +45,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Alta Procura Bancária",
-    priceCents: 19900,
+    priceCents: 29900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Emissão oficial de DECORE eletrônica direto pelo sistema do Conselho Regional de Contabilidade (CRC), com validação de lastro financeiro e emissão de parecer para aprovação de crédito, financiamento habitacional ou locação.",
@@ -100,7 +100,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Urgência Bancária",
-    priceCents: 19900,
+    priceCents: 24900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Identificação imediata da causa da irregularidade no sistema e-CAC da Receita Federal e execução dos procedimentos necessários para restabelecer o CPF como 'Regular', liberando contas bancárias e Pix.",
@@ -110,7 +110,7 @@ export const SERVICOS: ServicoItem[] = [
     oQueEstaIncluso: [
       "Diagnóstico completo de todas as pendências ativas no cadastro da Receita Federal.",
       "Elaboração e transmissão de 1 declaração de IRPF em atraso ou retificadora, se for essa a causa.",
-      "Se houver outros anos ou pendências, você é avisado antes. Cada ano de imposto de renda a mais sai com 20% de desconto (R$ 159,20) e só é feito com a sua aprovação.",
+      "Se houver outros anos ou pendências, você é avisado antes. Cada ano de imposto de renda a mais sai com 20% de desconto (R$ 199,20) e só é feito com a sua aprovação.",
       "Correção de divergências de dados cadastrais.",
       "Emissão de protocolo oficial da Receita Federal com parecer técnico assinado.",
       "Instruções para desbloqueio prioritário junto ao seu banco."
@@ -146,7 +146,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Defesa Técnica",
-    priceCents: 19900,
+    priceCents: 24900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Análise aprofundada dos cruzamentos do sistema da Receita Federal (DIRF, DMED, DIMOB, carnê-leão) para sanar divergências de despesas médicas, dependentes ou rendimentos, evitando multas punitivas de 75%.",
@@ -158,7 +158,7 @@ export const SERVICOS: ServicoItem[] = [
       "Identificação do motivo do cruzamento fiscal (glosa médica, omissão de rendimento de dependente, previdência privada, pensão).",
       "Elaboração e transmissão de Declaração Retificadora de IRPF ou montagem de Dossiê Digital com impugnação fundamentada.",
       "Emissão de Parecer Técnico Contábil formal assinado com CRC.",
-      "O valor cobre um ano retido. Se houver outros, você é avisado antes: cada ano a mais sai com 20% de desconto (R$ 159,20) e só é feito com a sua aprovação."
+      "O valor cobre um ano retido. Se houver outros, você é avisado antes: cada ano a mais sai com 20% de desconto (R$ 199,20) e só é feito com a sua aprovação."
     ],
     documentosNecessarios: [
       "Cópia da declaração original e recibo do ano retido.",
@@ -192,7 +192,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Economia Tributária",
-    priceCents: 19900,
+    priceCents: 29900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Apuração precisa de lucro na venda de imóveis residenciais, comerciais, terrenos, veículos ou bens no exterior, aplicando todos os benefícios legais de redução e isenção previstos em lei.",
@@ -237,7 +237,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Obrigatoriedade Mensal",
-    priceCents: 19900,
+    priceCents: 24900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Cálculo mensal do recolhimento obrigatório de imposto de renda sobre rendimentos recebidos de outras pessoas físicas ou do exterior (Google AdSense, plataformas de freelancers, aluguéis, consultas particulares).",
@@ -277,7 +277,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Certidão Oficial",
-    priceCents: 19900,
+    priceCents: 24900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Levantamento das pendências que impedem a emissão da Certidão Negativa de Débitos (CND) do seu CPF, saneamento de débitos ou parcelamentos e emissão da certidão oficial para compra/venda de imóveis, inventários ou financiamentos.",
@@ -315,7 +315,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Brasileiros no Exterior",
-    priceCents: 19900,
+    priceCents: 24900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Assessoria completa para brasileiros que mudaram para o exterior: transmissão da Comunicação de Saída Definitiva (CSDP) e da Declaração de Saída Definitiva do País (DSDP), prevenindo bitributação e pendências futuras com a Receita Federal.",
@@ -355,7 +355,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Direito do Contribuinte",
-    priceCents: 19900,
+    priceCents: 24900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Estruturação contábil do pedido de isenção de imposto de renda sobre proventos de aposentadoria ou pensão para portadores de moléstias graves previstas na Lei 7.713/88, com cálculo e pedido de restituição retroativa dos valores retidos nos últimos 5 anos.",
@@ -395,16 +395,16 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Regularização Histórica",
-    priceCents: 19900,
+    priceCents: 24900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Levantamento do histórico fiscal junto ao e-CAC, recuperação de informes de rendimentos esquecidos e transmissão de declarações em atraso dos anos de 2020 a 2025 para regularização definitiva.",
-    excerpt: "Deixou de declarar Imposto de Renda em anos anteriores? Comece regularizando 1 ano por R$ 199 — se o contador identificar outros anos pendentes no meio do caminho, você decide se quer resolver, e cada um adicional sai com 20% de desconto.",
+    excerpt: "Deixou de declarar Imposto de Renda em anos anteriores? Comece regularizando 1 ano por R$ 249 — se o contador identificar outros anos pendentes no meio do caminho, você decide se quer resolver, e cada um adicional sai com 20% de desconto.",
     tags: ["irpf em atraso", "declarar imposto atrasado", "multa atraso irpf", "regularizar anos anteriores ir"],
     publicoAlvo: "Contribuintes que não declararam IRPF em anos anteriores e estão com pendências ou CPF bloqueado.",
     oQueEstaIncluso: [
-      "Regularização de 1 declaração por R$ 199 pra começar.",
-      "Se o contador identificar outros anos pendentes durante a análise, você é avisado e decide se quer incluir — cada ano adicional autorizado sai com 20% de desconto (R$ 159,20).",
+      "Regularização de 1 declaração por R$ 249 pra começar.",
+      "Se o contador identificar outros anos pendentes durante a análise, você é avisado e decide se quer incluir — cada ano adicional autorizado sai com 20% de desconto (R$ 199,20).",
       "Acesso aos informes pré-preenchidos e bases históricas da Receita Federal.",
       "Elaboração técnica da declaração escolhendo a modalidade mais vantajosa (simplificada ou deduções legais).",
       "Transmissão oficial ao sistema da Receita Federal.",
@@ -428,7 +428,7 @@ export const SERVICOS: ServicoItem[] = [
       },
       {
         question: "Tenho vários anos atrasados. Preciso informar tudo antes de contratar?",
-        answer: "Não precisa saber com certeza. Você contrata a regularização de 1 ano por R$ 199, e durante a análise do seu histórico na Receita o contador confere se existe mais alguma pendência. Se existir, você é avisado do valor — cada ano adicional que você autorizar sai com 20% de desconto (R$ 159,20) — e nada é feito sem sua aprovação."
+        answer: "Não precisa saber com certeza. Você contrata a regularização de 1 ano por R$ 249, e durante a análise do seu histórico na Receita o contador confere se existe mais alguma pendência. Se existir, você é avisado do valor — cada ano adicional que você autorizar sai com 20% de desconto (R$ 199,20) — e nada é feito sem sua aprovação."
       }
     ],
     serviceParam: "pf"
@@ -441,7 +441,7 @@ export const SERVICOS: ServicoItem[] = [
     category: "Para Você",
     categorySlug: "pessoa-fisica",
     badge: "Direito Sucessório",
-    priceCents: 19900,
+    priceCents: 24900,
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Assessoria especializada para inventariantes e advogados na elaboração das declarações de espólio, apuração de eventuais ganhos de capital na partilha e emissão da Certidão Negativa exigida pelo cartório ou juiz.",
@@ -739,25 +739,29 @@ export const SERVICOS: ServicoItem[] = [
     subtitle: "Levantamento de declarações omissas (DEFIS, DCTF, ECF), transmissão das obrigações e reativação da empresa.",
     category: "Empresas sob medida",
     categorySlug: "pequenas-empresas",
-    badge: "R$ 799 · Preço de Referência",
-    priceCents: 79900,
+    badge: "A partir de R$ 999 · Análise do caso grátis",
+    priceCents: 99900,
     prazo: "Em até 5 dias úteis",
     modalidadePadrao: "sob-medida",
     description: "Reativação de empresas declaradas 'Inaptas' por omissão contínua de obrigações acessórias perante a Receita Federal do Brasil, eliminando bloqueio de emissão de notas fiscais, contas bancárias e responsabilidade ilimitada dos sócios.",
-    excerpt: "Seu CNPJ está como 'Inapto' por omissão de declarações na Receita Federal? Reativamos por um valor fechado de R$ 799, sem sustos no meio do caminho.",
+    excerpt: "Seu CNPJ está como 'Inapto' por omissão de declarações na Receita Federal? A análise do seu caso é grátis. Para regularizar, a partir de R$ 999, em até 3x e só com procuração eletrônica: sem certificado digital.",
     tags: ["cnpj inapto", "regularizar cnpj", "omissao declaracoes receita", "reativar empresa", "defis atrasada"],
     publicoAlvo: "Empresas do Simples Nacional ou Lucro Presumido que ficaram anos sem contador e tiveram o CNPJ declarado inapto.",
     oQueEstaIncluso: [
-      "Preço fechado de R$ 799 — sem diagnóstico prévio pago à parte, sem sustos no valor final.",
+      "A partir de R$ 999, em até 3x no cartão ou 5% de desconto no Pix. A análise do seu caso é grátis, antes de qualquer pagamento.",
+      "Relatório do levantamento de todas as pendências, antes de começar.",
       "Auditoria eletrônica de todas as pendências que motivaram o ato declaratório de inaptidão.",
       "Elaboração e transmissão de todas as declarações omissas (DEFIS, DCTFWeb, PGDAS, SPED, ECF ou DCTF).",
       "Protocolo de restabelecimento cadastral do CNPJ junto à Receita Federal.",
       "Emissão do Comprovante de Inscrição e de Situação Cadastral atualizado para 'Ativa'.",
+      "Acompanhamento até o CNPJ voltar a ficar ativo, com aviso a cada etapa, e calendário das obrigações para a empresa não voltar a ficar inapta.",
+      "Dúvidas e retorno grátis por 30 dias depois da conclusão.",
+      "Se o levantamento mostrar muitos anos em atraso, o contador avisa o valor adicional antes, e você só segue se aprovar.",
       "Parecer técnico contábil assinado por contador habilitado no CRC."
     ],
     documentosNecessarios: [
       "Número do CNPJ e Contrato Social consolidado.",
-      "Certificado digital da empresa (e-CNPJ) ou procuração eletrônica no e-CAC via gov.br do sócio administrador."
+      "Procuração eletrônica no e-CAC, que o sócio administrador assina em poucos minutos pelo gov.br. Não precisa de certificado digital."
     ],
     passoAPasso: [
       { passo: "1", titulo: "Diagnóstico Inicial", descricao: "O contador acessa o dossiê da empresa no e-CAC e mapeia todas as obrigações que faltam ser entregues." },
@@ -767,7 +771,19 @@ export const SERVICOS: ServicoItem[] = [
     faqs: [
       {
         question: "Não sei se meu caso se enquadra aqui. Preciso pagar pra descobrir?",
-        answer: "Não. Pergunte no chat do site: a gente indica o serviço certo antes de qualquer cobrança, mesmo que não seja este. A análise do caso é feita depois da contratação."
+        answer: "Não. Pergunte no chat do site: a gente indica o serviço certo antes de qualquer cobrança, mesmo que não seja este. A análise do seu caso é grátis: você conta a situação, a gente avalia e fecha o valor por escrito antes de qualquer cobrança."
+      },
+      {
+        question: "Preciso de certificado digital?",
+        answer: "Não. A regularização é feita só com a procuração eletrônica no e-CAC, que você assina pelo gov.br e pode revogar quando quiser. Nós não pedimos a sua senha."
+      },
+      {
+        question: "A empresa ficou parada. As declarações vão sem movimento?",
+        answer: "Quando a empresa realmente não teve movimento, sim: as declarações são entregues sem movimento. Se teve, o contador avisa antes e orienta o que fazer."
+      },
+      {
+        question: "Meu CNPJ está parado há muitos anos. Cobra a mais?",
+        answer: "Casos com muitos anos em atraso podem ter um valor adicional. Você é avisado antes, com o valor, e só seguimos se você aprovar."
       },
       {
         question: "Quais os perigos de manter um CNPJ inapto?",
@@ -783,16 +799,17 @@ export const SERVICOS: ServicoItem[] = [
     subtitle: "Extinção regular de empresas na Junta Comercial, Receita Federal, Estado e Prefeitura sem impedimento de débitos fiscais.",
     category: "Empresas sob medida",
     categorySlug: "pequenas-empresas",
-    badge: "R$ 799 · Preço de Referência",
-    priceCents: 79900,
+    badge: "R$ 699 · Análise do caso grátis",
+    priceCents: 69900,
     prazo: "Em até 5 dias úteis",
     modalidadePadrao: "sob-medida",
     description: "Encerramento formal de microempresas (ME) e empresas de pequeno porte (EPP): elaboração de Distrato Social, registro na Junta Comercial, baixa do CNPJ na Receita Federal e cancelamento de inscrições estadual e municipal.",
-    excerpt: "Quer fechar de vez uma empresa parada que só gera taxas e dor de cabeça? Cuidamos de todo o processo de extinção do CNPJ por um valor fechado de R$ 799.",
+    excerpt: "Quer fechar de vez uma empresa parada que só gera taxas e dor de cabeça? Cuidamos de todo o processo de extinção do CNPJ por R$ 699, em até 3x. A análise do seu caso é grátis.",
     tags: ["baixa cnpj", "fechar empresa com divida", "distrato social", "encerrar cnpj simples nacional"],
     publicoAlvo: "Sócios de empresas inativas, sem movimentação ou com débitos acumulados que desejam estancar a geração de novas taxas e obrigações.",
     oQueEstaIncluso: [
-      "Preço fechado de R$ 799, com levantamento de débitos e taxas da Junta Comercial incluído.",
+      "R$ 699 só para a baixa, em até 3x no cartão ou 5% de desconto no Pix. Se a empresa também tiver declarações atrasadas, o caso vira regularização do CNPJ, e o contador avisa antes.",
+      "Levantamento de débitos e taxas da Junta Comercial incluído.",
       "Redação do Distrato Social formal ou Requerimento de Empresário para extinção.",
       "Protocolo e registro na Junta Comercial do Estado.",
       "Baixa definitiva da inscrição no CNPJ perante a Receita Federal.",
@@ -824,16 +841,16 @@ export const SERVICOS: ServicoItem[] = [
     subtitle: "Negociação de débitos federais e PGFN para empresas de qualquer porte e regime — Simples Nacional, Lucro Presumido ou Lucro Real.",
     category: "Empresas sob medida",
     categorySlug: "pequenas-empresas",
-    badge: "R$ 799 · Preço de Referência",
-    priceCents: 79900,
+    badge: "R$ 599 · Análise do caso grátis",
+    priceCents: 59900,
     prazo: "Em até 5 dias úteis",
     modalidadePadrao: "sob-medida",
     description: "Consolidação e parcelamento de débitos fiscais federais — Simples Nacional (PGDAS-D), ou débitos junto à PGFN de empresas de qualquer regime tributário —, evitando exclusão do enquadramento e suspendendo cobranças executivas com emissão de CND Positiva com Efeitos de Negativa. Preço fechado de R$ 799 — sem diagnóstico prévio pago à parte: o valor já cobre o processo completo.",
-    excerpt: "Sua empresa acumulou dívidas fiscais e corre risco de cobrança executiva ou exclusão de regime? Negociamos o melhor parcelamento por um valor fechado de R$ 799 — vale para qualquer porte ou regime de empresa.",
+    excerpt: "Sua empresa acumulou dívidas fiscais e corre risco de cobrança executiva ou exclusão de regime? Negociamos o melhor parcelamento por R$ 599, em até 3x — vale para qualquer porte ou regime de empresa.",
     tags: ["parcelamento de dividas fiscais", "parcelamento simples nacional", "parcelamento pgfn empresa", "transacao tributaria", "divida fiscal empresa"],
     publicoAlvo: "Empresas de qualquer porte e regime tributário — MEI, Simples Nacional, Lucro Presumido ou Lucro Real — com débitos em cobrança na Receita Federal ou em Dívida Ativa da PGFN.",
     oQueEstaIncluso: [
-      "Preço fechado de R$ 799 — sem diagnóstico prévio pago à parte.",
+      "R$ 599, em até 3x no cartão ou 5% de desconto no Pix. A análise do seu caso é grátis, antes de qualquer pagamento.",
       "Levantamento consolidado de todas as competências não quitadas (Simples Nacional, DCTF ou PGFN, conforme o regime da empresa).",
       "Simulação de parcelamento convencional vs. Transação Tributária da PGFN (com descontos de até 70%).",
       "Transmissão do pedido de adesão oficial ao parcelamento mais vantajoso pro seu caso.",
@@ -860,7 +877,7 @@ export const SERVICOS: ServicoItem[] = [
       },
       {
         question: "Não sei se meu caso se enquadra aqui. Preciso pagar pra descobrir?",
-        answer: "Não. Pergunte no chat do site: a gente indica o serviço certo antes de qualquer cobrança, mesmo que não seja este. A análise do caso é feita depois da contratação."
+        answer: "Não. Pergunte no chat do site: a gente indica o serviço certo antes de qualquer cobrança, mesmo que não seja este. A análise do seu caso é grátis: você conta a situação, a gente avalia e fecha o valor por escrito antes de qualquer cobrança."
       }
     ],
     guia: { href: "/blog/divida-ativa-da-uniao-como-consultar-e-parcelar-pgfn", label: "Leia o guia: como consultar e parcelar a dívida ativa" },
@@ -944,7 +961,7 @@ export const SERVICOS: ServicoItem[] = [
       },
       {
         question: "Não sei se meu caso se enquadra aqui. Preciso pagar pra descobrir?",
-        answer: "Não. Pergunte no chat do site: a gente indica o serviço certo antes de qualquer cobrança, mesmo que não seja este. A análise do caso é feita depois da contratação."
+        answer: "Não. Pergunte no chat do site: a gente indica o serviço certo antes de qualquer cobrança, mesmo que não seja este. A análise do seu caso é grátis: você conta a situação, a gente avalia e fecha o valor por escrito antes de qualquer cobrança."
       }
     ],
     serviceParam: "sob-demanda"

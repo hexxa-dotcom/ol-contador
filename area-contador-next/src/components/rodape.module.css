@@ -1,0 +1,109 @@
+/* Rodapé no estilo de 16/12/2026: verde do topo, blocos com respiro,
+   links em colunas (duas no celular, quatro no computador). */
+.rodape {
+  position: relative; overflow: hidden;
+  margin: 0; padding: 36px 20px 22px;
+  border-radius: 32px 32px 0 0;
+  color: #E7F0EC;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(238, 100, 54, .18), transparent 55%),
+    radial-gradient(90% 60% at 0% 100%, rgba(47, 140, 112, .30), transparent 60%),
+    #0E3B30;
+}
+.rodape::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(180deg, #000, transparent 60%);
+}
+.rodape > * { position: relative; }
+.dentro { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }
+
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo span { font-size: 21px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.logo i { font-style: normal; color: #EE6436; }
+.marca p { margin: 14px 0 18px; font-size: 15px; line-height: 1.55; color: #CFE0D9; max-width: 380px; }
+
+.acoes { display: flex; flex-direction: column; gap: 10px; }
+.botao, .botaoSec {
+  display: flex !important; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  text-decoration: none; width: 100%;
+}
+.botao { background: #fff; color: #0E3B30 !important; border: 0; }
+.botaoSec { background: rgba(255,255,255,.06) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.2) !important; }
+
+.selos { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #CFE0D9; }
+.selos li { display: inline-flex; align-items: center; gap: 6px; }
+.selos svg { color: #7FD3B6; }
+
+.colunas {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px;
+  padding-top: 26px; border-top: 1px solid rgba(255,255,255,.10);
+}
+.colunas h4 { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #7FD3B6; }
+.colunas a { display: flex; align-items: center; gap: 4px; padding: 6px 0; font-size: 14.5px; color: #F3F7F5 !important; text-decoration: none; overflow-wrap: anywhere; }
+.colunas a:hover { color: #FFB08F !important; }
+
+.base {
+  max-width: 1120px; margin: 28px auto 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.10);
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  font-size: 12.5px; color: rgba(231,240,236,.65);
+}
+.hexx { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.18); color: rgba(231,240,236,.8) !important; text-decoration: none; font-size: 12.5px; }
+.legais a { color: rgba(231,240,236,.8) !important; }
+
+@media (min-width: 861px) {
+  .rodape { padding: 56px 40px 26px; }
+  .dentro { flex-direction: row; gap: 56px; }
+  .marca { flex: 0 0 340px; }
+  .acoes { flex-direction: row; }
+  .botao, .botaoSec { width: auto; padding: 0 20px; }
+  .colunas { flex: 1; grid-template-columns: repeat(4, 1fr); padding-top: 0; border-top: 0; }
+  .base { flex-direction: row; justify-content: space-between; text-align: left; }
+}
+
+/* Contato ocupa a linha inteira no celular, para o e-mail não quebrar. */
+.contato { grid-column: 1 / -1; }
+.contato a { white-space: nowrap; }
+.rodape { padding-bottom: 96px; }
+.botao, .botaoSec { white-space: nowrap; }
+@media (min-width: 861px) {
+  .rodape { padding-bottom: 26px; }
+  .acoes { flex-direction: column; max-width: 280px; }
+  .botao, .botaoSec { width: 100%; }
+  .colunas { grid-template-columns: 1fr 1fr 1fr 1.35fr; }
+  .contato { grid-column: auto; }
+  .base { padding-right: 150px; }
+}
+
+/* Rodapé das telas de contratação (agendar, checkout, Descubra): mesmo visual, só o essencial. */
+.enxuto {
+  position: relative; overflow: hidden;
+  margin-top: -28px; padding: 40px 20px 96px;
+  border-radius: 32px 32px 0 0;
+  color: #E7F0EC;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(238, 100, 54, .18), transparent 55%),
+    radial-gradient(90% 60% at 0% 100%, rgba(47, 140, 112, .30), transparent 60%),
+    #0E3B30;
+}
+.enxuto::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(180deg, #000, transparent 60%);
+}
+.enxuto > * { position: relative; }
+.enxutoDentro { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.enxutoLogo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.enxutoLogo span { font-size: 21px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.enxutoLogo i { font-style: normal; color: #EE6436; }
+.enxutoAcoes { display: flex; flex-direction: column; gap: 10px; }
+.enxuto .base { max-width: 640px; }
+@media (min-width: 861px) {
+  .enxuto { padding: 48px 40px 26px; }
+  .enxutoDentro { flex-direction: row; align-items: center; justify-content: space-between; }
+  .enxutoAcoes { flex-direction: row; }
+  .enxutoAcoes .botao, .enxutoAcoes .botaoSec { width: auto; padding: 0 22px; }
+}

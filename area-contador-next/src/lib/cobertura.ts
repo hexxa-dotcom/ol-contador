@@ -3,7 +3,7 @@
 export type Cobertura = { inclui: string; aParte: string[] };
 
 const GOVERNO = "Impostos, multas e juros: você paga direto ao governo, pelas guias";
-const ANO_EXTRA = "Cada ano de imposto de renda a mais: 20% de desconto (R$ 159,20)";
+const ANO_EXTRA = "Cada ano de imposto de renda a mais: 20% de desconto (R$ 199,20)";
 const ORGAOS = "Taxas de órgãos (Junta, cartório, prefeitura) e certificado digital, se precisar: confirmados por escrito antes de começar";
 
 const POR_SERVICO: Record<string, Cobertura> = {

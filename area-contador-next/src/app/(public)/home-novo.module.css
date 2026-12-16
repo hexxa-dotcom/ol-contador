@@ -1,0 +1,14 @@
+.blocoTitulo { font-size: 17px; font-weight: 800; margin: 0; }
+.prazo { margin: 0; font-size: 13.5px; color: #5E6A65; background: #FAF6F0; border-radius: 14px; padding: 12px 14px; }
+
+.casos { display: grid; gap: 12px; }
+.caso { background: #fff; border-radius: 22px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(14,59,48,.05), 0 18px 40px -24px rgba(14,59,48,.35); }
+.caso h3 { font-size: 16.5px; font-weight: 800; margin: 0 0 8px; color: #17201D; }
+.caso p { margin: 0; font-size: 14.5px; line-height: 1.5; color: #5E6A65; }
+.caso p b { display: block; font-size: 12.5px; color: #17201D; margin-bottom: 2px; }
+.depois { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px !important; padding-top: 12px; border-top: 1px solid #EAE3D8; color: #0D5847 !important; font-weight: 700; }
+.depois svg { flex: none; margin-top: 2px; }
+
+@media (min-width: 861px) {
+  .casos { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+}

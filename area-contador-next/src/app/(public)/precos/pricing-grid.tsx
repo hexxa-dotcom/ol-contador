@@ -18,6 +18,7 @@ interface PricingGridProps {
   pfCents: number;
   pjCents: number;
   consultaCents: number;
+  empresasDesdeCents: number;
 }
 
 type PlanoId = "pf" | "pj" | "sob-demanda";
@@ -58,7 +59,7 @@ const CHIPS_SOB_DEMANDA = [
 ];
 const CHIPS_VISIVEIS_PADRAO = 3;
 
-export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProps) {
+export function PricingGrid({ pfCents, pjCents, consultaCents, empresasDesdeCents }: PricingGridProps) {
   const [selectedPlan, setSelectedPlan] = useState<PlanoId>("pj");
   const [expandedCards, setExpandedCards] = useState<{ pf: boolean; pj: boolean; "sob-demanda": boolean }>({
     pf: false,
@@ -146,8 +147,8 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
               <span className={styles.moeda}>R$</span>
               <span className={styles.precoNum}>{money(pfCents)}</span>
             </div>
-            <div className={styles.precoUnidade}>por atendimento Express</div>
-            <div className={styles.precoPagamento}>no Pix ou em até 3x no cartão · agendar horário com o contador sai por um valor à parte</div>
+            <div className={styles.precoUnidade}>a partir de, por atendimento · DECORE e ganho de capital R$ 299</div>
+            <div className={styles.precoPagamento}>Pix com 5% de desconto ou até 3x no cartão · a análise do seu caso é grátis · agendar horário com o contador sai por um valor à parte</div>
           </div>
 
           <div className={styles.resolveSection}>
@@ -379,10 +380,10 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
           <div className={styles.precoBox}>
             <div className={styles.precoFlex}>
               <span className={styles.moeda}>R$</span>
-              <span className={styles.precoNum}>{money(consultaCents)}</span>
+              <span className={styles.precoNum}>{money(empresasDesdeCents)}</span>
             </div>
-            <div className={styles.precoUnidade}>valor de referência, fechado por escrito</div>
-            <div className={styles.precoPagamento}>não sabe qual serviço é o seu? pergunte no chat</div>
+            <div className={styles.precoUnidade}>a partir de, fechado por escrito antes de pagar</div>
+            <div className={styles.precoPagamento}>baixa R$ 699 · regularização de CNPJ inapto R$ 999 · alteração R$ 799 · a análise do seu caso é grátis</div>
           </div>
 
           <div className={styles.resolveSection}>
@@ -395,8 +396,8 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
             <div className={styles.entregavelItem}>
               <CheckCircle2 size={18} className={styles.checkIconLight} />
               <div className={styles.entregavelText}>
-                <b>Preço fechado de R$ {money(consultaCents)}</b>
-                <small>Valor de referência já fechado — sem diagnóstico prévio pago à parte, sem sustos no final.</small>
+                <b>Análise do caso grátis, preço fechado antes de pagar</b>
+                <small>Você conta o caso, recebe o valor por escrito e só paga se quiser seguir. Em até 3x no cartão.</small>
               </div>
             </div>
 
@@ -444,7 +445,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents }: PricingGridProp
             href="/agendar?plano=sob-demanda"
             className={`${styles.btnCard} ${selectedPlan === "sob-demanda" ? styles.btnCardSelected : styles.btnCardOutline}`}
           >
-            <span>Contratar por R$ {money(consultaCents)}</span>
+            <span>Contratar a partir de R$ {money(empresasDesdeCents)}</span>
             <ArrowRight size={18} />
           </Link>
         </div>
