@@ -45,7 +45,7 @@ export default function PrivacidadePage() {
           <ul>
             <li><strong>Cadastro:</strong> nome completo, CPF ou CNPJ, e-mail, telefone e, quando informados, endereço, cidade e estado.</li>
             <li><strong>Documentos:</strong> arquivos que você envia para o atendimento — documentos de identificação, comprovantes, recibos, declarações e afins.</li>
-            <li><strong>Conteúdo do atendimento:</strong> o que você escreve no pré-atendimento, no chat com o contador e nas mensagens da caixa postal da plataforma.</li>
+            <li><strong>Conteúdo do atendimento:</strong> o que você escreve no pré-atendimento, nas conversas pelo WhatsApp e pelo Instagram e nas mensagens da caixa postal da plataforma.</li>
             <li><strong>Preparação para serviços públicos:</strong> nível declarado da conta gov.br, situação da verificação em duas etapas, dificuldade de acesso e forma preferida de execução.</li>
           </ul>
 
@@ -114,10 +114,11 @@ export default function PrivacidadePage() {
           </ul>
 
           <p>
-            No <strong>chat do site</strong>, as respostas são automáticas, geradas por IA, e servem para explicar os
-            serviços — não são orientação sobre o seu caso. As perguntas são enviadas ao provedor de IA para gerar a
-            resposta, com sequências longas de números (como CPF) removidas antes. A conversa só é guardada por nós se
-            você deixar uma mensagem para a equipe. Não envie senhas nem documentos no chat.
+            No <strong>atendimento pelo WhatsApp e pelo Instagram</strong>, a primeira resposta é automática, gerada por
+            IA (a Clara), e serve para explicar os serviços e encaminhar o seu caso — não é orientação sobre o seu caso.
+            As perguntas são enviadas ao provedor de IA para gerar a resposta, com sequências longas de números (como
+            CPF) removidas antes. As conversas ficam registradas no sistema de atendimento da Hexx para que a equipe
+            continue o atendimento. Não envie senhas nem documentos por mensagem: os documentos vão pela sua área.
           </p>
 
           <h2>5. Com quem compartilhamos</h2>
@@ -130,8 +131,9 @@ export default function PrivacidadePage() {
                 <tr><td>Vercel</td><td>Hospedagem da plataforma</td></tr>
                 <tr><td>Asaas</td><td>Processamento de pagamentos</td></tr>
                 <tr><td>Resend</td><td>Envio dos e-mails da plataforma</td></tr>
-                <tr><td>Groq</td><td>Assistente de IA de apoio ao contador e chat do site</td></tr>
-                <tr><td>OpenRouter</td><td>Intermediação de modelos de IA, usada no assistente e no chat do site</td></tr>
+                <tr><td>Groq</td><td>Assistente de IA de apoio ao contador e ao atendimento por mensagens</td></tr>
+                <tr><td>OpenRouter</td><td>Intermediação de modelos de IA, usada no assistente e no atendimento por mensagens</td></tr>
+                <tr><td>Meta (WhatsApp e Instagram)</td><td>Canais de atendimento por mensagens</td></tr>
                 <tr><td>Serpro (Integra Contador)</td><td>Consultas à Receita Federal, mediante sua procuração</td></tr>
               </tbody>
             </table>

@@ -27,10 +27,10 @@ export default function TermosPage() {
 
           <h2>1. O que é o serviço</h2>
           <p>
-            O Olá, Contador é uma plataforma de atendimento contábil on-line. Você pode escolher o{" "}
-            <strong>Atendimento Express</strong>, no qual descreve o caso e envia os documentos sem reunião, ou o
-            atendimento com horário, realizado pelo chat. Em ambos, um contador habilitado analisa a situação e
-            entrega um relatório do que foi tratado.
+            O Olá, Contador é uma plataforma de atendimento contábil on-line. A conversa inicial para entender o seu
+            caso é <strong>gratuita</strong> e acontece pelo WhatsApp, antes do pagamento, sem horário marcado. Depois
+            de contratar, no <strong>Atendimento Express</strong>, você descreve o caso e envia os documentos pela sua
+            área, sem reunião. Um contador habilitado analisa a situação e entrega um relatório do que foi tratado.
           </p>
           <p>
             O serviço é <strong>consultivo e contábil</strong>. Não é consultoria jurídica, não substitui advogado e
@@ -51,8 +51,8 @@ export default function TermosPage() {
               antes da confirmação do pedido.
             </li>
             <li>O pagamento pode ser feito por <strong>Pix</strong>, com desconto, ou por <strong>cartão de crédito</strong>, à vista ou parcelado em até 3 vezes.</li>
-            <li>O processamento é feito pelo Asaas. A contratação e, quando aplicável, a reserva do horário só são confirmadas após a confirmação do pagamento.</li>
-            <li>No atendimento sem horário marcado, o prazo informado para o serviço começa a contar quando você envia o caso e os documentos pela sua área, e é contado em dias úteis.</li>
+            <li>O processamento é feito pelo Asaas. A contratação só é confirmada após a confirmação do pagamento.</li>
+            <li>O prazo informado para o serviço começa a contar quando você envia o caso e os documentos pela sua área, e é contado em dias úteis.</li>
             <li>O valor cobre o serviço escolhido para uma situação, como um ano de declaração de imposto de renda. Outras pendências identificadas na análise são informadas antes, cobradas à parte com valor menor que o cheio (nos anos extras de imposto de renda, 20% de desconto) e só são executadas com a sua aprovação.</li>
             <li>O valor combinado é fixo para o escopo contratado. Se o seu caso exigir um trabalho maior, isso será informado e orçado antes de qualquer cobrança adicional.</li>
           </ul>
@@ -108,13 +108,12 @@ export default function TermosPage() {
             </li>
           </ul>
 
-          <h2>6. Modalidade, agendamento e remarcação</h2>
+          <h2>6. Atendimento e andamento do caso</h2>
           <ul>
             <li>No Atendimento Express, o caso entra na fila de análise depois que a triagem mínima é enviada. Documentos faltantes podem suspender o andamento até a complementação.</li>
             <li>O Atendimento Express dispensa reunião e conversa ao vivo. As etapas ficam disponíveis na área do cliente e o aviso do resultado é enviado por e-mail.</li>
-            <li>No atendimento com horário, a conversa acontece no horário agendado pelo chat da plataforma.</li>
-            <li>Se você precisar remarcar, avise com antecedência pelas Mensagens da plataforma — faremos o possível para reacomodar você na agenda.</li>
-            <li>Se o contador não puder atender no horário marcado, você será avisado e poderá remarcar ou receber o valor de volta.</li>
+            <li>O atendimento inicial, para entender o seu caso, é gratuito e acontece pelo WhatsApp, sem horário marcado. A Clara, assistente virtual, faz a primeira conversa e a equipe assume quando necessário.</li>
+            <li>Dúvidas durante o andamento podem ser tiradas pelo WhatsApp ou pelas Mensagens da plataforma.</li>
           </ul>
 
           <h2>7. Suas responsabilidades</h2>
@@ -125,7 +124,7 @@ export default function TermosPage() {
             <li>
               <strong>Acesso gov.br (pessoa física).</strong> Os serviços de pessoa física usam o seu acesso gov.br para
               consultar e entregar. Você o envia depois da contratação, pelo cofre seguro da área do cliente, nunca
-              pelo chat. Ele é guardado de forma criptografada, tem prazo para expirar e cada uso fica registrado.
+              pelo WhatsApp ou por e-mail. Ele é guardado de forma criptografada, tem prazo para expirar e cada uso fica registrado.
               Recomendamos trocar a senha quando o serviço terminar.
             </li>
             <li>
