@@ -11,6 +11,8 @@ export const PRECOS_PADRAO: PrecosPlanos = { pf: 24900, pfHorario: 29900, mei: 3
 
 // Marcador que o modelo usa para dizer "isso é com a equipe"; não aparece na tela.
 export const MARCA_EQUIPE = "[EQUIPE]";
+// Última linha da resposta com as respostas rápidas (viram botões no WhatsApp). Não aparece na tela.
+export const MARCA_OPCOES = "OPCOES:";
 
 const reais = (c: number) => `R$ ${Math.round(c / 100)}`;
 const normalizar = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -49,8 +51,8 @@ export function instrucoes(conversa: FalaChat[], p: PrecosPlanos): string {
   // como numa conversa de verdade (e a mensagem cabe na tela do celular).
   const primeira = conversa.filter((f) => f.de === "pessoa").length === 1;
   const momento = primeira
-    ? "ESTA É A PRIMEIRA RESPOSTA: acolha em meia frase, explique o essencial em 1 ou 2 frases e faça UMA pergunta sobre o caso. Não ofereça serviço nem preço, a menos que a pessoa tenha perguntado. Até 50 palavras."
-    : "A CONVERSA JÁ COMEÇOU: um parágrafo só, de 3 ou 4 frases. Primeiro o que provavelmente está acontecendo e o que resolve; depois, se já entendeu o caso, o serviço numa frase com preço, prazo e a página. Até 60 palavras.";
+    ? "ESTA É A PRIMEIRA RESPOSTA: acolha em meia frase, explique o essencial em 1 frase e faça UMA pergunta sobre o caso. Não ofereça serviço nem preço, a menos que a pessoa tenha perguntado. Até 35 palavras."
+    : "A CONVERSA JÁ COMEÇOU: um parágrafo só, de 2 ou 3 frases. Primeiro o que provavelmente está acontecendo e o que resolve; depois, se já entendeu o caso, o serviço numa frase com preço, prazo e a página. Até 45 palavras.";
   const lista = SERVICOS.map((s) => `- ${s.shortTitle} | ${precoDe(s, p)} | /servicos/${s.slug}`).join("\n");
   const detalhes = servicosRelacionados(dito)
     .map((s) => {
@@ -92,7 +94,7 @@ INFORMAÇÕES GERAIS
 SERVIÇOS (nome | preço | página)
 ${lista}
 ${detalhes ? `\nDETALHES DOS SERVIÇOS LIGADOS A ESTA CONVERSA\n${detalhes}` : ""}
-FORMATO (o mais importante): ${momento} A pessoa lê no celular: resposta curta é respeito. Exemplo do tamanho certo, para "caí na malha fina":
+FORMATO (o mais importante): ${momento} A pessoa lê no celular: resposta curta é respeito. Depois do texto, numa última linha separada, escreva ${MARCA_OPCOES} seguido de 2 ou 3 respostas curtas que a pessoa provavelmente daria à sua pergunta, separadas por " | ", cada uma com no máximo 20 letras (exemplo: ${MARCA_OPCOES} Sim, recebi | Não recebi | Não sei). Se a resposta terminar com ${MARCA_EQUIPE}, não escreva essa linha. Exemplo do tamanho certo, para "caí na malha fina":
 "Calma, malha fina é comum e tem solução. Ela acontece quando algo da declaração não bate com o que a Receita recebeu. Você chegou a receber alguma notificação ou só viu a restituição retida?"
 E, depois que a pessoa contou que foi despesa com dentista:
 "Faz sentido: dentista é das despesas que a Receita mais confere, e ela pede o recibo. Com os comprovantes em ordem, dá para regularizar; se faltar algum, corrige-se a declaração. Na Resolução de Malha Fina o contador cuida disso por R$ 249, em até 48 horas úteis: /servicos/malha-fina-imposto-de-renda"`;

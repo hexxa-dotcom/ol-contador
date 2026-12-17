@@ -3,7 +3,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { checarRateLimit } from "@/lib/rateLimit";
 import { chatCompletion, isConfigured } from "@/lib/ia";
 import { registrarErro } from "@/lib/observability";
-import { instrucoes, omitirNumeros, MARCA_EQUIPE, PRECOS_PADRAO, type FalaChat, type PrecosPlanos } from "@/lib/atendente";
+import { instrucoes, omitirNumeros, MARCA_EQUIPE, MARCA_OPCOES, PRECOS_PADRAO, type FalaChat, type PrecosPlanos } from "@/lib/atendente";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -53,16 +53,20 @@ export async function POST(request: Request) {
       ],
       { temperature: 0.3, maxTokens: 500, funcao: "site" },
     );
+    // Respostas rápidas: a última linha "OPCOES: a | b | c" vira botões no WhatsApp e sai do texto.
+    const achou = bruta.match(new RegExp(`\\n?\\s*${MARCA_OPCOES}([^\\n]*)\\s*$`));
+    const opcoes = achou ? achou[1].split("|").map((o) => o.trim()).filter((o) => o && o.length <= 20).slice(0, 3) : [];
     const equipe = bruta.includes(MARCA_EQUIPE);
     // O link da página aparece como "ver página": o endereço completo sobraria
     // como texto colado ("https://olacontador.com.brver página").
     const resposta = bruta
+      .replace(new RegExp(`\\n?\\s*${MARCA_OPCOES}[^\\n]*\\s*$`), "")
       .split(MARCA_EQUIPE).join("")
       .replace(/\*\*/g, "")
       .replace(/https?:\/\/(?:www\.)?olacontador\.com\.br(?=\/)/gi, "")
       .trim();
     if (!resposta) return NextResponse.json({ error: "ia_indisponivel" }, { status: 502 });
-    return NextResponse.json({ resposta, equipe });
+    return NextResponse.json({ resposta, equipe, opcoes: equipe ? [] : opcoes });
   } catch (e) {
     await registrarErro(admin, { origem: "api/chat-site", codigo: "ia_falhou", mensagem: (e as Error).message, rota: "/api/chat-site", severidade: "erro" });
     return NextResponse.json({ error: "ia_indisponivel" }, { status: 502 });
