@@ -230,7 +230,7 @@ export async function POST(request: Request) {
         clienteParaAviso,
         modo === "sem_agendamento" ? "Atendimento Express recebido" : "Atendimento confirmado",
         modo === "sem_agendamento"
-          ? `Seu atendimento de <strong>${servico.name}</strong> foi recebido. Entre na sua área para concluir a triagem e enviar os documentos.`
+          ? `Seu atendimento de <strong>${servico.name}</strong> foi recebido. Entre na sua área para contar o caso e enviar os documentos.`
           : `Seu atendimento de <strong>${servico.name}</strong> está confirmado para ${body.date} às ${body.time}.`,
         modo === "sem_agendamento" ? { channel: canal } : {}
       );

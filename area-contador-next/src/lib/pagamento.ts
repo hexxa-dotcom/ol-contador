@@ -365,7 +365,7 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
       const nomeServico = item?.shortTitle || servico?.name || "atendimento";
       const docs = (item?.documentosNecessarios || []).slice(0, 4);
       const acessoReceita = perfil === "pessoa-fisica"
-        ? "Se for preciso acessar a Receita em seu nome, usamos o seu gov.br e avisamos antes. Você nunca precisa passar a senha."
+        ? "Para resolver na Receita, a equipe entra no seu gov.br. A senha você guarda no cofre da sua área, nunca pelo chat, e ela é apagada depois do uso."
         : "Se for preciso agir pela empresa na Receita, você nos dá uma procuração no e-CAC. Não precisa passar nenhuma senha.";
       const proximos = [
         "Entre na sua área do cliente. O link de acesso chega em outro e-mail, sem precisar de senha.",

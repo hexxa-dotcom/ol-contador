@@ -167,7 +167,8 @@ async function notifyCliente(cliente: ClienteNotify | null, subject: string, mes
         greeting: `Olá, ${cliente.name || "Cliente"}!`,
         bodyHtml: message,
         ctaLabel: "Acessar minha área",
-        ctaUrl: "https://www.olacontador.com.br",
+        // Direto para a área: quem já entrou cai nela; quem não, na entrada.
+        ctaUrl: "https://www.olacontador.com.br/portal",
       });
       results.email = await sendEmail(cliente.email, subject, html);
     }

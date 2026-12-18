@@ -50,14 +50,35 @@ function mascararEmail(email: string) {
   return `${inicio}${"•".repeat(Math.max(3, usuario.length - inicio.length))}@${dominio}`;
 }
 
+// A conta de acesso nasce quando o pagamento confirma (lib/pagamento.ts). Se
+// essa criação falhou, o cliente pagou e nunca recebia o código, porque o
+// envio não cria conta. Aqui ela é criada na hora, mas só para quem tem
+// pagamento confirmado: lead que não pagou continua sem área.
+async function garantirContaDeQuemPagou(email: string) {
+  const admin = adminClient();
+  if (!admin) return;
+  const { data: cliente } = await admin.from("clientes").select("id,user_id").eq("email", email).limit(1).maybeSingle();
+  if (!cliente || cliente.user_id) return;
+  const { data: pago } = await admin.from("cobrancas").select("id").eq("cliente_ref", cliente.id).eq("status", "paid").limit(1).maybeSingle();
+  if (!pago) return;
+  const { data: novo, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
+  if (novo?.user) {
+    await admin.from("clientes").update({ user_id: novo.user.id }).eq("id", cliente.id);
+  } else if (error) {
+    console.error("conta do cliente não criada na entrada:", error.message);
+  }
+}
+
 export async function enviarAcesso(identificador: string) {
   const email = await emailDoIdentificador(identificador);
   if (!email) {
-    return { ok: false as const, message: "Não encontramos esse cadastro. Confira o CPF ou protocolo, ou digite o seu e-mail." };
+    return { ok: false as const, message: "Não achamos esse CPF. Tente o e-mail que você usou ao contratar." };
   }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return { ok: false as const, message: "A conexão segura ainda não foi configurada." };
+
+  await garantirContaDeQuemPagou(email);
 
   const supabase = createSupabaseClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   // shouldCreateUser:false: só quem já é cliente recebe acesso.

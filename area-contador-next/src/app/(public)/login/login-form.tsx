@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, KeyRound, LockKeyhole, Mail } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./login.module.css";
 import { confirmarCodigo, enviarAcesso } from "./actions";
@@ -28,7 +28,7 @@ export function LoginForm({ papel }: { papel?: "cliente" | "contador" | null } =
     if (params.get("erro") === "link")
       setError("O link expirou ou já foi utilizado. Solicite um novo e-mail.");
     if (params.get("erro") === "acesso")
-      setError("Essa conta ainda não tem uma área liberada. Entre com outro e-mail ou fale com a gente.");
+      setError("Esse acesso ainda não tem um pedido com a gente. Entre com o CPF ou o e-mail usado na contratação, ou fale no WhatsApp.");
 
     // Compatibilidade com o template de e-mail do Supabase (Magic Link), que
     // manda token_hash+type direto na URL em vez de passar pelo /auth/callback.
@@ -77,7 +77,7 @@ export function LoginForm({ papel }: { papel?: "cliente" | "contador" | null } =
         setError(resposta.message);
         return;
       }
-      setSuccess(`Enviamos o acesso para ${resposta.destino}. Toque no link do e-mail ou digite o código aqui.`);
+      setSuccess(`Enviamos um código para ${resposta.destino}. Digite aqui ou toque no botão do e-mail.`);
       setMode("otp-verify");
       return;
     }
@@ -145,19 +145,18 @@ export function LoginForm({ papel }: { papel?: "cliente" | "contador" | null } =
     <form className={styles.form} data-papel={papel ?? undefined} onSubmit={submit}>
       {mode !== "recovery" && mode !== "otp-verify" && (
         <div>
-          <label htmlFor="login-email">{mode === "otp-request" ? "E-mail, CPF ou protocolo" : "E-mail"}</label>
+          <label htmlFor="login-email">{mode === "otp-request" ? "CPF ou e-mail" : "E-mail"}</label>
           <div className={styles.field}>
             <Mail size={16} />
-            <input id="login-email" className={styles.input} name="email" type={mode === "otp-request" ? "text" : "email"} autoComplete={mode === "otp-request" ? "username" : "email"} autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} placeholder={mode === "otp-request" ? "O que você lembrar" : "voce@email.com"} required />
+            <input id="login-email" className={styles.input} name="email" type={mode === "otp-request" ? "text" : "email"} autoComplete={mode === "otp-request" ? "username" : "email"} autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} placeholder={mode === "otp-request" ? "Digite seu CPF ou e-mail" : "voce@email.com"} required />
           </div>
         </div>
       )}
       {mode === "otp-verify" && (
         <div>
-          <label htmlFor="login-otp">Código de acesso</label>
+          <label htmlFor="login-otp">Código que chegou no e-mail</label>
           <div className={styles.field}>
-            <KeyRound size={16} />
-            <input id="login-otp" className={styles.input} name="otp" inputMode="numeric" autoComplete="one-time-code" value={otpCode} onChange={(event) => setOtpCode(event.target.value)} placeholder="Código do e-mail" maxLength={8} pattern="[0-9]*" required />
+            <input id="login-otp" autoFocus className={`${styles.input} ${styles.codigo}`} name="otp" inputMode="numeric" autoComplete="one-time-code" value={otpCode} onChange={(event) => setOtpCode(event.target.value)} placeholder="000000" maxLength={8} pattern="[0-9]*" required />
           </div>
         </div>
       )}
@@ -195,13 +194,13 @@ export function LoginForm({ papel }: { papel?: "cliente" | "contador" | null } =
             : mode === "recovery"
               ? "Salvar nova senha"
               : mode === "otp-request"
-                ? "Receber acesso por e-mail"
+                ? "Receber código no e-mail"
                 : mode === "otp-verify"
                   ? "Entrar"
                   : "Entrar"}
       </button>
       {mode === "otp-request" && (
-        <p className={styles.dica}>Use o que lembrar. Mandamos um link e um código para o e-mail da sua contratação, sem senha.</p>
+        <p className={styles.dica}>Mandamos um código para o e-mail que você usou ao contratar. Também vale o número do protocolo.</p>
       )}
       {mode === "login" && (
         <>
@@ -209,14 +208,14 @@ export function LoginForm({ papel }: { papel?: "cliente" | "contador" | null } =
           <button className={styles.link} type="button" onClick={() => { setError(""); setSuccess(""); setOtpCode(""); setMode("otp-request"); }}>Entrar sem senha (código por e-mail)</button>
         </>
       )}
-      {mode === "otp-request" && (
+      {mode === "otp-request" && papel === "contador" && (
         <button className={styles.link} type="button" onClick={() => { setError(""); setSuccess(""); setMode("login"); }}>Prefiro entrar com senha</button>
       )}
       {(mode === "request" || mode === "recovery") && (
         <button className={styles.link} type="button" onClick={() => { setError(""); setSuccess(""); setOtpCode(""); setMode("login"); }}>Voltar para o login</button>
       )}
       {mode === "otp-verify" && (
-        <button className={styles.link} type="button" onClick={() => { setError(""); setSuccess(""); setOtpCode(""); setMode("otp-request"); }}>Reenviar ou usar outro e-mail</button>
+        <button className={styles.link} type="button" onClick={() => { setError(""); setSuccess(""); setOtpCode(""); setMode("otp-request"); }}>Não chegou? Veja o spam ou peça de novo</button>
       )}
     </form>
   );

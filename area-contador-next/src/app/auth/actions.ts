@@ -14,7 +14,8 @@ import * as notify from "@/lib/notify";
 
 export async function signOut() {
   const supabase = await createClient();
-  if (supabase) await supabase.auth.signOut();
+  // Sai só deste aparelho: o celular do cliente não derruba o computador.
+  if (supabase) await supabase.auth.signOut({ scope: "local" });
   redirect("/");
 }
 
@@ -564,7 +565,7 @@ export async function markMailThreadRead(clientId:string){if(!clientId)return {o
 export async function sendMailMessage(input:{clientId:string;subject:string;message:string}){const message=input.message.trim().slice(0,5000);if(!input.clientId||!message)return {ok:false as const,message:"Escolha o cliente e escreva a mensagem."};const supabase=await createClient();if(!supabase)return {ok:false as const,message:"Conexão indisponível."};const {data:claims}=await supabase.auth.getClaims();const userId=claims?.claims?.sub;if(!userId)return {ok:false as const,message:"Sessão expirada."};const [{data:staff},{data:client}]=await Promise.all([supabase.from("staff").select("id").eq("id",userId).maybeSingle(),supabase.from("clientes").select("id,name,email,phone").eq("id",input.clientId).maybeSingle()]);if(!staff)return {ok:false as const,message:"Ação não autorizada."};if(!client)return {ok:false as const,message:"Cliente não encontrado."};const {data,error}=await supabase.from("caixa_postal").insert({cliente_ref:input.clientId,assunto:input.subject.trim().slice(0,180)||null,mensagem:message,remetente:"contador",lida:false}).select("*").single();if(error||!data)return {ok:false as const,message:"Não foi possível enviar o aviso."};
   // Avisa o cliente que a resposta chegou (e-mail e WhatsApp), para ele não
   // precisar ficar abrindo a área para conferir.
-  await notify.notifyCliente(client,"Você tem uma resposta do seu contador","O contador respondeu a sua mensagem. Entre na sua área do cliente, em Mensagens, para ler.").catch(()=>null);
+  await notify.notifyCliente(client,"Você tem uma resposta do seu contador","O contador respondeu a sua mensagem. Entre na sua área do cliente, na Conversa, para ler.").catch(()=>null);
   revalidatePath("/");return {ok:true as const,data,message:"Mensagem enviada para a área do cliente."};}
 
 // Assunto não tem coluna própria — é agrupado pelo texto igual ao resto da

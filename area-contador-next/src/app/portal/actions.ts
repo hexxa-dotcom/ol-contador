@@ -51,6 +51,35 @@ export async function avisarDocumentoEnviado(documentId: number) {
   return { ok: true as const };
 }
 
+// Documento enviado pela área do cliente: além de ir para a lista de
+// documentos, entra na conversa, para tudo ficar registrado num lugar só.
+// A equipe vê a mensagem com o botão "Abrir documento" (casado pelo nome).
+export async function registrarDocumentoNaConversa(documentId: number) {
+  const ctx = await requirePortalClient();
+  if (!ctx || !Number.isInteger(documentId)) return { ok: false as const };
+  const { data: document } = await ctx.supabase.from("documentos").select("id,cliente_ref,file_name").eq("id", documentId).maybeSingle();
+  if (!document || document.cliente_ref !== ctx.clientId) return { ok: false as const };
+  const now = new Date();
+  const { data } = await ctx.supabase
+    .from("mensagens")
+    .insert({
+      id: crypto.randomUUID(),
+      cliente_id: ctx.clientId,
+      sender: "client",
+      text: `Enviei o documento ${document.file_name}`,
+      type: "document",
+      doc_name: document.file_name,
+      created_at: now.toISOString(),
+      time: new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(now),
+    })
+    .select("id,created_at")
+    .single();
+  const admin = adminClient();
+  if (admin) await avisarDocumentoDoCliente(admin, ctx.clientId, documentId);
+  revalidatePath("/portal");
+  return { ok: true as const, id: data?.id ?? null, createdAt: data?.created_at ?? now.toISOString() };
+}
+
 export async function sendPortalMessage(text: string) {
   const ctx = await requirePortalClient();
   if (!ctx) return { ok: false as const, message: "Sessão expirada." };

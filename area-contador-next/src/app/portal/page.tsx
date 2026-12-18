@@ -1,11 +1,11 @@
-import "../globals.css";
-import "../dark-mode.css";
+import "../site.css";
 import { redirect } from "next/navigation";
-import { ClientShell } from "@/components/client-shell";
-import { loadPortalData } from "@/lib/portal";
+import { AreaCliente } from "@/components/area-cliente";
+import { carregarAreaCliente } from "@/lib/area-cliente";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Sua área", robots: "noindex" };
 
 export default async function PortalPage() {
   const supabase = await createClient();
@@ -18,7 +18,7 @@ export default async function PortalPage() {
   const { data: client, error: clientError } = await supabase.from("clientes").select("id").eq("user_id", userId).maybeSingle();
   if (clientError || !client) redirect("/login?erro=acesso");
 
-  const data = await loadPortalData(supabase, client.id);
+  const dados = await carregarAreaCliente(supabase, client.id);
 
-  return <ClientShell data={data} />;
+  return <AreaCliente dados={dados} />;
 }

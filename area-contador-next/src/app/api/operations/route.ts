@@ -16,7 +16,7 @@ const actions = { "finalize-report": "finalizar-pos-atendimento" } as const;
 const KANBAN_EMAIL_POR_ETAPA: Record<string, { titulo: string; corpo: string }> = {
   pending: { titulo: "Seu caso entrou em acompanhamento", corpo: "Seu atendimento não termina por aqui — o contador vai continuar acompanhando a resolução do seu caso, e você recebe um aviso a cada etapa." },
   active: { titulo: "Seu caso está em análise", corpo: "O contador começou a analisar o seu caso. Assim que houver novidade, você é avisado por aqui." },
-  docs: { titulo: "Precisamos de mais alguns documentos seus", corpo: 'Estamos com o seu caso, mas para continuar precisamos de documentos adicionais. Acesse sua área de cliente e confira o que falta em "Documentos".' },
+  docs: { titulo: "Precisamos de mais alguns documentos seus", corpo: 'Estamos com o seu caso, mas para continuar precisamos de documentos adicionais. Acesse sua área do cliente: o que falta está na Conversa, e você envia em Documentos.' },
   ready: { titulo: "Seu caso está pronto", corpo: "Está tudo encaminhado — a entrega final do seu atendimento está sendo preparada." },
   done: { titulo: "Seu atendimento foi concluído!", corpo: "Seu caso foi concluído. Acesse sua área de cliente para conferir o relatório e os detalhes." },
 };
