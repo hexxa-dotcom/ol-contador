@@ -59,12 +59,18 @@ export async function POST(request: Request) {
     const equipe = bruta.includes(MARCA_EQUIPE);
     // O link da página aparece como "ver página": o endereço completo sobraria
     // como texto colado ("https://olacontador.com.brver página").
-    const resposta = bruta
+    const limpa = bruta
       .replace(new RegExp(`\\n?\\s*${MARCA_OPCOES}[^\\n]*\\s*$`), "")
       .split(MARCA_EQUIPE).join("")
       .replace(/\*\*/g, "")
       .replace(/https?:\/\/(?:www\.)?olacontador\.com\.br(?=\/)/gi, "")
       .trim();
+    // A IA insiste em abrir com "Entendi..." e a conversa fica repetitiva: sai a abertura curta
+    // ("Entendi, é uma empresa."), ou só a palavra quando a frase é longa.
+    const semAbertura = limpa
+      .replace(/^(Entendi|Entendo|Certo|Perfeito|Ótimo|Beleza)\b[^.!?\n]{0,60}[.!]\s+/i, "")
+      .replace(/^(Entendi|Entendo|Certo|Perfeito|Ótimo|Beleza)\b[,!.]?\s+(que\s+)?/i, "");
+    const resposta = semAbertura ? semAbertura.charAt(0).toUpperCase() + semAbertura.slice(1) : limpa;
     if (!resposta) return NextResponse.json({ error: "ia_indisponivel" }, { status: 502 });
     return NextResponse.json({ resposta, equipe, opcoes: equipe ? [] : opcoes });
   } catch (e) {
