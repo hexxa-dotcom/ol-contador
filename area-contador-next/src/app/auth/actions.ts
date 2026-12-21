@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { transcreverAudio } from "@/lib/ia";
-import { sendWhatsAppText, sendWhatsAppAudio } from "@/lib/whatsapp";
+import { sendWhatsAppText, sendWhatsAppAudio, sendWhatsAppReopenTemplate, reopenTemplateText } from "@/lib/whatsapp";
 import { registrarAtendimentoExpress } from "@/lib/pagamento";
 import { protocoloAtendimento } from "@/lib/protocolo";
 import { validarCpfCnpj, validarTelefone } from "@/lib/documento";
@@ -113,24 +113,33 @@ export async function sendWhatsAppMessage(input: { clientId: string; text: strin
   if (!userId) return { ok: false as const, message: "Sessão expirada." };
   const [{ data: staff }, { data: client }] = await Promise.all([
     supabase.from("staff").select("id").eq("id", userId).maybeSingle(),
-    supabase.from("clientes").select("id,phone").eq("id", input.clientId).maybeSingle(),
+    supabase.from("clientes").select("id,phone,name").eq("id", input.clientId).maybeSingle(),
   ]);
   if (!staff || !client) return { ok: false as const, message: "Ação não autorizada." };
   if (!client.phone) return { ok: false as const, message: "Este cliente não tem telefone cadastrado." };
 
-  const envio = await sendWhatsAppText(client.phone, text);
+  let envio = await sendWhatsAppText(client.phone, text);
   if ("skipped" in envio) return { ok: false as const, message: "WhatsApp não está configurado." };
-  if (!envio.ok) return { ok: false as const, message: "Não foi possível enviar pelo WhatsApp — o cliente pode estar fora da janela de 24h de conversa." };
+  let textoSalvo = text;
+  let viaTemplate = false;
+  if (!envio.ok) {
+    // Provavelmente fora da janela de 24h: reabre a conversa com o modelo aprovado.
+    // O texto digitado NAO vai junto; deve ser reenviado depois que o cliente responder.
+    const primeiroNome = (client.name || "").trim().split(/\s+/)[0] || "tudo bem";
+    const tpl = await sendWhatsAppReopenTemplate(client.phone, primeiroNome);
+    if (!("skipped" in tpl) && tpl.ok) { envio = tpl; viaTemplate = true; textoSalvo = reopenTemplateText(primeiroNome); }
+  }
+  if (!envio.ok) return { ok: false as const, message: "Não foi possível enviar pelo WhatsApp: o cliente está fora da janela de 24h e o modelo de reabertura também falhou (talvez ainda em análise na Meta)." };
 
   const now = new Date();
   const { data, error } = await supabase.from("mensagens").insert({
-    id: crypto.randomUUID(), cliente_id: input.clientId, sender: "agent", text, canal: "whatsapp", wa_message_id: envio.messageId || null,
+    id: crypto.randomUUID(), cliente_id: input.clientId, sender: "agent", text: textoSalvo, canal: "whatsapp", wa_message_id: envio.messageId || null,
     time: new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(now),
     created_at: now.toISOString(), type: "text",
   }).select("id,cliente_id,sender,text,type,read_at,created_at,time,seq,doc_name,duration,transcricao,canal,wa_status").single();
   if (error || !data) return { ok: false as const, message: "Mensagem enviada pelo WhatsApp, mas não foi possível registrar no histórico." };
   revalidatePath("/");
-  return { ok: true as const, data, message: "Mensagem enviada pelo WhatsApp." };
+  return { ok: true as const, data, message: viaTemplate ? "Janela de 24h fechada: enviei o modelo de reabertura (cobrado pela Meta). Quando o cliente responder, reenvie sua mensagem." : "Mensagem enviada pelo WhatsApp." };
 }
 
 export async function sendChatShortcut(input:{clientId:string;kind:"document";value?:string}){if(!input.clientId)return {ok:false as const,message:"Selecione um atendimento."};const supabase=await createClient();if(!supabase)return {ok:false as const,message:"Conexão indisponível."};const {data:claims}=await supabase.auth.getClaims();const userId=claims?.claims?.sub;if(!userId)return {ok:false as const,message:"Sessão expirada."};const [{data:staff},{data:client}]=await Promise.all([supabase.from("staff").select("id").eq("id",userId).maybeSingle(),supabase.from("clientes").select("id").eq("id",input.clientId).maybeSingle()]);if(!staff||!client)return {ok:false as const,message:"Ação não autorizada."};const now=new Date();const requested=String(input.value||"Documento").trim().slice(0,160);const {data,error}=await supabase.from("mensagens").insert({id:crypto.randomUUID(),cliente_id:input.clientId,sender:"agent",text:`Solicitação de Documento: ${requested}`,type:"document-request",created_at:now.toISOString(),time:new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit"}).format(now)}).select("id,cliente_id,sender,text,type,read_at,created_at,time,seq,doc_name,duration,transcricao,canal,wa_status").single();if(error||!data)return {ok:false as const,message:"Não foi possível enviar o atalho."};revalidatePath("/");return {ok:true as const,data,message:"Documento solicitado ao cliente."};}
@@ -145,7 +154,7 @@ export async function sendAudioMessage(input: { clientId: string; fileName: stri
   const [{ data: staff }, { data: document }, { data: client }] = await Promise.all([
     supabase.from("staff").select("id").eq("id", userId).maybeSingle(),
     supabase.from("documentos").select("id,cliente_ref,file_name,storage_path,mime").eq("cliente_ref", input.clientId).eq("file_name", input.fileName).maybeSingle(),
-    supabase.from("clientes").select("id,phone").eq("id", input.clientId).maybeSingle(),
+    supabase.from("clientes").select("id,phone,name").eq("id", input.clientId).maybeSingle(),
   ]);
   if (!staff) return { ok: false as const, message: "Ação não autorizada." };
   if (!document) return { ok: false as const, message: "O áudio foi salvo, mas não foi possível anunciá-lo no chat." };

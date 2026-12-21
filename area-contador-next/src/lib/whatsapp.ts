@@ -89,6 +89,26 @@ async function sendWhatsAppTemplate(toPhone: string, params: { subject?: string;
   });
 }
 
+// Reabre uma conversa fora da janela de 24h. Template "retomar_atendimento"
+// (Utilidade, pt_BR) com 1 variavel: primeiro nome do cliente.
+const REOPEN_TEMPLATE_NAME = process.env.WHATSAPP_REOPEN_TEMPLATE_NAME || "retomar_atendimento";
+function reopenTemplateText(nome: string) {
+  return `Olá, ${nome}! Aqui é do Olá, Contador. Vi a sua mensagem e quero te ajudar com a sua dúvida. Pode responder por aqui para continuarmos?`;
+}
+async function sendWhatsAppReopenTemplate(toPhone: string, nome: string) {
+  if (!whatsappConfigured() || !toPhone) return { skipped: true as const };
+  return graphFetch(`${PHONE_NUMBER_ID}/messages`, {
+    messaging_product: "whatsapp",
+    to: toPhone,
+    type: "template",
+    template: {
+      name: REOPEN_TEMPLATE_NAME,
+      language: { code: TEMPLATE_LANG },
+      components: [{ type: "body", parameters: [{ type: "text", text: nome.slice(0, 60) }] }],
+    },
+  });
+}
+
 // Aviso interno pro contador quando entra uma solicitação/compra nova —
 // template dedicado (nome, serviço, valor, botão pro painel), separado do
 // genérico usado nas notificações pro cliente.
@@ -170,6 +190,8 @@ export {
   sendWhatsAppText,
   sendWhatsAppAudio,
   sendWhatsAppTemplate,
+  sendWhatsAppReopenTemplate,
+  reopenTemplateText,
   sendWhatsAppAdminTemplate,
   sendWhatsAppDigestTemplate,
   downloadWhatsAppMedia,
