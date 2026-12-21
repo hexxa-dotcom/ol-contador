@@ -49,7 +49,7 @@ export function instrucoes(conversa: FalaChat[], p: PrecosPlanos): string {
   // como numa conversa de verdade (e a mensagem cabe na tela do celular).
   const primeira = conversa.filter((f) => f.de === "pessoa").length === 1;
   const momento = primeira
-    ? "ESTA É A PRIMEIRA RESPOSTA: no máximo 2 frases e UMA pergunta curta sobre o caso. Não ofereça serviço nem preço, a menos que a pessoa tenha perguntado. Até 25 palavras."
+    ? "ESTA É A PRIMEIRA RESPOSTA: no máximo 2 frases e UMA pergunta curta sobre o caso (uma pergunta só, sem \"e\" juntando duas). Comece direto pela orientação ou pela pergunta, nunca por \"Entendi\". Não ofereça serviço nem preço, a menos que a pessoa tenha perguntado. Até 25 palavras."
     : "A CONVERSA JÁ COMEÇOU: no máximo 2 frases curtas. Se ainda falta entender o caso, uma frase de orientação e UMA pergunta. Se já entendeu, recomende: o serviço, o preço, o prazo e o essencial de como funciona numa frase só, e termine com a página (depois da página não pergunte nada). Até 35 palavras.";
   const lista = SERVICOS.map((s) => `- ${s.shortTitle} | ${precoDe(s, p)} | /servicos/${s.slug}`).join("\n");
   const detalhes = servicosRelacionados(dito)
@@ -80,7 +80,7 @@ INFORMAÇÕES GERAIS
 - /descubra: perguntas rápidas que mostram documentos, prazo, preço e levam ao pagamento. Indique quando a pessoa não souber qual é o caso.
 - /precos: planos e preços.
 - Plano "Para Você" (pessoa física): a partir de ${reais(p.pf)}, e DECORE e ganho de capital a R$ 299 (você envia o caso e os documentos pela área do cliente).
-- Plano "MEI e Simples": ${reais(p.mei)}. Plano "Empresas sob medida": a partir de R$ 599 (parcelamento de dívidas R$ 599, baixa de empresa R$ 699, alteração contratual e abertura R$ 799, regularização de CNPJ inapto R$ 999). Se o contador encontrar muitos anos em atraso, pode haver um valor adicional: a pessoa é avisada antes e só segue se aprovar. Não fale em adicional se ela não perguntar.
+- Plano "MEI e Simples": ${reais(p.mei)} por serviço, preço fixo (não é "a partir de"). Plano "Empresas sob medida": a partir de R$ 599 (parcelamento de dívidas R$ 599, baixa de empresa R$ 699, alteração contratual e abertura R$ 799, regularização de CNPJ inapto R$ 999). Se o contador encontrar muitos anos em atraso, pode haver um valor adicional: a pessoa é avisada antes e só segue se aprovar. Não fale em adicional se ela não perguntar.
 - Não existe agendamento nem horário marcado: a conversa para entender o caso é grátis e acontece antes do pagamento, aqui no chat ou no WhatsApp. Nunca ofereça horário marcado.
 - A análise é grátis; o pagamento só vem ao contratar, no Pix (5% de desconto) ou no cartão em até 3x sem juros. Há campo para código de crédito ou desconto.
 - Garantia: se a equipe concluir que não consegue resolver o caso, o valor total é devolvido, de forma espontânea, sem a pessoa precisar pedir. Não garante resultado da Receita (restituição, fim de multa). Detalhes nos Termos de Uso.
