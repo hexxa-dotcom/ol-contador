@@ -103,7 +103,7 @@ async function confirmarContatoRecebido(to: string, nome: string) {
   const seguro = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const html = buildEmailHtml({
     greeting: `Olá, ${seguro(nome.split(" ")[0] || "tudo bem")}!`,
-    bodyHtml: `<p>Recebemos sua mensagem. Um contador da nossa equipe vai responder em até <strong>48 horas</strong>, por este e-mail ou pelo WhatsApp que você informou.</p><p>Se quiser adiantar, é só responder este e-mail com mais detalhes ou documentos.</p>`,
+    bodyHtml: `<p>Recebemos sua mensagem. Um contador da nossa equipe vai responder em até <strong>24 horas</strong>, por este e-mail ou pelo WhatsApp que você informou.</p><p>Se quiser adiantar, é só responder este e-mail com mais detalhes ou documentos.</p>`,
     ctaLabel: "Ver preços e contratar",
     ctaUrl: "https://www.olacontador.com.br/precos",
     preContratacao: true,
