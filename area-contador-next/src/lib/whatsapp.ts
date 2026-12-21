@@ -156,6 +156,26 @@ async function sendWhatsAppDigestTemplate(toPhone: string, texto: string) {
   });
 }
 
+// Lista de pendências pro contador, uma por linha. O WhatsApp não aceita quebra de
+// linha dentro de uma variável: as linhas ficam no corpo do modelo, que existe em
+// três tamanhos (aviso_pendencias_1, _2 e _3) e leva cabeçalho + 1 a 3 itens.
+const PENDENCIAS_TEMPLATE_PREFIXO = process.env.WHATSAPP_PENDENCIAS_TEMPLATE_PREFIXO || "aviso_pendencias_";
+const umaLinha = (t: string) => String(t).replace(/\s+/g, " ").trim().slice(0, 300);
+async function sendWhatsAppPendenciasTemplate(toPhone: string, cabecalho: string, itens: string[]) {
+  const lista = itens.map(umaLinha).filter(Boolean).slice(0, 3);
+  if (!whatsappConfigured() || !toPhone || !lista.length) return { skipped: true as const };
+  return graphFetch(`${PHONE_NUMBER_ID}/messages`, {
+    messaging_product: "whatsapp",
+    to: toPhone,
+    type: "template",
+    template: {
+      name: `${PENDENCIAS_TEMPLATE_PREFIXO}${lista.length}`,
+      language: { code: TEMPLATE_LANG },
+      components: [{ type: "body", parameters: [umaLinha(cabecalho) || "pendências", ...lista].map((text) => ({ type: "text", text })) }],
+    },
+  });
+}
+
 // Mídia recebida (documento/imagem/áudio): a Meta manda só um media_id no
 // webhook — é preciso buscar a URL temporária e depois baixar o binário.
 async function downloadWhatsAppMedia(mediaId: string): Promise<{ ok: true; buffer: Buffer; mimeType: string } | { ok: false }> {
@@ -194,6 +214,7 @@ export {
   reopenTemplateText,
   sendWhatsAppAdminTemplate,
   sendWhatsAppDigestTemplate,
+  sendWhatsAppPendenciasTemplate,
   downloadWhatsAppMedia,
   verifyWebhookSignature,
 };

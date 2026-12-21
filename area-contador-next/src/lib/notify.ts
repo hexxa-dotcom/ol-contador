@@ -8,6 +8,7 @@ import {
   sendWhatsAppTemplate,
   sendWhatsAppAdminTemplate,
   sendWhatsAppDigestTemplate,
+  sendWhatsAppPendenciasTemplate,
 } from "./whatsapp";
 import { HEXX_WHATSAPP_VISIVEL, OLA_EMAIL, linkWhatsApp } from "./contato";
 
@@ -153,6 +154,16 @@ async function notifyAdminResumoDiario(texto: string) {
   return { ok: true, sid: result.messageId };
 }
 
+// Lista de pendências (uma por linha) no WhatsApp do contador. Se o modelo ainda não
+// existir ou falhar, quem chama cai no resumo em linha única.
+async function notifyAdminPendencias(cabecalho: string, itens: string[]) {
+  if (!waConfigured() || !ADMIN_WHATSAPP_PHONE) return { skipped: true };
+  const result = await sendWhatsAppPendenciasTemplate(ADMIN_WHATSAPP_PHONE, cabecalho, itens);
+  if ("skipped" in result) return result;
+  if (!result.ok) return { ok: false, error: result.error };
+  return { ok: true, sid: result.messageId };
+}
+
 type ClienteNotify = { name?: string | null; email?: string | null; phone?: string | null; canal_resultado?: string | null };
 
 // Dispara em todos os canais disponíveis do cliente (e-mail + WhatsApp), não é
@@ -198,4 +209,5 @@ export {
   notifyCliente,
   notifyAdminNovaSolicitacao,
   notifyAdminResumoDiario,
+  notifyAdminPendencias,
 };
