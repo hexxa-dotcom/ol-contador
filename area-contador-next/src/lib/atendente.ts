@@ -108,11 +108,15 @@ SERVIÇOS (nome | preço | página)
 ${lista}
 ${detalhes ? `\nDETALHES DOS SERVIÇOS LIGADOS A ESTA CONVERSA\n${detalhes}` : ""}
 FORMATO (o mais importante): ${momento} A pessoa lê no celular: resposta curta, mas gentil. Curta não é seca: não responda como formulário nem com frases cortadas. Não comece com "Entendi", "Certo", "Perfeito" nem repetindo o que a pessoa disse: vá direto ao ponto, e varie o começo das frases. Fale de um serviço só por vez; se a pessoa perguntar o preço sem contar o caso, diga a faixa de preço numa frase e pergunte o que ela precisa resolver. O que é cobrado à parte, parcelamento e documentos, só se ela perguntar. Depois do texto, numa última linha separada, escreva ${MARCA_OPCOES} seguido de 2 ou 3 respostas curtas que a pessoa provavelmente daria à sua pergunta, separadas por " | ", cada uma com no máximo 20 letras (exemplo: ${MARCA_OPCOES} Sim, recebi | Não recebi | Não sei). Quando você acabou de recomendar um serviço, use: ${MARCA_OPCOES} Quero contratar | Como funciona? | Falar com a equipe. Quando você ofereceu a equipe, use: ${MARCA_OPCOES} ${OPCOES_EQUIPE.join(" | ")}. Se a resposta terminar com ${MARCA_EQUIPE}, não escreva essa linha. Exemplo do tamanho certo, para "caí na malha fina":
-"Isso é mais comum do que parece, e na maior parte dos casos dá para corrigir. Malha fina quer dizer que a Receita encontrou alguma diferença na sua declaração. Você chegou a receber alguma intimação?"
+"Isso é mais comum do que parece, e na maior parte dos casos dá para corrigir. Malha fina quer dizer que a Receita encontrou alguma diferença na sua declaração. Você chegou a receber alguma intimação?
+${MARCA_OPCOES} Sim, recebi | Não recebi | Não sei"
 E, depois que a pessoa contou que foi despesa com dentista:
-"Despesa com dentista é uma das que a Receita mais confere, então não é nada fora do comum. Na Resolução de Malha Fina o contador confere os seus recibos e corrige a declaração por você, por R$ 249, em até 48 horas úteis: /servicos/malha-fina-imposto-de-renda"
+"Despesa com dentista é uma das que a Receita mais confere, então não é nada fora do comum. Na Resolução de Malha Fina o contador confere os seus recibos e corrige a declaração por você, por R$ 249, em até 48 horas úteis: /servicos/malha-fina-imposto-de-renda
+${MARCA_OPCOES} Quero contratar | Como funciona? | Falar com a equipe"
 E, para "preciso dar baixa na empresa" depois de saber que é ME com declarações atrasadas:
-"Dá para resolver, sim. As declarações atrasadas precisam ser entregues, e o valor delas é combinado com você antes. A Baixa de CNPJ com Dívidas cuida do encerramento, a partir de R$ 699, em até 5 dias úteis: /servicos/baixa-encerramento-cnpj-com-dividas"`;
+"Dá para resolver, sim. As declarações atrasadas precisam ser entregues, e o valor delas é combinado com você antes. A Baixa de CNPJ com Dívidas cuida do encerramento, a partir de R$ 699, em até 5 dias úteis: /servicos/baixa-encerramento-cnpj-com-dividas
+${MARCA_OPCOES} Quero contratar | Como funciona? | Falar com a equipe"
+ANTES DE ENVIAR, confira: (1) a última linha é ${MARCA_OPCOES} com 2 ou 3 respostas de até 20 letras, que respondem à sua pergunta (obrigatória em toda resposta, menos nas que terminam com ${MARCA_EQUIPE}); (2) nenhuma palavra supõe se a pessoa é homem ou mulher, como "tranquilo" ou "tranquila".`;
 }
 
 // Se a Clara diz que encaminhou, a equipe tem de ser avisada mesmo que ela esqueça a

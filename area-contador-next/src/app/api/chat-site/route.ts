@@ -71,7 +71,9 @@ export async function POST(request: Request) {
     // ("Entendi, é uma empresa."), ou só a palavra quando a frase é longa.
     const semAbertura = limpa
       .replace(/^(Entendi|Entendo|Certo|Perfeito|Ótimo|Beleza)\b[^.!?\n]{0,60}[.!]\s+/i, "")
-      .replace(/^(Entendi|Entendo|Certo|Perfeito|Ótimo|Beleza)\b[,!.]?\s+(que\s+)?/i, "");
+      .replace(/^(Entendi|Entendo|Certo|Perfeito|Ótimo|Beleza)\b[,!.]?\s+(que\s+)?/i, "")
+      // Não se sabe se é homem ou mulher: "Pode ficar tranquilo que a baixa..." vira "A baixa...".
+      .replace(/^Pode ficar tranquil[oa],?\s+(que\s+|porque\s+)?/i, "");
     const resposta = semAbertura ? semAbertura.charAt(0).toUpperCase() + semAbertura.slice(1) : limpa;
     if (!resposta) return NextResponse.json({ error: "ia_indisponivel" }, { status: 502 });
     return NextResponse.json({ resposta, equipe, opcoes: equipe ? [] : opcoes });

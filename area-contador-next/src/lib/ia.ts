@@ -42,15 +42,16 @@ export async function isConfigured(admin: Admin, funcao: FuncaoIa = "copiloto"):
 }
 
 // O "raciocínio" interno consome o limite de tokens e a resposta pode vir vazia:
-// desligado no modelo padrão, baixo e com folga nos demais. As conversas falam da
+// desligado nos modelos diretos, baixo e com folga nos demais. As conversas falam da
 // vida fiscal das pessoas, então só provedores que não guardam nem treinam.
 function corpoDaChamada(alvo: Alvo, maxTokens: number) {
   if (alvo.nome === "groq") return { model: alvo.model, max_tokens: maxTokens, reasoning_effort: "low" };
-  const padrao = alvo.model === MODELO_PADRAO;
+  // O DeepSeek Flash pensando gastava o limite e voltava vazio em metade das perguntas de preço.
+  const direto = alvo.model === MODELO_PADRAO || alvo.model.startsWith("deepseek/deepseek-v4.1-flash");
   return {
     model: alvo.model,
-    max_tokens: padrao ? maxTokens : maxTokens + 1000,
-    reasoning: { effort: padrao ? "none" : "low" },
+    max_tokens: direto ? maxTokens : maxTokens + 1000,
+    reasoning: { effort: direto ? "none" : "low" },
     provider: { data_collection: "deny" },
   };
 }
