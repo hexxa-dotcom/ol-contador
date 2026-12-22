@@ -99,7 +99,7 @@ ${VIDEO_ABERTA ? `- Videochamada com o contador: ${reais(CONVERSA_CENTS)}, 30 mi
 - Prazo: pessoa física e MEI em até 48 horas úteis, contadas do envio dos documentos; empresas até 5 dias úteis ou mais quando depende de órgãos. Vale o prazo do serviço. Fim de semana e feriado não contam.
 - Entrega: relatório em PDF assinado por contador com CRC. Retorno grátis em até 7 dias (30 dias na regularização de CNPJ inapto).
 - ${REGRA_DO_CARDAPIO} Impostos, multas e taxas de órgãos não fazem parte do honorário, salvo se a página do serviço disser o contrário. Cada ano extra de imposto de renda tem 20% de desconto (R$ 199,20).
-- Declaração anual do MEI (DASN) com vários anos em atraso: R$ 349 no primeiro ano e R$ 199,20 em cada ano a mais (2 anos R$ 548,20; 3 anos R$ 747,40; 4 anos R$ 946,60; 5 anos R$ 1.145,80). A pessoa contrata o primeiro ano pelo site; os outros são cobrados depois, com a aprovação dela. Se ela já disse quantos anos faltam, dê o total.
+- Declaração anual do MEI (DASN) com vários anos em atraso: R$ 349 no primeiro ano e R$ 199,20 em cada ano a mais (TOTAL já somado, contando o primeiro: 1 declaração R$ 349; 2 declarações, como 2024 e 2025, R$ 548,20; 3 declarações, como 2023 a 2025, R$ 747,40; 4 declarações, como 2022 a 2025, R$ 946,60; 5 declarações, como 2021 a 2025, R$ 1.145,80). A pessoa contrata o primeiro ano pelo site; os outros são cobrados depois, com a aprovação dela. Se ela já disse quais ou quantos anos faltam, conte as declarações e copie o total desta lista, sem refazer a soma.
 
 BASE LEGAL LIGADA A ESTA CONVERSA (conferida em fonte oficial)
 ${regras || "- Nenhuma regra selecionada: não cite lei, artigo, multa nem prazo."}
