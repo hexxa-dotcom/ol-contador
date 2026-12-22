@@ -1,6 +1,9 @@
 // Videochamada com o contador: 30 minutos, vendida à parte, sem o serviço e
 // sem virar desconto. No banco ela é o plano "conversa" da tabela servicos, que
 // guarda o preço cobrado; o valor daqui é o mostrado onde o banco não é lido.
+// Fechada até a agenda do Google estar ligada: a página mostra "em manutenção" e a Clara não oferece.
+// Para abrir: true aqui, a migração 20261222090000 e o link da sala (CONFIG_VIDEO, abaixo).
+export const VIDEO_ABERTA: boolean = false;
 export const CONVERSA_ID = "conversa";
 export const CONVERSA_NOME = "Videochamada com o contador";
 export const CONVERSA_CENTS = 15000;

@@ -3,7 +3,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { checarRateLimit } from "@/lib/rateLimit";
 import { chatCompletion, isConfigured } from "@/lib/ia";
 import { registrarErro } from "@/lib/observability";
-import { instrucoes, omitirNumeros, prometeuEquipe, MARCA_EQUIPE, MARCA_OPCOES, PRECOS_PADRAO, type FalaChat, type PrecosPlanos } from "@/lib/atendente";
+import { instrucoes, omitirNumeros, prometeuEquipe, MARCA_EQUIPE, MARCA_OPCOES, OPCOES_EQUIPE, PRECOS_PADRAO, type FalaChat, type PrecosPlanos } from "@/lib/atendente";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -57,8 +57,8 @@ export async function POST(request: Request) {
     const achou = bruta.match(new RegExp(`\\n?\\s*${MARCA_OPCOES}([^\\n]*)\\s*$`));
     const opcoes = achou ? achou[1].split("|").map((o) => o.trim()).filter((o) => o && o.length <= 20).slice(0, 3) : [];
     const equipe = bruta.includes(MARCA_EQUIPE) || prometeuEquipe(bruta);
-    // Ao oferecer equipe ou vídeo a IA às vezes esquece os botões: aqui eles entram sempre.
-    if (!opcoes.length && bruta.includes("?") && /videochamada/i.test(bruta) && /24 horas/i.test(bruta)) opcoes.push("Equipe, grátis", "Marcar videochamada");
+    // Ao oferecer a equipe a IA às vezes esquece os botões: aqui eles entram sempre.
+    if (!opcoes.length && bruta.includes("?") && /equipe/i.test(bruta) && /24 horas/i.test(bruta)) opcoes.push(...OPCOES_EQUIPE);
     // O link da página aparece como "ver página": o endereço completo sobraria
     // como texto colado ("https://olacontador.com.brver página").
     const limpa = bruta

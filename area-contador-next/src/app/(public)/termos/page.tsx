@@ -34,7 +34,7 @@ export default function TermosPage() {
             área, sem reunião. Um contador habilitado analisa a situação e entrega um relatório do que foi tratado.
           </p>
           <p>
-            Quem quiser se aprofundar pode contratar, à parte, a <strong>Videochamada com o contador</strong>: 30 minutos, com dia e hora marcados.
+            Quem quiser se aprofundar pode contratar, à parte e quando a agenda estiver aberta, a <strong>Videochamada com o contador</strong>: 30 minutos, com dia e hora marcados.
           </p>
           <p>
             O serviço é <strong>consultivo e contábil</strong>. Não é consultoria jurídica, não substitui advogado e

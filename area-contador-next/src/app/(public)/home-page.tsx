@@ -24,12 +24,12 @@ const CASOS = [
 ];
 
 const FAQ = [
-  { p: "O atendimento é grátis mesmo?", r: "É. Pelo WhatsApp você conta o caso, tira dúvidas e descobre o que precisa ser feito, o prazo e o valor, sem pagar nada. A Clara, nossa assistente virtual, responde na hora. Se precisar da equipe, a resposta vem em até 24 horas. Você só paga se quiser contratar o serviço ou marcar uma videochamada." },
+  { p: "O atendimento é grátis mesmo?", r: "É. Pelo WhatsApp você conta o caso, tira dúvidas e descobre o que precisa ser feito, o prazo e o valor, sem pagar nada. A Clara, nossa assistente virtual, responde na hora. Se precisar da equipe, a resposta vem em até 24 horas. Você só paga se quiser contratar um serviço." },
   { p: "O valor é mensal?", r: "Não. Você paga uma vez pelo atendimento que contratar e pronto: sem mensalidade e sem fidelidade. Se precisar de novo no futuro, contrata de novo." },
   { p: "Além do serviço, vou pagar mais alguma coisa?", r: "Só o que é do governo, se houver: impostos, multas e juros em atraso, pagos direto por guia em seu nome, e taxas de Junta ou cartório nos casos de empresa. A gente mostra esses valores antes, junto com o nosso, e nada é feito sem você aprovar." },
   { p: "Quem está por trás da Olá, Contador?", r: "A Hexx Contabilidade Digital. A Olá, Contador é o serviço especializado da Hexx para resolver casos específicos, principalmente de pessoa física e MEI: você contrata só quando precisar, sem mensalidade. A empresa é a HEXX Serviços Digitais (CNPJ 62.414.421/0001-16), e a equipe é a mesma." },
-  { p: "Preciso agendar? Em quanto tempo fica pronto?", r: "Não. O atendimento por chat é na hora, e o serviço você contrata sem marcar nada: para pessoa física e MEI, a conclusão é em até 48 horas úteis. Só a videochamada com o contador tem horário marcado, e ela é opcional: 30 minutos por R$ 150, sem o serviço incluído." },
-  { p: "Minha situação é urgente, tem prazo vencendo. E agora?", r: "O melhor é não esperar o último dia, porque o prazo da Receita não para. Confira a data no documento, conte o caso para a Clara e contrate o serviço indicado, ou marque uma videochamada com o contador se quiser orientação antes." },
+  { p: "Preciso agendar? Em quanto tempo fica pronto?", r: "Não. O atendimento por chat é na hora, e o serviço você contrata sem marcar nada: para pessoa física e MEI, a conclusão é em até 48 horas úteis." },
+  { p: "Minha situação é urgente, tem prazo vencendo. E agora?", r: "O melhor é não esperar o último dia, porque o prazo da Receita não para. Confira a data no documento, conte o caso para a Clara e contrate o serviço indicado." },
   { p: "Tenho mais de um CNPJ. Preciso pagar um atendimento pra cada?", r: "Sim, cada CNPJ é tratado separadamente, porque a situação cadastral e fiscal de cada empresa é única." },
   { p: "Vocês atendem fora do horário comercial?", r: "A Clara responde no WhatsApp a qualquer hora, de graça. Quando a resposta depende da equipe, ela chega em até 24 horas." },
 ];
