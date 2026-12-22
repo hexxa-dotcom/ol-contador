@@ -42,16 +42,16 @@ export async function isConfigured(admin: Admin, funcao: FuncaoIa = "copiloto"):
 }
 
 // O "raciocínio" interno consome o limite de tokens e a resposta pode vir vazia:
-// desligado no modelo padrão, baixo e com folga nos demais. Fora do chat do
-// site vão dados de cliente, então só provedores que não guardam nem treinam.
-function corpoDaChamada(alvo: Alvo, funcao: FuncaoIa, maxTokens: number) {
+// desligado no modelo padrão, baixo e com folga nos demais. As conversas falam da
+// vida fiscal das pessoas, então só provedores que não guardam nem treinam.
+function corpoDaChamada(alvo: Alvo, maxTokens: number) {
   if (alvo.nome === "groq") return { model: alvo.model, max_tokens: maxTokens, reasoning_effort: "low" };
   const padrao = alvo.model === MODELO_PADRAO;
   return {
     model: alvo.model,
     max_tokens: padrao ? maxTokens : maxTokens + 1000,
     reasoning: { effort: padrao ? "none" : "low" },
-    ...(funcao === "site" ? {} : { provider: { data_collection: "deny" } }),
+    provider: { data_collection: "deny" },
   };
 }
 
@@ -117,7 +117,7 @@ async function completar(admin: Admin, funcao: FuncaoIa, messages: Mensagem[], m
       const res = await fetch(`${alvo.baseURL}/chat/completions`, {
         method: "POST",
         headers: { Authorization: `Bearer ${alvo.key}`, "Content-Type": "application/json", "X-Title": "Ola Contador" },
-        body: JSON.stringify({ ...corpoDaChamada(alvo, funcao, maxTokens), messages, temperature }),
+        body: JSON.stringify({ ...corpoDaChamada(alvo, maxTokens), messages, temperature }),
         signal: AbortSignal.timeout(ultima ? restante : Math.min(restante, 15000)),
       });
       const data = await res.json().catch(() => ({}));

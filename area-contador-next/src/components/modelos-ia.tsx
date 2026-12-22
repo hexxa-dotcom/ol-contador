@@ -10,7 +10,7 @@ export type ModelosIaPainel = {
   catalogo: ModeloIa[];
 };
 
-const MODELOS_SUGERIDOS = ["anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.5", "openai/gpt-oss-120b", "google/gemma-4-31b-it"];
+const MODELOS_SUGERIDOS = ["deepseek/deepseek-v4.1-flash-1214", "openai/gpt-6-luna", "anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.5", "openai/gpt-oss-120b", "google/gemma-4-31b-it"];
 
 export function ModelosIaCard({ dados, onEscolher }: { dados: ModelosIaPainel; onEscolher: (funcao: string, modelo: string) => void }) {
   const preco = (m: ModeloIa) =>
