@@ -1,9 +1,16 @@
-// Conversa ao vivo com o contador: 30 minutos, vendida à parte, sem o serviço e
+// Videochamada com o contador: 30 minutos, vendida à parte, sem o serviço e
 // sem virar desconto. No banco ela é o plano "conversa" da tabela servicos, que
 // guarda o preço cobrado; o valor daqui é o mostrado onde o banco não é lido.
 export const CONVERSA_ID = "conversa";
-export const CONVERSA_NOME = "Conversa com o contador";
+export const CONVERSA_NOME = "Videochamada com o contador";
 export const CONVERSA_CENTS = 15000;
+// Chave em `configuracoes` com o endereço da sala de vídeo ({ "link": "https://..." }). Sem ela,
+// a pessoa é avisada de que o link chega antes do horário e a equipe manda à mão.
+export const CONFIG_VIDEO = "videochamada";
+export function linkDeVideo(valor: unknown): string | null {
+  const link = (valor as { link?: unknown } | null)?.link;
+  return typeof link === "string" && /^https:\/\/[a-z0-9.-]+\/[\w./?=&-]+$/i.test(link) ? link : null;
+}
 // Dois horários por dia, para não tomar a agenda do contador.
 export const HORARIOS_CONVERSA = ["10:00", "15:00"];
 // Feriados nacionais de data fixa (mês-dia); os outros dias o contador bloqueia no painel.

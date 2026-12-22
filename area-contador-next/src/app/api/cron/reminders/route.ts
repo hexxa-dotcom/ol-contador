@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CONFIG_VIDEO, CONVERSA_NOME, linkDeVideo } from "@/lib/conversa";
 import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import * as notify from "@/lib/notify";
@@ -52,6 +53,7 @@ async function rodarLembrete1hAntes(admin: Admin, agendamentosHoje: Appt[]) {
   let enviados = 0;
   for (const appt of agendamentosHoje) {
     const min = minutosAte(appt);
+    if (appt.tax_type === CONVERSA_NOME) continue; // o link já vai no aviso da manhã
     if (min <= JANELA_1H.minMin || min > JANELA_1H.maxMin) continue;
     const marcador = "appt_1h_" + appt.id;
     if (await jaEnviado(admin, marcador, appt.cliente_ref)) continue;
@@ -74,6 +76,7 @@ async function rodarLembreteLinkAcesso(admin: Admin, agendamentosHoje: Appt[]) {
   let enviados = 0;
   for (const appt of agendamentosHoje) {
     const min = minutosAte(appt);
+    if (appt.tax_type === CONVERSA_NOME) continue;
     if (min <= JANELA_LINK.minMin || min > JANELA_LINK.maxMin) continue;
     const marcador = "appt_link_" + appt.id;
     if (await jaEnviado(admin, marcador, appt.cliente_ref)) continue;
@@ -132,6 +135,11 @@ async function rodarLembretesAgendamentos(admin: Admin) {
   const { data: agendamentos } = await admin.from("agendamentos").select("*").eq("status", "pending").eq("date", hoje);
   if (!agendamentos) return { enviadosAgendamentos: 0 };
 
+  const { data: video } = agendamentos.some((a) => a.tax_type === CONVERSA_NOME)
+    ? await admin.from("configuracoes").select("valor").eq("chave", CONFIG_VIDEO).maybeSingle()
+    : { data: null };
+  const link = linkDeVideo(video?.valor);
+
   let enviados = 0;
   for (const appt of agendamentos) {
     if (!appt.cliente_ref) continue;
@@ -144,6 +152,16 @@ async function rodarLembretesAgendamentos(admin: Admin) {
 
     const { data: cli } = await admin.from("clientes").select("*").eq("id", appt.cliente_ref).single();
     if (cli) {
+      if (appt.tax_type === CONVERSA_NOME) {
+        await notify.notifyCliente(
+          cli,
+          "Sua videochamada com o contador é hoje",
+          `Está marcada para hoje, às <strong>${appt.time}</strong> (horário de Brasília).<br><br>
+          ${link ? `Na hora, entre por este link: <a href="${link}">${link}</a>.` : "O link chega antes do horário, por e-mail ou WhatsApp."} Deixe à mão a carta da Receita ou os documentos do caso.`,
+        );
+        enviados++;
+        continue;
+      }
       await notify.notifyCliente(
         cli,
         "Lembrete do seu Atendimento Hoje",

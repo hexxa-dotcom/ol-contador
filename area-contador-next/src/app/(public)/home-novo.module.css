@@ -13,3 +13,12 @@
   .casos { grid-template-columns: repeat(4, 1fr); column-gap: 16px; row-gap: 0; }
   .caso { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
 }
+
+/* No celular os casos passam para o lado, sem alongar a página. */
+@media (max-width: 860px) {
+  .casos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 20px 28px; scroll-padding: 0 20px; scrollbar-width: none; }
+  .casos::-webkit-scrollbar { display: none; }
+  .caso { flex: 0 0 82%; scroll-snap-align: start; display: flex; flex-direction: column; }
+  .caso > p:nth-of-type(1) { margin-bottom: 14px; }
+  .depois { margin-top: auto !important; }
+}

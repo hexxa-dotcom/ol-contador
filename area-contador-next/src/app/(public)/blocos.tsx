@@ -40,14 +40,14 @@ export function Passos({ itens }: { itens: [string, string][] }) {
   );
 }
 
-export function ClaraBloco({ contexto, pergunta = "Caí na malha fina, e agora?", resposta = "Calma, isso tem solução. Me conta o que chegou da Receita que eu te digo o serviço e o valor." }: { contexto: string; pergunta?: string; resposta?: string }) {
+export function ClaraBloco({ contexto, pergunta = "Caí na malha fina, e agora?", resposta = "Na maior parte dos casos dá para corrigir a declaração. Você recebeu alguma carta ou aviso da Receita?" }: { contexto: string; pergunta?: string; resposta?: string }) {
   return (
     <section className={v.bloco}>
       <div className={v.claraTopo}>
         <div className={v.avatar}>C</div>
         <div>
           <strong>Não sabe qual é o seu?</strong>
-          <span>A Clara responde no WhatsApp, 24 h</span>
+          <span>Pergunte à Clara, a qualquer hora</span>
         </div>
       </div>
       <div className={v.conversa}>

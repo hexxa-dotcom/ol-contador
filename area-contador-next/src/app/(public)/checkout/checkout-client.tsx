@@ -647,7 +647,7 @@ export function CheckoutClient() {
         </div>
 
         {ehConversa ? (
-          <p className="public-ajuda">São 30 minutos ao vivo com o contador e os próximos passos por escrito. <b>O serviço não está incluído:</b> se decidir contratar depois, ele é cobrado à parte.</p>
+          <p className="public-ajuda">São 30 minutos por videochamada com o contador e os próximos passos por escrito. <b>O serviço não está incluído:</b> se decidir contratar depois, ele é cobrado à parte.</p>
         ) : (
           <OQueCobre slug={pedido.slug} assuntoId={pedido.assuntoId} recolhido />
         )}

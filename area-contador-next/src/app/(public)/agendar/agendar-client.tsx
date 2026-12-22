@@ -241,9 +241,9 @@ export function AgendarClient({ conversa = false }: { conversa?: boolean }) {
       <SiteHeader />
       <div className={`${vis.pagina} ${f.pagina}`}>
       <TopoEscuro
-        selo={conversa ? "Conversa com o contador" : "Passo 1 de 2 · Atendimento"}
+        selo={conversa ? "Videochamada com o contador" : "Passo 1 de 2 · Atendimento"}
         titulo={conversa ? <>Escolha o <em>dia e a hora</em></> : <>Seu <em>atendimento</em></>}
-        sub={conversa ? "30 minutos ao vivo para tirar as suas dúvidas e sair com os próximos passos por escrito." : servico ? "A conversa para entender o seu caso é grátis. O pagamento só confirma o início do serviço." : undefined}
+        sub={conversa ? "30 minutos por vídeo para tirar as suas dúvidas e sair com os próximos passos por escrito. O atendimento por chat continua grátis." : servico ? "A conversa para entender o seu caso é grátis. O pagamento só confirma o início do serviço." : undefined}
       />
       <main className="public-shell">
         {erroCarregar ? (
@@ -262,7 +262,7 @@ export function AgendarClient({ conversa = false }: { conversa?: boolean }) {
               <div className={styles.plano}>
                 <div>
                   <small>{conversa ? "Você está marcando" : "Plano escolhido"}</small>
-                  <strong>{conversa ? "Conversa de 30 minutos" : servico.name}</strong>
+                  <strong>{conversa ? "Videochamada de 30 minutos" : servico.name}</strong>
                 </div>
                 {!conversa && <button type="button" className={styles.trocar} aria-expanded={trocandoServico} onClick={() => setTrocandoServico((v) => !v)}>
                   {trocandoServico ? "Fechar" : "Trocar"}
@@ -396,7 +396,7 @@ export function AgendarClient({ conversa = false }: { conversa?: boolean }) {
 
             <ul className={styles.depois} aria-label="O que acontece depois">
               {(
-                conversa ? ["Você paga e o horário fica reservado", "Conversa ao vivo com o contador no dia marcado", "Recebe os próximos passos por escrito"] : ["Você paga e recebe o acesso à sua área", "Envia o caso e os documentos, e o prazo começa a contar", "Acompanha pela área do cliente e recebe o aviso por e-mail"]
+                conversa ? ["Você paga e o horário fica reservado", "Recebe o link e fala com o contador por vídeo no dia marcado", "Recebe os próximos passos por escrito"] : ["Você paga e recebe o acesso à sua área", "Envia o caso e os documentos, e o prazo começa a contar", "Acompanha pela área do cliente e recebe o aviso por e-mail"]
               ).map((texto) => (
                 <li key={texto}><Check size={17} aria-hidden="true" /> {texto}</li>
               ))}

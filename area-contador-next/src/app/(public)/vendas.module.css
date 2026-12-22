@@ -50,7 +50,7 @@
 .avisoUrgente svg { flex: none; }
 .avisoUrgente a { color: inherit; font-weight: 800; text-decoration: underline; }
 .outro { margin: 14px 0 0; text-align: center; font-size: 14px; color: #5E6A65; }
-.outro a { color: #0E3B30; font-weight: 700; text-decoration: underline; }
+.outro a { display: inline-block; padding: 10px 4px; color: #0E3B30; font-weight: 700; text-decoration: underline; }
 
 /* E se deixar para depois */
 .depoisGrade { display: grid; gap: 12px; }

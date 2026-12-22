@@ -2,6 +2,7 @@
 // polling de status e o webhook). Usa sempre o cliente admin (service_role)
 // porque cria conta/agendamento/notificação cross-cliente, fora do que RLS
 // permitiria pro próprio usuário.
+import { CONFIG_VIDEO, CONVERSA_ID, CONVERSA_NOME, linkDeVideo } from "@/lib/conversa";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./supabase/database.types";
 import * as asaas from "./asaas";
@@ -378,7 +379,21 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
       const abertura = perfil === "pessoa-fisica"
         ? "Sabemos que lidar com a Receita no seu CPF tira o sono, e agora ele deixa de ser só seu: a gente assume daqui para frente."
         : "Sabemos que pendência de empresa atrapalha a rotina e o caixa, e agora ela deixa de ser só sua: a gente assume daqui para frente.";
-      const mensagem = `<p style="margin:0 0 14px;"><strong>Que bom ter você com a gente!</strong> Obrigado por contratar o serviço <strong>${nomeServico}</strong>. Recebemos o seu pagamento e você está a um passo de resolver o seu problema.</p>
+      // Videochamada: não há documento a enviar nem prazo de serviço, só o dia, a hora e o link.
+      const ehVideo = cob.servico_id === CONVERSA_ID;
+      const { data: video } = ehVideo ? await admin.from("configuracoes").select("valor").eq("chave", CONFIG_VIDEO).maybeSingle() : { data: null };
+      const quando = [cob.appt_date?.split("-").reverse().join("/"), cob.appt_time].filter(Boolean).join(" às ");
+      const link = linkDeVideo(video?.valor);
+      const mensagemVideo = `<p style="margin:0 0 14px;">Recebemos o seu pagamento e o seu horário está reservado.</p>
+        <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 16px;background:#FAF6F0;border-radius:16px;"><tr><td style="padding:14px 16px;">
+          <div style="font-size:12px;color:#5E6A65;">${CONVERSA_NOME}</div>
+          <div style="font-size:16px;font-weight:700;color:#0E3B30;">${quando} (horário de Brasília)</div>
+          <div style="font-size:13px;color:#5E6A65;margin-top:2px;">30 minutos · Valor pago: ${valor}</div>
+        </td></tr></table>
+        <p style="margin:0 0 14px;">${link ? `No dia e na hora marcados, entre por este link: <a href="${link}" style="color:#0F6B56;font-weight:700;">${link}</a>. Funciona no celular e no computador.` : "O link da videochamada chega antes do horário, por e-mail ou WhatsApp. Funciona no celular e no computador."}</p>
+        <p style="margin:0 0 14px;">Deixe à mão a carta da Receita ou os documentos do caso. Depois da chamada, você recebe os próximos passos por escrito. Nenhum serviço está incluído: se decidir contratar, ele é cobrado à parte.</p>
+        <p style="margin:0;font-size:13.5px;color:#5E6A65;">Precisa remarcar? Avise com pelo menos 24 horas de antecedência, respondendo este e-mail ou pelo <a href="${linkWhatsApp("Olá! Preciso remarcar a minha videochamada com o contador.")}" style="color:#0F6B56;font-weight:700;">WhatsApp ${HEXX_WHATSAPP_VISIVEL}</a>.</p>`;
+      const mensagem = ehVideo ? mensagemVideo : `<p style="margin:0 0 14px;"><strong>Que bom ter você com a gente!</strong> Obrigado por contratar o serviço <strong>${nomeServico}</strong>. Recebemos o seu pagamento e você está a um passo de resolver o seu problema.</p>
         <p style="margin:0 0 16px;">${abertura}</p>
         <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 16px;background:#FAF6F0;border-radius:16px;"><tr><td style="padding:14px 16px;">
           <div style="font-size:12px;color:#5E6A65;">Seu pedido</div>
@@ -391,7 +406,7 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
         <p style="margin:0;font-size:13.5px;color:#5E6A65;">A Olá, Contador é um serviço da <strong>HEXX Serviços Digitais Ltda</strong> (CNPJ 62.414.421/0001-16). O atendimento é feito por contadores com CRC ativo, e se não conseguirmos ajudar no seu caso, devolvemos o valor. Qualquer dúvida, é só responder este e-mail ou falar com a gente pelo <a href="${linkWhatsApp("Olá! Acabei de contratar um serviço na Olá, Contador e tenho uma dúvida.")}" style="color:#0F6B56;font-weight:700;">WhatsApp ${HEXX_WHATSAPP_VISIVEL}</a>.</p>`;
       void notify.notifyCliente(
         cliente,
-        "Pagamento confirmado — recebemos seu pedido",
+        ehVideo ? "Videochamada marcada" : "Pagamento confirmado — recebemos seu pedido",
         mensagem,
         { channel: cob.canal_resultado || "email" }
       );
@@ -405,6 +420,7 @@ export async function confirmCobranca(admin: Admin, cob: Cobranca): Promise<{ st
       [
         `${servico?.name || "Atendimento"} · ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cob.valor_cents || 0) / 100)}`,
         ...(modoCobranca === "sem_agendamento" ? [] : [`Horário: ${[cob.appt_date, cob.appt_time].filter(Boolean).join(" às ") || "—"}`]),
+        ...(cob.servico_id === CONVERSA_ID ? ["Videochamada: confira se o cliente recebeu o link da sala"] : []),
         `WhatsApp: ${cliente?.phone || "—"}`,
         `E-mail: ${cliente?.email || "—"}`,
         ...(cliente && !cliente.endereco ? ["Endereço: ainda não informado (obrigatório no envio do caso)"] : []),
