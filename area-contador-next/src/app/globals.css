@@ -9456,7 +9456,7 @@ tr:hover td { background: #f8fafc; }
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  --pub-paper: #FAF7F2;
+  --pub-paper: #F6F4EF;
   --pub-paper-card: #FFFFFF;
   --pub-ink: #22312F;
   --pub-ink-soft: #5A6B69;
@@ -9726,7 +9726,7 @@ details.public-cobre summary span { font-size: 13px; text-decoration: underline;
 
 @media (max-width: 800px) {
   .portal-shell {
-    --pub-paper: #FAF7F2;
+    --pub-paper: #F6F4EF;
     --pub-ink: #22312F;
     --pub-ink-soft: #5A6B69;
     --pub-line: #E4DDD3;

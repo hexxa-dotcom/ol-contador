@@ -3,12 +3,17 @@
 .pagina {
   --verde: #0E3B30;
   --laranja: #EE6436;
-  --creme: #FAF6F0;
+  --creme: #F6F4EF;
   --linha: #EAE3D8;
   --texto: #17201D;
   --suave: #5E6A65;
   --sombra: 0 1px 2px rgba(14, 59, 48, .05), 0 18px 40px -24px rgba(14, 59, 48, .35);
-  background: var(--creme);
+  /* Marfim neutro com luz verde e coral bem leve, alternando dos lados ao longo da página. */
+  background:
+    radial-gradient(46% 620px at 0% 900px, rgba(47, 140, 112, .13), transparent 100%),
+    radial-gradient(46% 620px at 100% 1900px, rgba(238, 100, 54, .10), transparent 100%),
+    var(--creme);
+  background-size: 100% 2400px;
   color: var(--texto);
   padding-bottom: 48px;
 }

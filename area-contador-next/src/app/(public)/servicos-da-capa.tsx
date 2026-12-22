@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Building2, ChevronDown, Store, User } from "lucide-react";
+import { AbrirChat } from "@/components/chat-site";
 import { getAllServicos, type ServicoItem } from "@/lib/servicos";
 import styles from "./servicos-da-capa.module.css";
 
@@ -41,6 +42,9 @@ export function ServicosDaCapa() {
                     </li>
                   ))}
               </ul>
+              {id === "mei" && (
+                <p className={styles.duvida}>Não achou o seu caso? <AbrirChat contexto="Lista de serviços da capa.">Pergunte no WhatsApp, é grátis</AbrirChat></p>
+              )}
             </div>
           ))}
         </div>

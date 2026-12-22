@@ -4,7 +4,7 @@
 .titulo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; text-align: center; color: #17201D; margin: 0 0 4px; }
 .sub { text-align: center; color: #5E6A65; margin: 0 auto 16px; max-width: 520px; line-height: 1.5; font-size: 14px; }
 .grade { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.cartao { display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; row-gap: 1px; align-items: center; background: #FAF6F0; border-radius: 18px; padding: 14px; text-decoration: none; color: #17201D; transition: transform .15s, background .15s; }
+.cartao { display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; row-gap: 1px; align-items: center; background: #F6F4EF; border-radius: 18px; padding: 14px; text-decoration: none; color: #17201D; transition: transform .15s, background .15s; }
 .cartao:hover { background: #F3EEE6; }
 .cartao:active { transform: scale(.99); }
 .icone { grid-row: span 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--cor-clara, #E4F2ED); color: var(--cor, #0F6B56); }

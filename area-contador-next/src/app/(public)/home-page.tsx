@@ -3,10 +3,14 @@ import Link from "next/link";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { FaqAccordion } from "./faq-accordion";
-import { Topicos } from "./topicos";
+import { CasoAndando } from "./caso-andando";
+import { Resolver, type CasoDaCapa } from "./resolver";
+import { AmostraRelatorio, DeixarParaDepois } from "./vendas";
+import { FormasDeAtendimento } from "./formas";
+import vd from "./vendas.module.css";
 import { EscolhaDePerfil } from "./precos/escolha-de-perfil";
 import type { ItemDaLista } from "./precos/itens-da-lista";
-import { TopoEscuro, SecaoTopo, Passos, GarantiasBloco, ClaraBloco, ChamadaFinal, visual as v } from "./blocos";
+import { SecaoTopo, GarantiasBloco, ClaraBloco, ChamadaFinal, visual as v } from "./blocos";
 import styles from "./home-novo.module.css";
 
 // Capa no estilo visual de 16/12/2026 (o mesmo da página de preços).
@@ -48,10 +52,14 @@ function titulo(texto: string): ReactNode {
 
 export function HomePage({
   heroConfig,
+  casos,
+  apartirCents,
   listas,
   mapaServicos,
 }: {
   heroConfig?: HeroBannerConfig | null;
+  casos: CasoDaCapa[];
+  apartirCents: number;
   listas: { pf: ItemDaLista[]; mei: ItemDaLista[]; emp: ItemDaLista[] };
   mapaServicos?: ReactNode;
 }) {
@@ -63,40 +71,52 @@ export function HomePage({
     <>
       <SiteHeader active="home" heroColor="verde" transparentOnTop={false} />
       <main className={v.pagina}>
-        <TopoEscuro selo="Atendimento online com contador de verdade" titulo={titulo(tituloPainel || TITULO_PADRAO)} sub={subPainel || SUB_PADRAO}>
-          <div className={v.heroAcoes}>
-            <Link className={v.heroBotao} href="#resolver">{heroConfig?.ctaText || "Resolver meu caso agora"} <ArrowRight size={18} /></Link>
-            <Link className={v.heroBotaoSec} href="/precos">Ver preços</Link>
+        <header className={`${v.hero} ${vd.topo}`}>
+          <div className={vd.topoGrade}>
+            <div className={vd.topoTexto}>
+              <span className={v.heroSelo}>Atendimento online com contador de verdade</span>
+              <h1>{titulo(tituloPainel || TITULO_PADRAO)}</h1>
+              <p>{subPainel || SUB_PADRAO}</p>
+              <div className={v.heroAcoes}>
+                <Link className={v.heroBotao} href="#resolver">{heroConfig?.ctaText || "Resolver meu caso agora"} <ArrowRight size={18} /></Link>
+                <Link className={v.heroBotaoSec} href="#precos">Ver preços</Link>
+              </div>
+              <div className={v.heroSelos}>
+                <span><CheckCircle2 size={15} /> Sem mensalidade</span>
+                <span><CheckCircle2 size={15} /> Preço antes de pagar</span>
+                <span><CheckCircle2 size={15} /> Contadores com CRC</span>
+              </div>
+            </div>
+            <CasoAndando />
           </div>
-          <div className={v.heroSelos}>
-            <span><CheckCircle2 size={15} /> Sem mensalidade</span>
-            <span><CheckCircle2 size={15} /> Preço antes de pagar</span>
-            <span><CheckCircle2 size={15} /> Contadores com CRC</span>
-          </div>
-        </TopoEscuro>
+        </header>
 
         <div className={v.conteudo}>
-          <Topicos />
+          <Resolver casos={casos} />
+
+          <section className={v.secao}>
+            <SecaoTopo rotulo="Vale resolver logo?" titulo="E se eu deixar para depois?" sub="Quase tudo com a Receita fica mais caro com o tempo. Resolvendo antes, costuma ser simples." />
+            <DeixarParaDepois />
+          </section>
+
+          <section id="como-funciona" className={v.secao}>
+            <SecaoTopo rotulo="Como funciona" titulo="Três passos, sem sair de casa" />
+            <ol className={vd.trilha}>
+              <li><i>1</i><b>Escolha o atendimento</b><span>e pague no Pix ou no cartão</span></li>
+              <li><i>2</i><b>Mande os documentos</b><span>foto pelo celular ou arquivo do computador</span></li>
+              <li><i>3</i><b>Receba resolvido</b><span>com relatório assinado pelo contador</span></li>
+            </ol>
+            <AmostraRelatorio />
+          </section>
+
+          <section id="formas" className={v.secao}>
+            <SecaoTopo rotulo="Atendimento" titulo="Comece de graça e decida depois" sub="Diga como você está agora e veja o atendimento que combina." />
+            <FormasDeAtendimento apartirCents={apartirCents} />
+          </section>
 
           <section id="precos" className={v.secao}>
             <SecaoTopo rotulo="Preços" titulo="Sem mensalidade, sem surpresa" sub="Escolha o seu perfil. A análise é grátis e você vê o valor antes de pagar." />
             <EscolhaDePerfil pf={listas.pf} mei={listas.mei} emp={listas.emp} />
-          </section>
-
-          <section id="como-funciona" className={v.secao}>
-            <SecaoTopo rotulo="Como funciona" titulo="Três passos, tudo pelo celular" />
-            <div className={v.duplo}>
-              <section className={v.bloco}>
-                <h2 className={styles.blocoTitulo}>Do jeito mais simples</h2>
-                <Passos itens={[
-                  ["Escolha o atendimento", "e pague no Pix ou cartão"],
-                  ["Mande os documentos", "foto pelo celular, sem baixar nada"],
-                  ["Receba resolvido", "com relatório assinado pelo contador"],
-                ]} />
-                <p className={styles.prazo}>Pessoa física e MEI: concluído em até 48 horas úteis.</p>
-              </section>
-              <GarantiasBloco comRelatorio />
-            </div>
           </section>
 
           <section id="casos" className={v.secao}>
@@ -113,7 +133,10 @@ export function HomePage({
           </section>
 
           <section className={v.secao}>
-            <ClaraBloco contexto="Está na capa do site e quer a análise grátis do caso." />
+            <div className={`${v.duplo} ${vd.igual}`}>
+              <ClaraBloco contexto="Está na capa do site e quer a análise grátis do caso." />
+              <GarantiasBloco comRelatorio />
+            </div>
           </section>
         </div>
 

@@ -5,6 +5,7 @@ import { OQueCobre } from "@/components/o-que-cobre";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarCheck, Check, ShieldCheck } from "lucide-react";
+import { CONVERSA_CENTS } from "@/lib/preco";
 import { DuvidaChamada } from "@/components/duvida-chamada";
 import styles from "./agendar.module.css";
 import { TopoEscuro, visual as vis } from "../blocos";
@@ -37,6 +38,10 @@ const APELIDOS: Record<string, string[]> = {
 };
 
 const CHAVE = "oc_agendamento";
+// Feriados nacionais de data fixa; os outros dias o contador bloqueia no painel.
+const FERIADOS = new Set(["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"]);
+// Conversa avulsa: dois horários por dia, para não tomar a agenda do contador.
+const HORARIOS_CONVERSA = ["10:00", "15:00"];
 const CHAVE_CREDITO = "oc_credito_codigo";
 
 function iso(d: Date): string {
@@ -69,7 +74,7 @@ function montarCalendario(diasBloqueados: string[], ocupados: Record<string, str
     if (d.getDay() !== 0 && d.getDay() !== 6) {
       const dia = iso(d);
       const lotado = horarios.length > 0 && horarios.every((h) => ocupados[dia]?.includes(h));
-      out.push({ iso: dia, numero: d.getDate(), mes: nomeDoMes(d), livre: d >= amanha && !diasBloqueados.includes(dia) && !lotado });
+      out.push({ iso: dia, numero: d.getDate(), mes: nomeDoMes(d), livre: d >= amanha && !diasBloqueados.includes(dia) && !FERIADOS.has(dia.slice(5)) && !lotado });
     }
     d.setDate(d.getDate() + 1);
   }
@@ -92,7 +97,8 @@ function precoPorModalidade(servico: ServicoOpcao, modalidade: "sem_agendamento"
   return modalidade === "agendado" ? servico.price_agendado_cents ?? servico.price_cents : servico.price_cents;
 }
 
-export function AgendarClient() {
+// `conversa`: a pessoa marca só os 30 minutos com o contador, sem contratar serviço.
+export function AgendarClient({ conversa = false }: { conversa?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessaoRef = useFunilSessao();
@@ -101,7 +107,7 @@ export function AgendarClient() {
   const [erroCarregar, setErroCarregar] = useState("");
   const [servicoId, setServicoId] = useState<string | null>(null);
   const [semPlano, setSemPlano] = useState<"nenhum" | "indisponivel" | null>(null);
-  const [modalidade, setModalidade] = useState<"sem_agendamento" | "agendado">("sem_agendamento");
+  const [modalidade, setModalidade] = useState<"sem_agendamento" | "agendado">(conversa ? "agendado" : "sem_agendamento");
   const [relato, setRelato] = useState("");
   const [assuntoItemId, setAssuntoItemId] = useState<string | null>(null);
   const [trocandoServico, setTrocandoServico] = useState(false);
@@ -126,7 +132,7 @@ export function AgendarClient() {
 
   useEffect(() => {
     if (!opcoes) return;
-    const bruto = (searchParams.get("plano") || searchParams.get("servico") || "").toLowerCase();
+    const bruto = (searchParams.get("plano") || searchParams.get("servico") || (conversa ? "pf" : "")).toLowerCase();
     let alvo: string | null = null;
     let motivo: "nenhum" | "indisponivel" | null = null;
     if (bruto) {
@@ -162,7 +168,7 @@ export function AgendarClient() {
       if (salvo && salvo.servicoId === alvo) {
         setDia(salvo.dia || null);
         setHora(salvo.hora || null);
-        setModalidade("sem_agendamento");
+        if (!conversa) setModalidade("sem_agendamento");
         if (!assuntoDaUrl) {
           if (salvo.assuntoTitulo) setRelato(salvo.assuntoTitulo);
           if (salvo.assuntoId) setAssuntoItemId(salvo.assuntoId);
@@ -175,7 +181,7 @@ export function AgendarClient() {
   }, [opcoes]);
 
   const servico = useMemo(() => opcoes?.servicos.find((s) => s.id === servicoId) || null, [opcoes, servicoId]);
-  const horarios = useMemo(() => opcoes?.horarios || [], [opcoes]);
+  const horarios = useMemo(() => (conversa ? HORARIOS_CONVERSA : opcoes?.horarios || []), [opcoes, conversa]);
   const calendario = useMemo(() => montarCalendario(opcoes?.diasBloqueados || [], opcoes?.ocupados || {}, horarios), [opcoes, horarios]);
   const diaAtual = calendario.find((d) => d.livre && d.iso === dia)?.iso || calendario.find((d) => d.livre)?.iso || null;
   const ocupadosNoDia = new Set((diaAtual && opcoes?.ocupados[diaAtual]) || []);
@@ -198,6 +204,11 @@ export function AgendarClient() {
   function continuar() {
     setAlerta("");
     if (!servico) return;
+    if (conversa) {
+      // CÓPIA DE TESTE: falta criar o produto "conversa" no sistema para ligar o pagamento.
+      setAlerta(!diaAtual || !horaAtual ? "Falta escolher o horário da conversa." : !assuntoItemId ? "Escolha o assunto da conversa." : "Cópia de teste: o pagamento da conversa ainda não está ligado.");
+      return;
+    }
     if (!assuntoItemId) {
       setAlerta("Escolha na lista sobre o que é o seu caso.");
       return;
@@ -231,9 +242,9 @@ export function AgendarClient() {
       <SiteHeader />
       <div className={`${vis.pagina} ${f.pagina}`}>
       <TopoEscuro
-        selo="Passo 1 de 2 · Atendimento"
-        titulo={<>Seu <em>atendimento</em></>}
-        sub={servico ? "A conversa para entender o seu caso é grátis. O pagamento só confirma o início do serviço." : undefined}
+        selo={conversa ? "Conversa com o contador" : "Passo 1 de 2 · Atendimento"}
+        titulo={conversa ? <>Escolha o <em>dia e a hora</em></> : <>Seu <em>atendimento</em></>}
+        sub={conversa ? "30 minutos ao vivo para tirar as suas dúvidas e sair com os próximos passos por escrito." : servico ? "A conversa para entender o seu caso é grátis. O pagamento só confirma o início do serviço." : undefined}
       />
       <main className="public-shell">
         {erroCarregar ? (
@@ -251,12 +262,12 @@ export function AgendarClient() {
             <section className={styles.cartao}>
               <div className={styles.plano}>
                 <div>
-                  <small>Plano escolhido</small>
-                  <strong>{servico.name}</strong>
+                  <small>{conversa ? "Você está marcando" : "Plano escolhido"}</small>
+                  <strong>{conversa ? "Conversa de 30 minutos" : servico.name}</strong>
                 </div>
-                <button type="button" className={styles.trocar} aria-expanded={trocandoServico} onClick={() => setTrocandoServico((v) => !v)}>
+                {!conversa && <button type="button" className={styles.trocar} aria-expanded={trocandoServico} onClick={() => setTrocandoServico((v) => !v)}>
                   {trocandoServico ? "Fechar" : "Trocar"}
-                </button>
+                </button>}
               </div>
               {trocandoServico && (
                 <div className="public-servico-troca-lista">
@@ -278,7 +289,7 @@ export function AgendarClient() {
               )}
               <div className={styles.escolhido}>
                 <Check size={17} aria-hidden="true" />
-                <span>Valor: <b>{money(precoPorModalidade(servico, "sem_agendamento"))}</b> · pagamento único</span>
+                {conversa ? <span>Valor: <b>{money(CONVERSA_CENTS)}</b>, só da conversa. O serviço não está incluído: se decidir contratar depois, ele é cobrado à parte.</span> : <span>Valor: <b>{money(precoPorModalidade(servico, modalidade))}</b> · pagamento único</span>}
               </div>
             </section>
 
@@ -361,7 +372,7 @@ export function AgendarClient() {
                     }}
                   >
                     <option value="" disabled>Selecione uma opção</option>
-                    {servico.itens.map((item) => (
+                    {(conversa ? TEMAS : servico.itens).map((item) => (
                       <option key={item.id} value={item.id}>{item.titulo}</option>
                     ))}
                   </select>
@@ -386,18 +397,18 @@ export function AgendarClient() {
 
             <ul className={styles.depois} aria-label="O que acontece depois">
               {(
-                ["Você paga e recebe o acesso à sua área", "Envia o caso e os documentos, e o prazo começa a contar", "Acompanha pela área do cliente e recebe o aviso por e-mail"]
+                conversa ? ["Você paga e o horário fica reservado", "Conversa ao vivo com o contador no dia marcado", "Recebe os próximos passos por escrito"] : ["Você paga e recebe o acesso à sua área", "Envia o caso e os documentos, e o prazo começa a contar", "Acompanha pela área do cliente e recebe o aviso por e-mail"]
               ).map((texto) => (
                 <li key={texto}><Check size={17} aria-hidden="true" /> {texto}</li>
               ))}
             </ul>
 
-            <OQueCobre slug={searchParams.get("caso")} assuntoId={assuntoItemId} recolhido />
+            {!conversa && <OQueCobre slug={searchParams.get("caso")} assuntoId={assuntoItemId} recolhido />}
 
             {alerta && <p className="public-alerta on" role="alert">{alerta}</p>}
 
             <Button className={`public-btn-full ${styles.continuar}`} onClick={continuar}>
-              Continuar para seus dados · {money(precoPorModalidade(servico, modalidade))}
+              Continuar para seus dados · {money(conversa ? CONVERSA_CENTS : precoPorModalidade(servico, modalidade))}
             </Button>
             <p className="public-note">Nada é cobrado nesta etapa. Você revisa tudo antes de pagar.</p>
             <div className={styles.duvida}>

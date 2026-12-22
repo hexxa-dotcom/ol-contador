@@ -17,6 +17,9 @@ export function sobraPagavel(baseCents: number, codigoCents: number): boolean {
   return valorFinalCents(baseCents, codigoCents, true) >= MINIMO_COBRANCA_CENTS;
 }
 
+// Conversa ao vivo com o contador: 30 minutos, vendida à parte, sem o serviço e sem virar desconto.
+export const CONVERSA_CENTS = 15000;
+
 type PlanoDePreco = { id: string; price_cents: number; price_agendado_cents: number | null };
 
 // Desde 16/12/2026 cada serviço tem o seu preço (DECORE e ganho de capital

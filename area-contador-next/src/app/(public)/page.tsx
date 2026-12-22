@@ -4,6 +4,8 @@ import { HomePage, type HeroBannerConfig } from "./home-page";
 import { ServicosDaCapa } from "./servicos-da-capa";
 import { SERVICOS } from "@/lib/servicos";
 import { itensDaLista } from "./precos/itens-da-lista";
+import { TEMAS } from "./descubra/roteiro";
+import type { CasoDaCapa } from "./resolver";
 
 export const metadata: Metadata = {
   title: { absolute: "Olá, Contador — Contabilidade sob demanda para seu caso" },
@@ -23,6 +25,18 @@ export const metadata: Metadata = {
     description: "Conte o que está acontecendo, envie os documentos pelo celular, e nossos contadores cuidam do seu caso do começo ao fim.",
   },
 };
+
+const PRINCIPAIS = new Set(["ir-malha", "cpf-cpf", "ir-atraso", "mei-das", "ir-venda", "empresa-inapto"]);
+const URGENTES = new Set(["ir-malha", "cpf-cpf", "cpf-decore", "mei-certidao", "empresa-inapto", "empresa-simples"]);
+
+function casosDaCapa(meiCents: number): CasoDaCapa[] {
+  return TEMAS.flatMap((t) => t.casos.flatMap((c) => {
+    const s = SERVICOS.find((x) => x.slug === c.slug);
+    if (!s) return [];
+    const chave = `${t.id}-${c.id}`;
+    return [{ tema: t.id, id: c.id, titulo: c.titulo, centavos: s.categorySlug === "mei" ? meiCents : s.priceCents, aPartir: s.categorySlug === "pequenas-empresas", prazo: s.prazo.replace("Em até", "até").replace("48h", "48 h"), principal: PRINCIPAIS.has(chave), urgente: URGENTES.has(chave) }];
+  }));
+}
 
 function formatReais(cents: number): string {
   return `R$ ${Math.round(cents / 100)}`;
@@ -88,10 +102,9 @@ async function heroConfigDe(): Promise<HeroBannerConfig | null> {
 export const revalidate = 300;
 
 export default async function Page() {
-  const [pf, pj, , heroConfig] = await Promise.all([
+  const [pf, pj, heroConfig] = await Promise.all([
     precoDe("pf", 24900),
     precoDe("pj-atendimento", 34900),
-    precoDe("consulta", 79900),
     heroConfigDe(),
   ]);
 
@@ -101,6 +114,8 @@ export default async function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD_FAQ) }} />
       <HomePage
         heroConfig={heroConfig}
+        casos={casosDaCapa(pj)}
+        apartirCents={pf}
         listas={{ pf: itensDaLista(SERVICOS, "pessoa-fisica"), mei: itensDaLista(SERVICOS, "mei", pj), emp: itensDaLista(SERVICOS, "pequenas-empresas") }}
         mapaServicos={<ServicosDaCapa />}
       />
