@@ -383,7 +383,7 @@ export function PricingGrid({ pfCents, pjCents, consultaCents, empresasDesdeCent
               <span className={styles.precoNum}>{money(empresasDesdeCents)}</span>
             </div>
             <div className={styles.precoUnidade}>a partir de, fechado por escrito antes de pagar</div>
-            <div className={styles.precoPagamento}>baixa R$ 699 · regularização de CNPJ inapto R$ 999 · alteração R$ 799 · a análise do seu caso é grátis</div>
+            <div className={styles.precoPagamento}>processo no e-CAC R$ 499 · baixa R$ 699 · regularização de CNPJ inapto R$ 999 · alteração R$ 799 · a análise do seu caso é grátis</div>
           </div>
 
           <div className={styles.resolveSection}>
