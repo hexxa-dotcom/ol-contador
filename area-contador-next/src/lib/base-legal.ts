@@ -63,7 +63,7 @@ const REGRAS: Regra[] = [
   },
   {
     id: "mei-perdao", termos: ["mei", "das", "guia", "divida", "parcel", "perdao", "remissao", "atras"], ate: "2026-12-31",
-    texto: "PERDÃO DAS DÍVIDAS DO MEI (assunto urgente, avise sempre que a pessoa falar de guia ou dívida de MEI): a parte do INSS das guias DAS vencidas até 13/10/2026, com juros e multa, será cancelada automaticamente a partir de 1º/01/2027, sem pedido, mesmo parcelada ou em dívida ativa. ICMS e ISS continuam devidos. Para entrar, a dívida precisa estar registrada: quem deixou de entregar declaração anual (DASN) ou tem meses não apurados deve resolver até 31/12/2026. Quem continua MEI precisa pagar em dia as guias de janeiro a junho de 2027, senão a dívida volta. O que já foi pago não é devolvido. Por isso NÃO recomende parcelar nem pagar agora essa parte do INSS; recomende entregar as declarações que faltam e apurar os meses. Quem já entregou todas as declarações e tem os meses apurados não precisa contratar nada para isso: diga com clareza, mas antes pergunte se todos os meses estão apurados. Ao falar do perdão com quem quer parcelar ou pagar, diga também que ICMS e ISS continuam devidos.",
+    texto: "PERDÃO DAS DÍVIDAS DO MEI (assunto urgente, avise sempre que a pessoa falar de guia ou dívida de MEI): a parte do INSS das guias DAS vencidas até 13/10/2026, com juros e multa, será cancelada automaticamente a partir de 1º/01/2027, sem pedido, mesmo parcelada ou em dívida ativa. ICMS e ISS continuam devidos. Para entrar, a dívida precisa estar registrada: quem deixou de entregar declaração anual (DASN) ou tem meses não apurados deve resolver até 31/12/2026. As guias que vencem DEPOIS de 13/10/2026, como a deste mês, NÃO entram no perdão e devem ser pagas normalmente. Quem continua MEI precisa pagar em dia as guias de janeiro a junho de 2027, senão a dívida volta. O que já foi pago não é devolvido. Por isso NÃO recomende parcelar nem pagar agora essa parte do INSS; recomende entregar as declarações que faltam e apurar os meses. Quem já entregou todas as declarações e tem os meses apurados não precisa contratar nada para isso: diga com clareza, mas antes pergunte se todos os meses estão apurados. Ao falar do perdão com quem quer parcelar ou pagar, diga também que ICMS e ISS continuam devidos.",
     base: "art. 5º da Lei Complementar nº 238/2026 e Portaria Conjunta RFB/PGFN nº 740/2026", fonte: "gov.br/pgfn e guia do Sebrae",
   },
   {
@@ -116,7 +116,7 @@ export function regrasDaConversa(texto: string, hoje = new Date().toLocaleDateSt
   // Começo de palavra: "das" não casa com "vendas", "atras" casa com "atrasado".
   const pontos = (r: Regra) => r.termos.reduce((n, termo) => n + (t.includes(` ${termo}`) && (termo.length > 3 || t.includes(` ${termo} `)) ? 1 : 0), 0);
   // Guia e dívida só puxam o perdão quando a conversa é de MEI.
-  const ehMei = / mei /.test(t) || t.includes(" microempreendedor");
+  const ehMei = / mei /.test(t) || t.includes(" microempreendedor") || / (meu|meus|o|do|devo|pagar|guia|guias|boleto|parcelar) das /.test(t) || / das (atrasad|vencid|em atraso|normal|deste|desse|do mes)/.test(t);
   return REGRAS.filter((r) => (!r.ate || hoje <= r.ate) && (!r.desde || hoje >= r.desde) && (!r.id.startsWith("mei-perdao") || ehMei))
     .map((r) => ({ r, n: pontos(r) + (r.id.startsWith("mei-perdao") ? 3 : 0) }))
     .filter((x) => x.n > 0)

@@ -3,7 +3,8 @@ import { adminClient } from "@/lib/supabase/admin";
 import { checarRateLimit } from "@/lib/rateLimit";
 import { chatCompletion, isConfigured } from "@/lib/ia";
 import { registrarErro } from "@/lib/observability";
-import { instrucoes, omitirNumeros, prometeuEquipe, MARCA_EQUIPE, MARCA_OPCOES, OPCOES_EQUIPE, PRECOS_PADRAO, type FalaChat, type PrecosPlanos } from "@/lib/atendente";
+import { clienteSemResposta, instrucoes, omitirNumeros, RESPOSTA_CLIENTE_ESPERANDO, prometeuEquipe, MARCA_EQUIPE, PRECOS_PADRAO, type FalaChat, type PrecosPlanos } from "@/lib/atendente";
+import { opcoesDeReserva, OPCOES_GERAIS, pedidoDeCorrecao, pedidoDeOpcoes, problemasDa, RESPOSTA_CONFIRMAR, semGenero, separarOpcoes, temDadoSemFonte } from "@/lib/revisar-resposta";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -45,24 +46,48 @@ export async function POST(request: Request) {
 
   try {
     if (!(await isConfigured(admin, "site"))) return NextResponse.json({ error: "ia_indisponivel" }, { status: 503 });
-    const bruta = await chatCompletion(
-      admin,
-      [
-        { role: "system", content: instrucoes(conversa, await precos(admin)) },
-        ...conversa.map((f) => ({ role: f.de === "pessoa" ? ("user" as const) : ("assistant" as const), content: f.texto })),
-      ],
-      { temperature: 0.3, maxTokens: 500, funcao: "site" },
-    );
-    // Respostas rápidas: a última linha "OPCOES: a | b | c" vira botões no WhatsApp e sai do texto.
-    const achou = bruta.match(new RegExp(`\\n?\\s*${MARCA_OPCOES}([^\\n]*)\\s*$`));
-    const opcoes = achou ? achou[1].split("|").map((o) => o.trim()).filter((o) => o && o.length <= 20).slice(0, 3) : [];
-    const equipe = bruta.includes(MARCA_EQUIPE) || prometeuEquipe(bruta);
-    // Ao oferecer a equipe a IA às vezes esquece os botões: aqui eles entram sempre.
-    if (!opcoes.length && bruta.includes("?") && /equipe/i.test(bruta) && /24 horas/i.test(bruta)) opcoes.push(...OPCOES_EQUIPE);
+    if (clienteSemResposta(conversa.at(-1)!.texto)) return NextResponse.json({ resposta: RESPOSTA_CLIENTE_ESPERANDO, equipe: true, opcoes: [] });
+    const inicio = Date.now();
+    const sistema = instrucoes(conversa, await precos(admin));
+    const mensagens = [
+      { role: "system" as const, content: sistema },
+      ...conversa.map((f) => ({ role: f.de === "pessoa" ? ("user" as const) : ("assistant" as const), content: f.texto })),
+    ];
+    const material = `${sistema}\n${conversa.map((f) => f.texto).join("\n")}`;
+    let bruta = await chatCompletion(admin, mensagens, { temperature: 0.3, maxTokens: 500, funcao: "site" });
+    let { texto, opcoes } = separarOpcoes(bruta);
+    texto = semGenero(texto);
+    // Lei, valor ou página que não está no material conferido: ela refaz uma vez, se der tempo.
+    const problemas = problemasDa(texto, material);
+    if (problemas.length && Date.now() - inicio < 10000) {
+      const outra = await chatCompletion(
+        admin,
+        [...mensagens, { role: "assistant" as const, content: bruta }, { role: "user" as const, content: pedidoDeCorrecao(problemas) }],
+        { temperature: 0.1, maxTokens: 500, funcao: "site" },
+      ).catch(() => "");
+      const nova = separarOpcoes(outra);
+      nova.texto = semGenero(nova.texto);
+      if (nova.texto && problemasDa(nova.texto, material).length < problemas.length) {
+        bruta = outra;
+        texto = nova.texto;
+        opcoes = nova.opcoes;
+      }
+    }
+    if (temDadoSemFonte(problemasDa(texto, material))) {
+      texto = RESPOSTA_CONFIRMAR;
+      opcoes = [];
+    }
+    const equipe = texto.includes(MARCA_EQUIPE) || prometeuEquipe(texto);
+    // Sem botões: os da situação ou, com tempo, um pedido curto só para eles.
+    if (!equipe && !opcoes.length) opcoes = opcoesDeReserva(texto);
+    if (!equipe && !opcoes.length && Date.now() - inicio < 12000) {
+      const linha = await chatCompletion(admin, [{ role: "user", content: pedidoDeOpcoes(texto) }], { temperature: 0.2, maxTokens: 80, funcao: "site" }).catch(() => "");
+      opcoes = separarOpcoes(linha).opcoes;
+    }
+    if (!opcoes.length) opcoes = OPCOES_GERAIS;
     // O link da página aparece como "ver página": o endereço completo sobraria
     // como texto colado ("https://olacontador.com.brver página").
-    const limpa = bruta
-      .replace(new RegExp(`\\n?\\s*${MARCA_OPCOES}[^\\n]*\\s*$`), "")
+    const limpa = texto
       .split(MARCA_EQUIPE).join("")
       .replace(/\*\*/g, "")
       .replace(/https?:\/\/(?:www\.)?olacontador\.com\.br(?=\/)/gi, "")
@@ -71,9 +96,7 @@ export async function POST(request: Request) {
     // ("Entendi, é uma empresa."), ou só a palavra quando a frase é longa.
     const semAbertura = limpa
       .replace(/^(Entendi|Entendo|Certo|Perfeito|Ótimo|Beleza)\b[^.!?\n]{0,60}[.!]\s+/i, "")
-      .replace(/^(Entendi|Entendo|Certo|Perfeito|Ótimo|Beleza)\b[,!.]?\s+(que\s+)?/i, "")
-      // Não se sabe se é homem ou mulher: "Pode ficar tranquilo que a baixa..." vira "A baixa...".
-      .replace(/^Pode ficar tranquil[oa],?\s+(que\s+|porque\s+)?/i, "");
+      .replace(/^(Entendi|Entendo|Certo|Perfeito|Ótimo|Beleza)\b[,!.]?\s+(que\s+)?/i, "");
     const resposta = semAbertura ? semAbertura.charAt(0).toUpperCase() + semAbertura.slice(1) : limpa;
     if (!resposta) return NextResponse.json({ error: "ia_indisponivel" }, { status: 502 });
     return NextResponse.json({ resposta, equipe, opcoes: equipe ? [] : opcoes });

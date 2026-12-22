@@ -119,7 +119,7 @@ async function completar(admin: Admin, funcao: FuncaoIa, messages: Mensagem[], m
         method: "POST",
         headers: { Authorization: `Bearer ${alvo.key}`, "Content-Type": "application/json", "X-Title": "Ola Contador" },
         body: JSON.stringify({ ...corpoDaChamada(alvo, maxTokens), messages, temperature }),
-        signal: AbortSignal.timeout(ultima ? restante : Math.min(restante, 15000)),
+        signal: AbortSignal.timeout(ultima ? restante : Math.min(restante, funcao === "site" ? 8000 : 15000)),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
