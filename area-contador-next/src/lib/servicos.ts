@@ -150,14 +150,15 @@ export const SERVICOS: ServicoItem[] = [
     prazo: "Em até 48h úteis",
     modalidadePadrao: "express",
     description: "Análise aprofundada dos cruzamentos do sistema da Receita Federal (DIRF, DMED, DIMOB, carnê-leão) para sanar divergências de despesas médicas, dependentes ou rendimentos, evitando multas punitivas de 75%.",
-    excerpt: "Caiu na malha fina do Imposto de Renda ou recebeu carta da Receita Federal? Corrigimos sua declaração, montamos dossiê digital no e-CAC e liberamos sua restituição retida.",
+    excerpt: "Caiu na malha fina do Imposto de Renda ou recebeu carta da Receita Federal? Achamos o motivo e corrigimos sua declaração por R$ 249. Se for preciso defesa por processo digital, o total é R$ 499, e você aprova antes.",
     tags: ["malha fina", "malha fina irpf", "notificacao receita federal", "termo de intimacao", "restituicao travada"],
     publicoAlvo: "Contribuintes que tiveram a declaração retida em malha, receberam notificação de lançamento ou estão com a restituição bloqueada.",
     oQueEstaIncluso: [
       "Auditoria eletrônica completa do extrato de processamento da declaração retida no e-CAC.",
       "Identificação do motivo do cruzamento fiscal (glosa médica, omissão de rendimento de dependente, previdência privada, pensão).",
-      "Elaboração e transmissão de Declaração Retificadora de IRPF ou montagem de Dossiê Digital com impugnação fundamentada.",
+      "Elaboração e transmissão da Declaração Retificadora de IRPF, quando a correção resolve.",
       "Emissão de Parecer Técnico Contábil formal assinado com CRC.",
+      "Se a sua declaração estava certa ou a Receita já notificou, a resposta vai por processo digital no e-CAC, com os seus documentos. Nesse caso o total é R$ 499: os R$ 249 já pagos são abatidos, e só fazemos com a sua aprovação.",
       "O valor cobre um ano retido. Se houver outros, você é avisado antes: cada ano a mais sai com 20% de desconto (R$ 199,20) e só é feito com a sua aprovação."
     ],
     documentosNecessarios: [
@@ -167,10 +168,14 @@ export const SERVICOS: ServicoItem[] = [
     ],
     passoAPasso: [
       { passo: "1", titulo: "Análise da Malha", descricao: "Avaliamos a pendência exata apontada pelo robô fiscal da Receita Federal." },
-      { passo: "2", titulo: "Definição da Estratégia", descricao: "Se houve erro de digitação, retificamos; se o lançamento está correto, preparamos a juntada de provas documentais." },
+      { passo: "2", titulo: "Definição da Estratégia", descricao: "Se houve erro de digitação, retificamos; se a declaração estava certa, avisamos o valor da defesa por processo digital (R$ 499 no total) e só seguimos com o seu ok." },
       { passo: "3", titulo: "Envio & Liberação", descricao: "Transmitimos os dados e orientamos o acompanhamento até a liberação final da declaração." }
     ],
     faqs: [
+      {
+        question: "E se o meu caso precisar de defesa ou processo digital?",
+        answer: "Quando corrigir a declaração resolve, custa R$ 249. Quando é preciso provar com documentos que ela estava certa, ou responder a uma notificação da Receita, a defesa vai por processo digital no e-CAC e o total é R$ 499, com acompanhamento até a decisão. Se você já pagou os R$ 249, paga só a diferença. O contador avisa antes, e só fazemos com a sua aprovação."
+      },
       {
         question: "O que acontece se eu não responder à intimação da malha fina?",
         answer: "Se a pendência não for regularizada antes do início do procedimento fiscal formal, a Receita emite Auto de Infração com cobrança do imposto devido acrescido de multa de 75% a 150% mais juros SELIC."

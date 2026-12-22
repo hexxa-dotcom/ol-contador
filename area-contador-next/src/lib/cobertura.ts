@@ -8,7 +8,7 @@ const ORGAOS = "Taxas de órgãos (Junta, cartório, prefeitura) e certificado d
 
 const POR_SERVICO: Record<string, Cobertura> = {
   "regularizar-cpf-suspenso-pendente": { inclui: "Regularizar o seu CPF: correção do cadastro ou 1 declaração de imposto de renda, conforme a causa", aParte: [ANO_EXTRA, "Parcelamento de dívidas que aparecerem", GOVERNO] },
-  "malha-fina-imposto-de-renda": { inclui: "Resolver a malha fina de 1 ano: análise e retificação ou defesa", aParte: [ANO_EXTRA, "Parcelamento de dívidas que aparecerem", GOVERNO] },
+  "malha-fina-imposto-de-renda": { inclui: "Resolver a malha fina de 1 ano: análise e correção da declaração", aParte: ["Defesa por processo digital no e-CAC, se precisar: R$ 499 no total, já com o abatimento do que você pagou", ANO_EXTRA, "Parcelamento de dívidas que aparecerem", GOVERNO] },
   "declaracao-irpf-atrasada-anos-anteriores": { inclui: "1 declaração de imposto de renda (1 ano)", aParte: [ANO_EXTRA, "Parcelamento de dívidas que aparecerem", GOVERNO] },
   "decore-contador-declaracao-renda": { inclui: "1 DECORE, com análise dos comprovantes", aParte: ["Nova DECORE para outro período ou finalidade", "Carnê-Leão ou declaração em atraso necessários para comprovar a renda"] },
   "ganho-de-capital-gcap-imoveis": { inclui: "Apuração da venda de 1 bem, com a guia do imposto", aParte: ["Venda de outros bens", "Declaração anual de imposto de renda", GOVERNO] },
