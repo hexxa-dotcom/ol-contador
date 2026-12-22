@@ -25,7 +25,7 @@ const POR_SERVICO: Record<string, Cobertura> = {
   "certidoes-negativas-cnd-mei": { inclui: "Emissão das certidões do MEI e relatório", aParte: ["Resolver pendências que impeçam a certidão", GOVERNO] },
   "abertura-de-empresa-cnpj": { inclui: "Abertura de 1 empresa no Simples Nacional, até o CNPJ ativo", aParte: ["Contabilidade mensal", ORGAOS] },
   "regularizacao-cnpj-inapto-omissao": { inclui: "Entrega das declarações em falta e reativação de 1 CNPJ", aParte: ["Parcelamento de dívidas", GOVERNO, ORGAOS] },
-  "baixa-encerramento-cnpj-com-dividas": { inclui: "Encerramento de 1 empresa, com a taxa da Junta Comercial", aParte: ["Pagamento ou parcelamento das dívidas", "Declarações em atraso", "Cartório, prefeitura e certificado digital, se precisar: confirmados por escrito antes de começar"] },
+  "baixa-encerramento-cnpj-com-dividas": { inclui: "Encerramento de 1 empresa sem filial, com a taxa da Junta Comercial", aParte: ["Empresa com filial: a partir de R$ 999 no total", "Pagamento ou parcelamento das dívidas", "Declarações em atraso", "Cartório, prefeitura e certificado digital, se precisar: confirmados por escrito antes de começar"] },
   "alteracao-contratual-socios-cnae": { inclui: "1 alteração contratual registrada", aParte: ["Novas alterações depois do registro", ORGAOS] },
   "parcelamento-dividas-fiscais-empresas": { inclui: "1 pedido de parcelamento, com a primeira guia", aParte: ["A entrada e as parcelas", "Declarações em atraso", "Outros parcelamentos em outros órgãos"] },
   "emissao-cnd-conjunta-empresa-rfb-pgfn": { inclui: "Destravar e emitir a certidão federal de 1 empresa", aParte: ["Certidões estaduais e municipais", "Declarações em atraso", GOVERNO] },

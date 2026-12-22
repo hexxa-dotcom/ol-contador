@@ -813,6 +813,7 @@ export const SERVICOS: ServicoItem[] = [
     publicoAlvo: "Sócios de empresas inativas, sem movimentação ou com débitos acumulados que desejam estancar a geração de novas taxas e obrigações.",
     oQueEstaIncluso: [
       "R$ 699 só para a baixa, em até 3x no cartão ou 5% de desconto no Pix. Se a empresa também tiver declarações atrasadas, o caso vira regularização do CNPJ, e o contador avisa antes.",
+      "Empresa com filial: a partir de R$ 999, porque a filial também precisa ser encerrada. Fale com a equipe antes de contratar para fechar o valor.",
       "Levantamento de débitos e taxas da Junta Comercial incluído.",
       "Redação do Distrato Social formal ou Requerimento de Empresário para extinção.",
       "Protocolo e registro na Junta Comercial do Estado.",
@@ -834,6 +835,10 @@ export const SERVICOS: ServicoItem[] = [
       {
         question: "É verdade que posso fechar empresa mesmo devendo imposto?",
         answer: "Sim! Desde a Lei Complementar 147/2014, nenhuma empresa pode ser impedida de dar baixa por motivo de dívidas tributárias ou previdenciárias. As dívidas são transferidas para a responsabilidade dos sócios, mas a empresa para de gerar novas obrigações mensais."
+      },
+      {
+        question: "Minha empresa tem filial. O preço muda?",
+        answer: "Sim. Para empresa com filial, a baixa custa a partir de R$ 999, porque a matriz e a filial precisam ser encerradas. Conte o caso pelo WhatsApp e a equipe confirma o valor antes de você contratar."
       }
     ],
     serviceParam: "sob-demanda"
