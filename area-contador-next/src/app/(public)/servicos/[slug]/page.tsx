@@ -11,6 +11,7 @@ import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { LeadForm } from "@/components/lead-form";
 import { ShieldCheck, Clock, FileCheck2, ChevronRight, FileText, RefreshCcw, CalendarCheck, User, Store, Building2, Check } from "lucide-react";
 import { FaqAccordion } from "../../faq-accordion";
+import { AvisoPerdaoMei } from "@/components/aviso-perdao-mei";
 import { TopoEscuro, ClaraBloco, visual as v } from "../../blocos";
 import s from "./servico.module.css";
 import { descricaoBusca } from "@/lib/seo";
@@ -18,6 +19,9 @@ import { descricaoBusca } from "@/lib/seo";
 interface Props {
   params: Promise<{ slug: string }>;
 }
+
+// Renova uma vez por dia: o aviso do perdão do MEI muda com a data.
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const servicos = getAllServicos();
@@ -173,6 +177,7 @@ export default async function ServicoDetailPage({ params }: Props) {
         </TopoEscuro>
 
         <div className={v.conteudo}>
+          {servico.categorySlug === "mei" && <AvisoPerdaoMei />}
           <div className={s.layout}>
             <aside className={s.lateral}>
               <div className={s.compra}>

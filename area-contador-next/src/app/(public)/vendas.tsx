@@ -8,7 +8,8 @@ import v from "./vendas.module.css";
 const DEPOIS = [
   { cor: "ir", titulo: "Malha fina", hoje: "Dá para corrigir a declaração antes de a Receita cobrar.", depois: "Se ela notificar primeiro, a multa pode ser de 75% do imposto que faltou." },
   { cor: "cpf", titulo: "Declaração atrasada", hoje: "Você entrega e paga a multa mínima, de R$ 165,74, ou até 20% do imposto.", depois: "O CPF fica pendente, o que pode travar conta, crédito e passaporte." },
-  { cor: "mei", titulo: "Guias do MEI", hoje: "Dá para somar o que falta e parcelar.", depois: "A dívida cresce com juros e você pode ficar sem auxílio do INSS." },
+  // LC 238/2026, art. 5º: rever este card em 01/01/2027.
+  { cor: "mei", titulo: "Dívida do MEI", hoje: "O INSS das guias vencidas até 13/10/2026 será perdoado em 2027, por lei.", depois: "Sem as declarações entregues até 31/12/2026, meses podem ficar fora do perdão." },
   { cor: "empresa", titulo: "CNPJ inapto", hoje: "Entregando as declarações que faltam, o cadastro volta.", depois: "A empresa não emite nota e pode ter a conta no banco bloqueada." },
 ];
 

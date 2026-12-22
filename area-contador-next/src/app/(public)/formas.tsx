@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CalendarClock, Clock, FileCheck2, MessageCircle, MessagesSquare, ShieldCheck, type LucideIcon } from "lucide-react";
 import { AbrirChat } from "@/components/chat-site";
-import { CONVERSA_CENTS } from "@/lib/preco";
+import { CONVERSA_CENTS } from "@/lib/conversa";
 import v from "./vendas.module.css";
 
 // A pessoa diz como está e o atendimento certo fica em destaque. No computador os

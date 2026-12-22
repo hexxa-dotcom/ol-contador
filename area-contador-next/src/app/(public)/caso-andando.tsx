@@ -9,7 +9,7 @@ import v from "./vendas.module.css";
 const EXEMPLOS = [
   { caso: "Caí na malha fina", passos: ["Documentos recebidos", "Contador achou a divergência", "Retificadora enviada"] },
   { caso: "CPF pendente na Receita", passos: ["Documentos recebidos", "Contador levantou as pendências", "Declaração entregue"] },
-  { caso: "MEI com guias atrasadas", passos: ["Dados recebidos", "Contador somou o que falta", "Parcelamento pedido"] },
+  { caso: "MEI sem declaração", passos: ["Dados recebidos", "Contador viu os anos em falta", "Declarações entregues"] },
 ];
 const FINAL = 3; // o quarto passo é o relatório
 

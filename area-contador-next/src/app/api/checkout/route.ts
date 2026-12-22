@@ -7,6 +7,7 @@ import { registrarEventoFunil } from "@/lib/metricas";
 import { registrarErro } from "@/lib/observability";
 import { alertarEquipe } from "@/lib/alertas";
 import { confirmCobranca, autoLoginSeContaNova } from "@/lib/pagamento";
+import { CONVERSA_ID, horarioDeConversaValido } from "@/lib/conversa";
 import { MAX_PARCELAS, precoDoPlanoParaServico, sobraPagavel, valorFinalCents } from "@/lib/preco";
 
 export const runtime = "nodejs";
@@ -81,6 +82,18 @@ export async function POST(request: Request) {
   const modo = body.modalidade === "sem_agendamento" ? "sem_agendamento" : "agendado";
   const canal = "email";
   if (modo === "agendado" && (!body.date || !body.time)) return NextResponse.json({ error: "invalid_params" }, { status: 400 });
+  // A conversa só é vendida com horário, em dia e hora oferecidos e ainda livres:
+  // sem isto duas pessoas pagariam pelo mesmo horário.
+  if (servico.id === CONVERSA_ID) {
+    if (modo !== "agendado") return NextResponse.json({ error: "invalid_params" }, { status: 400 });
+    const [{ data: bloqueio }, { count: marcados }, { count: aguardando }] = await Promise.all([
+      admin.from("configuracoes").select("valor").eq("chave", "agenda_dias_bloqueados").maybeSingle(),
+      admin.from("agendamentos").select("id", { count: "exact", head: true }).eq("date", body.date!).eq("time", body.time!).neq("status", "done"),
+      admin.from("cobrancas").select("id", { count: "exact", head: true }).eq("servico_id", CONVERSA_ID).eq("status", "pending").eq("appt_date", body.date!).eq("appt_time", body.time!).neq("cliente_ref", digitos).gte("created_at", new Date(Date.now() - 30 * 60000).toISOString()),
+    ]);
+    const bloqueados = Array.isArray(bloqueio?.valor) ? (bloqueio.valor as string[]) : [];
+    if (!horarioDeConversaValido(body.date!, body.time!, bloqueados) || marcados || aguardando) return NextResponse.json({ error: "horario_indisponivel" }, { status: 409 });
+  }
   // Atendimento com horário reserva uma conversa ao vivo de até 30min com o
   // contador — por isso custa mais que o Express (sem reunião). Cai pro
   // price_cents se o serviço não tiver preço diferenciado cadastrado.
