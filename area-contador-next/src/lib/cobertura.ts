@@ -18,7 +18,7 @@ const POR_SERVICO: Record<string, Cobertura> = {
   "isencao-irpf-molestia-grave": { inclui: "Pedido de isenção e retificação das declarações dos últimos 5 anos", aParte: ["Laudos e exames médicos", "Outras pendências no seu CPF"] },
   "irpf-espolio-inventario-falecido": { inclui: "1 declaração de espólio (inicial, intermediária ou final)", aParte: ["Cada declaração ou ano a mais", "Custos do inventário e de cartório", GOVERNO] },
   "regularizacao-mei-das-atrasado": { inclui: "Levantamento das guias DAS vencidas e 1 parcelamento, com a primeira parcela emitida", aParte: ["As guias e parcelas do DAS", "Declaração anual (DASN) em atraso", "Dívida já inscrita na PGFN"] },
-  "declaracao-anual-dasn-simei-atrasada": { inclui: "1 declaração anual do MEI (1 ano)", aParte: ["Cada ano a mais", "A multa por atraso", "Guias DAS vencidas"] },
+  "declaracao-anual-dasn-simei-atrasada": { inclui: "1 declaração anual do MEI (1 ano)", aParte: ["Cada ano a mais: R$ 199,20", "A multa por atraso", "Guias DAS vencidas"] },
   "parcelamento-divida-ativa-mei-pgfn": { inclui: "Negociação da dívida do MEI na PGFN, com a primeira guia", aParte: ["A entrada e as parcelas da dívida", "Declarações em atraso", "Débitos fora da PGFN"] },
   "desenquadramento-mei-para-microempresa": { inclui: "Desenquadramento do MEI para microempresa", aParte: ["Impostos complementares", "Contabilidade mensal da microempresa", ORGAOS] },
   "baixa-cancelamento-cnpj-mei": { inclui: "Baixa do MEI e a declaração de encerramento", aParte: ["Declarações de anos anteriores em atraso", "Guias DAS vencidas e parcelamento"] },

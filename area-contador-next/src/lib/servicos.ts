@@ -595,6 +595,10 @@ export const SERVICOS: ServicoItem[] = [
       {
         question: "Qual o valor da multa por não entregar a DASN-SIMEI?",
         answer: "A multa mínima por atraso é de R$ 50,00 por ano não declarado. Pagando a guia dentro do prazo de vencimento gerado na transmissão, a Receita concede 50% de desconto, caindo para R$ 25,00."
+      },
+      {
+        question: "Tenho mais de um ano atrasado. Quanto fica?",
+        answer: "O primeiro ano custa R$ 349 e cada ano a mais, R$ 199,20. Dois anos ficam em R$ 548,20; três, em R$ 747,40; quatro, em R$ 946,60. Você contrata o primeiro ano, e os outros só são feitos e cobrados com a sua aprovação."
       }
     ],
     serviceParam: "pj-atendimento"
