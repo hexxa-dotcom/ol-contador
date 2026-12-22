@@ -88,7 +88,7 @@ const REGRAS: Regra[] = [
   },
   {
     id: "baixa", termos: ["fechar", "baixa", "encerrar", "dar baixa", "cancelar cnpj"],
-    texto: "Dá para fechar a empresa mesmo com dívidas ou declarações em falta. As dívidas não somem: SIM, podem ser cobradas do titular, dos sócios e dos administradores depois da baixa. No MEI e no empresário individual a dívida já é da própria pessoa. Se perguntarem se fica no CPF, comece a resposta por 'Sim, pode ser cobrada'.",
+    texto: "A baixa é aceita MESMO com dívidas ou declarações em falta; nunca diga que é preciso quitar ou entregar tudo antes para poder fechar. As dívidas não somem: SIM, podem ser cobradas do titular, dos sócios e dos administradores depois da baixa. No MEI e no empresário individual a dívida já é da própria pessoa. Se perguntarem se fica no CPF, comece a resposta por 'Sim, pode ser cobrada'.",
     base: "art. 9º, §§ 4º e 5º, da Lei Complementar nº 123/2006", fonte: "gov.br/receitafederal",
   },
   {

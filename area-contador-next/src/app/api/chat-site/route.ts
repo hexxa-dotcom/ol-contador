@@ -3,7 +3,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { checarRateLimit } from "@/lib/rateLimit";
 import { chatCompletion, isConfigured } from "@/lib/ia";
 import { registrarErro } from "@/lib/observability";
-import { instrucoes, omitirNumeros, MARCA_EQUIPE, MARCA_OPCOES, PRECOS_PADRAO, type FalaChat, type PrecosPlanos } from "@/lib/atendente";
+import { instrucoes, omitirNumeros, prometeuEquipe, MARCA_EQUIPE, MARCA_OPCOES, PRECOS_PADRAO, type FalaChat, type PrecosPlanos } from "@/lib/atendente";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     // Respostas rápidas: a última linha "OPCOES: a | b | c" vira botões no WhatsApp e sai do texto.
     const achou = bruta.match(new RegExp(`\\n?\\s*${MARCA_OPCOES}([^\\n]*)\\s*$`));
     const opcoes = achou ? achou[1].split("|").map((o) => o.trim()).filter((o) => o && o.length <= 20).slice(0, 3) : [];
-    const equipe = bruta.includes(MARCA_EQUIPE);
+    const equipe = bruta.includes(MARCA_EQUIPE) || prometeuEquipe(bruta);
     // O link da página aparece como "ver página": o endereço completo sobraria
     // como texto colado ("https://olacontador.com.brver página").
     const limpa = bruta
