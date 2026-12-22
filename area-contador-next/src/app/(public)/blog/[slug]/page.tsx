@@ -168,7 +168,7 @@ export default async function BlogPostPage({ params }: Props) {
       />
       <SiteHeader active={"blog" as any} transparentOnTop={false} />
 
-      <main style={{ flex: "1 0 auto", paddingTop: "80px", paddingBottom: "90px", background: "#FAF7F2" }}>
+      <main style={{ flex: "1 0 auto", paddingTop: "80px", paddingBottom: "90px", background: "#F6F4EF" }}>
         <article className={styles.articleContainer}>
           {/* BREADCRUMBS */}
           <nav className={styles.breadcrumbs} aria-label="Navegação estrutural">

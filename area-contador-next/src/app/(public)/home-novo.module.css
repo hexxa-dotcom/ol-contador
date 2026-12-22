@@ -1,5 +1,5 @@
 .blocoTitulo { font-size: 17px; font-weight: 800; margin: 0; }
-.prazo { margin: 0; font-size: 13.5px; color: #5E6A65; background: #FAF6F0; border-radius: 14px; padding: 12px 14px; }
+.prazo { margin: 0; font-size: 13.5px; color: #5E6A65; background: #F6F4EF; border-radius: 14px; padding: 12px 14px; }
 
 .casos { display: grid; gap: 12px; }
 .caso { background: #fff; border-radius: 22px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(14,59,48,.05), 0 18px 40px -24px rgba(14,59,48,.35); }
@@ -10,5 +10,15 @@
 .depois svg { flex: none; margin-top: 2px; }
 
 @media (min-width: 861px) {
-  .casos { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .casos { grid-template-columns: repeat(4, 1fr); column-gap: 16px; row-gap: 0; }
+  .caso { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+}
+
+/* No celular os casos passam para o lado, sem alongar a página. */
+@media (max-width: 860px) {
+  .casos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 20px 28px; scroll-padding: 0 20px; scrollbar-width: none; }
+  .casos::-webkit-scrollbar { display: none; }
+  .caso { flex: 0 0 82%; scroll-snap-align: start; display: flex; flex-direction: column; }
+  .caso > p:nth-of-type(1) { margin-bottom: 14px; }
+  .depois { margin-top: auto !important; }
 }

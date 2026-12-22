@@ -38,3 +38,11 @@
 .todos a { color: #0E3B30 !important; }
 @media (min-width: 861px) { .secao { padding-top: 64px; } .titulo { font-size: 34px; } }
 @media (max-width: 760px) { .caixa { padding: 0 20px; } }
+
+/* Preenche a coluna do MEI, que tem menos serviços (só no computador). */
+.duvida { display: none; }
+@media (min-width: 861px) {
+  .grupo { display: flex; flex-direction: column; }
+  .duvida { display: block; margin: auto 6px 6px; padding: 14px 16px; border-radius: 16px; background: #FDEBE3; color: #17201D; font-size: .93rem; line-height: 1.45; }
+  .duvida a { display: block; color: #A63D18; font-weight: 700; text-decoration: underline; }
+}

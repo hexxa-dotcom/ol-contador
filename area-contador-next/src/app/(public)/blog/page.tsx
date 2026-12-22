@@ -70,7 +70,7 @@ export default function BlogIndexPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <SiteHeader active={"blog" as any} transparentOnTop={false} />
-      <main style={{ flex: "1 0 auto", paddingTop: 0, paddingBottom: "64px", background: "#FAF6F0", overflowX: "hidden" }}>
+      <main style={{ flex: "1 0 auto", paddingTop: 0, paddingBottom: "64px", background: "#F6F4EF", overflowX: "hidden" }}>
         <BlogClient initialPosts={posts} categories={categories} />
       </main>
       <SiteFooter />

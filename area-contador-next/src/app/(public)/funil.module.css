@@ -113,7 +113,7 @@
 
 /* Tela de pronto / pagamento */
 .pagina :global(.public-pronto-passos),
-.pagina :global(.public-pronto-depois) { background: #FAF6F0; border-color: var(--linha); border-radius: 20px; }
+.pagina :global(.public-pronto-depois) { background: #F6F4EF; border-color: var(--linha); border-radius: 20px; }
 .pagina :global(.public-passo-numero) { background: var(--verde); }
 
 /* Agendar */

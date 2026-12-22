@@ -1,4 +1,4 @@
-.pagina { background: var(--pub-paper, #faf7f2); padding: 40px 20px 72px; min-height: 70vh; }
+.pagina { background: var(--pub-paper, #F6F4EF); padding: 40px 20px 72px; min-height: 70vh; }
 .caixa { max-width: 680px; margin: 0 auto; }
 .barra { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 20px; }
 .barra span { height: 6px; border-radius: 99px; background: var(--pub-line, #e4ddd3); }
@@ -64,7 +64,7 @@
 @media (prefers-reduced-motion: reduce) { .bloco summary::after { transition: none; } }
 
 /* Estilo visual de 16/12/2026: blocos brancos com sombra, verde-escuro, sem bordas. */
-.pagina { background: #FAF6F0; padding-top: 28px; }
+.pagina { background: #F6F4EF; padding-top: 28px; }
 .barra span { height: 6px; background: #EAE3D8; }
 .barra .cheio { background: #0E3B30; }
 .voltar { color: #0E3B30; }

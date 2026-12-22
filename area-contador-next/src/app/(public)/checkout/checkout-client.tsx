@@ -10,6 +10,7 @@ import { HEXX_WHATSAPP_VISIVEL } from "@/lib/contato";
 import { DuvidaChamada } from "@/components/duvida-chamada";
 import { OQueCobre } from "@/components/o-que-cobre";
 import { sugerirEmail } from "@/lib/emailSugestao";
+import { CONVERSA_ID } from "@/lib/conversa";
 import { MAX_PARCELAS, sobraPagavel, valorFinalCents } from "@/lib/preco";
 import { TopoEscuro, visual as v } from "../blocos";
 import f from "../funil.module.css";
@@ -57,6 +58,7 @@ const ERROS: Record<string, string> = {
   cpf_cnpj_invalido: "CPF/CNPJ inválido — confira os números digitados.",
   invalid_params: "Preencha nome, e-mail, WhatsApp e CPF/CNPJ para continuar.",
   asaas_not_configured: "Os pagamentos estão indisponíveis por instantes. Tente de novo em alguns minutos.",
+  horario_indisponivel: "Esse horário acabou de ser reservado ou não está mais livre. Volte e escolha outro.",
   servico_not_found: "Esse atendimento ficou indisponível. Volte e escolha outro.",
   credito_not_found: "Código não encontrado.",
   credito_expirado: "Este código venceu.",
@@ -464,6 +466,7 @@ export function CheckoutClient() {
   const totalPix = valorFinalCents(pedido.precoCents, descontoCodigo, true);
   const totalCartao = valorFinalCents(pedido.precoCents, descontoCodigo, false);
   const totalEscolhido = metodo === "pix" ? totalPix : totalCartao;
+  const ehConversa = pedido.servicoId === CONVERSA_ID;
   const opcoesParcelas = Array.from({ length: MAX_PARCELAS }, (_, i) => i + 1);
 
   if (pronto) {
@@ -559,7 +562,7 @@ export function CheckoutClient() {
           <div className="public-bloco public-pagamento">
             <h2>{pagamento.metodoPagamento === "cartao" ? "Pague com cartão para confirmar" : "Pague com Pix para confirmar"}</h2>
             <p className="public-ajuda">
-              {money(Math.round(pagamento.valor * 100))} — plano {pedido.servicoNome}, {pedido.modalidade === "sem_agendamento" ? "sem horário marcado" : `${labelDia(pedido.dia!)} às ${pedido.hora}`}.
+              {money(Math.round(pagamento.valor * 100))} — {ehConversa ? pedido.servicoNome : `plano ${pedido.servicoNome}`}, {pedido.modalidade === "sem_agendamento" ? "sem horário marcado" : `${labelDia(pedido.dia!)} às ${pedido.hora}`}.
             </p>
             <p className="public-ajuda">
               Quem recebe é a <b>HEXX SERVIÇOS DIGITAIS LTDA</b>, empresa responsável pela Olá, Contador.
@@ -617,9 +620,9 @@ export function CheckoutClient() {
         <div className="public-resumo">
           <div className="public-resumo-topo">
             <span>Seu atendimento</span>
-            <a href={pedido.slug ? "/descubra" : `/agendar?servico=${encodeURIComponent(pedido.servicoId)}`}>alterar</a>
+            <a href={ehConversa ? "/agendar/conversa" : pedido.slug ? "/descubra" : `/agendar?servico=${encodeURIComponent(pedido.servicoId)}`}>alterar</a>
           </div>
-          <strong>Plano {pedido.servicoNome}</strong>
+          <strong>{ehConversa ? pedido.servicoNome : `Plano ${pedido.servicoNome}`}</strong>
           {/* A urgência vai para a equipe; quem está pagando só precisa ver o caso. */}
           {pedido.assuntoTitulo && <p style={{ margin: "4px 0 0", fontSize: 13.5, lineHeight: 1.45 }}>{pedido.assuntoTitulo.split(" — ")[0].replace(/\s*(Sem urgência\.|Urgência:.*)$/, "")}</p>}
           <div className="public-resumo-linha">
@@ -643,7 +646,11 @@ export function CheckoutClient() {
           </div>
         </div>
 
-        <OQueCobre slug={pedido.slug} assuntoId={pedido.assuntoId} recolhido />
+        {ehConversa ? (
+          <p className="public-ajuda">São 30 minutos por videochamada com o contador e os próximos passos por escrito. <b>O serviço não está incluído:</b> se decidir contratar depois, ele é cobrado à parte.</p>
+        ) : (
+          <OQueCobre slug={pedido.slug} assuntoId={pedido.assuntoId} recolhido />
+        )}
 
         {etapa === 1 ? (
           <section className="public-bloco">
@@ -785,7 +792,7 @@ export function CheckoutClient() {
                   </div>
                   <div>
                     <Undo2 size={16} />
-                    <span>Garantia total: se o contador analisar seu caso e não conseguir ajudar, você recebe 100% do valor de volta.</span>
+                    <span>{ehConversa ? "Se a gente não puder atender no horário marcado, você escolhe outro ou recebe o valor de volta." : "Garantia total: se o contador analisar seu caso e não conseguir ajudar, você recebe 100% do valor de volta."}</span>
                   </div>
                 </div>
 

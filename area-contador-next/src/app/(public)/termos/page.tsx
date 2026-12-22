@@ -17,7 +17,7 @@ export default function TermosPage() {
       <main className="public-shell">
         <div className={styles.wrap}>
           <h1>Termos de Uso</h1>
-          <p className={styles.atualizado}>Última atualização: 16 de dezembro de 2026</p>
+          <p className={styles.atualizado}>Última atualização: 22 de dezembro de 2026</p>
 
           <p>
             Estes termos regulam o uso da plataforma <strong>Olá, Contador</strong>, operada pela{" "}
@@ -28,9 +28,13 @@ export default function TermosPage() {
           <h2>1. O que é o serviço</h2>
           <p>
             O Olá, Contador é uma plataforma de atendimento contábil on-line. A conversa inicial para entender o seu
-            caso é <strong>gratuita</strong> e acontece pelo WhatsApp, antes do pagamento, sem horário marcado. Depois
+            caso é <strong>gratuita</strong> e acontece pelo WhatsApp, antes do pagamento, sem horário marcado: a Clara,
+            assistente virtual, responde na hora e a equipe, quando necessária, em até 24 horas. Depois
             de contratar, no <strong>Atendimento Express</strong>, você descreve o caso e envia os documentos pela sua
             área, sem reunião. Um contador habilitado analisa a situação e entrega um relatório do que foi tratado.
+          </p>
+          <p>
+            Quem quiser se aprofundar pode contratar, à parte e quando a agenda estiver aberta, a <strong>Videochamada com o contador</strong>: 30 minutos, com dia e hora marcados.
           </p>
           <p>
             O serviço é <strong>consultivo e contábil</strong>. Não é consultoria jurídica, não substitui advogado e
@@ -114,6 +118,15 @@ export default function TermosPage() {
             <li>O Atendimento Express dispensa reunião e conversa ao vivo. As etapas ficam disponíveis na área do cliente e o aviso do resultado é enviado por e-mail.</li>
             <li>O atendimento inicial, para entender o seu caso, é gratuito e acontece pelo WhatsApp, sem horário marcado. A Clara, assistente virtual, faz a primeira conversa e a equipe assume quando necessário.</li>
             <li>Dúvidas durante o andamento podem ser tiradas pelo WhatsApp ou pelas Mensagens da plataforma.</li>
+          </ul>
+
+          <h3 id="conversa">Videochamada com o contador</h3>
+          <ul>
+            <li>São 30 minutos por vídeo, no dia e na hora escolhidos, para tirar dúvidas e orientar sobre o seu caso. O link de acesso é enviado antes do horário. No fim você recebe os próximos passos por escrito.</li>
+            <li>O valor paga só a videochamada. <strong>Nenhum serviço está incluído</strong> e o valor não é abatido de um serviço contratado depois.</li>
+            <li>O horário fica reservado quando o pagamento é confirmado. Você pode remarcar uma vez, sem custo, avisando com pelo menos 24 horas de antecedência.</li>
+            <li>Se você não comparecer e não avisar antes, a videochamada é considerada realizada. Se nós não pudermos atender, você escolhe outro horário ou recebe o valor de volta.</li>
+            <li>O direito de arrependimento (seção 4) vale até a videochamada acontecer.</li>
           </ul>
 
           <h2>7. Suas responsabilidades</h2>
