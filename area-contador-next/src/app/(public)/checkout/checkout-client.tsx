@@ -17,12 +17,13 @@ import f from "../funil.module.css";
 import { SiteHeader, SiteFooter, useFunilSessao, registrarEventoFunil } from "@/components/site-shell";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { validarCpfCnpj } from "@/lib/documento";
+import type { PedidoDoCheckout } from "@/lib/pedidoDoServico";
 
 const CHAVE = "oc_agendamento";
 const CHAVE_CREDITO = "oc_credito_codigo";
 const CHAVE_RASCUNHO = "oc_checkout_rascunho";
 
-type Pedido = { slug?: string; servicoId: string; servicoNome: string; precoCents: number; assuntoId: string | null; assuntoTitulo: string; modalidade: "sem_agendamento" | "agendado"; dia: string | null; hora: string | null };
+type Pedido = PedidoDoCheckout;
 
 function money(cents: number): string {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
@@ -70,7 +71,7 @@ const ERROS: Record<string, string> = {
   cartao_recusado: "Cartão recusado pela operadora. Confira os dados ou tente outro cartão.",
 };
 
-export function CheckoutClient() {
+export function CheckoutClient({ pedidoDoLink = null }: { pedidoDoLink?: PedidoDoCheckout | null }) {
   const router = useRouter();
   const sessaoRef = useFunilSessao();
   const [pedido, setPedido] = useState<Pedido | null>(null);
@@ -119,11 +120,13 @@ export function CheckoutClient() {
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    let salvo: Pedido | null = null;
+    let salvo: Pedido | null = pedidoDoLink;
     try {
-      salvo = JSON.parse(sessionStorage.getItem(CHAVE) || "null");
+      // O link do serviço vale mais que um pedido antigo desta aba.
+      if (pedidoDoLink) sessionStorage.setItem(CHAVE, JSON.stringify(pedidoDoLink));
+      else salvo = JSON.parse(sessionStorage.getItem(CHAVE) || "null");
     } catch {
-      salvo = null;
+      salvo = pedidoDoLink;
     }
     if (!salvo || !salvo.servicoId || (salvo.modalidade !== "sem_agendamento" && (!salvo.dia || !salvo.hora))) {
       router.replace("/agendar");

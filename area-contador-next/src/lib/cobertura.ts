@@ -63,6 +63,12 @@ const SLUG_DO_ASSUNTO: Record<string, string> = {
 
 const GERAL: Cobertura = { inclui: "O serviço escolhido, para 1 pendência ou 1 período", aParte: ["Outras pendências, anos ou serviços", GOVERNO] };
 
+/** O assunto do caso (que decide as perguntas e os documentos pedidos) de cada serviço. */
+export function assuntoDoServico(slug: string): string {
+  if (slug === "declaracao-saida-definitiva-pais") return "ir-declaracao";
+  return Object.entries(SLUG_DO_ASSUNTO).find(([, s]) => s === slug)?.[0] ?? "outro";
+}
+
 export function coberturaDe(ref?: { slug?: string | null; assuntoId?: string | null }): Cobertura {
   return POR_SERVICO[ref?.slug || ""] || POR_SERVICO[SLUG_DO_ASSUNTO[ref?.assuntoId || ""] || ""] || GERAL;
 }
